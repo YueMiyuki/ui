@@ -1,0 +1,50 @@
+{
+  "name": "Reading Ruler",
+  "category": "cursor",
+  "original": true,
+  "description": "A soft band that settles behind the line under a slow pointer and fades away when the pointer hurries.",
+  "preview": {
+    "layout": "center",
+    "height": 440
+  },
+  "props": [
+    {
+      "component": "ReadingRuler",
+      "props": [
+        {
+          "name": "maxSpeed",
+          "type": "number",
+          "default": "140",
+          "description": "Pointer speed, in pixels a second, below which the band appears. It fades when the pointer moves faster than three times this and comes back once the pointer slows below it again or comes to rest."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--brand)\"",
+          "description": "Colour of the band, laid at about 10% opacity behind the text."
+        },
+        {
+          "name": "restLine",
+          "type": "number",
+          "description": "Index of a line, counted from 0 through all the text, that the band rests on before any pointer arrives and returns to when the pointer leaves. Without it the band is only there while a pointer reads."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Turns the band off."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The running text. The band takes the height of each line it lands on and spans the full width of the wrapper, padding included."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through. The band follows a mouse or pen; a tap on a line places it there until the next tap, and a tap outside the text sends it back. It never takes the pointer, so text selection, links and the keyboard work as they would without it. Under reduced motion it moves between lines without travel."
+        }
+      ]
+    }
+  ]
+}

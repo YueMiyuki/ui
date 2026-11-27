@@ -1,0 +1,58 @@
+{
+  "name": "Pulse Trace",
+  "category": "display",
+  "original": true,
+  "description": "A heart-rate line that draws itself beat by beat at the rate you give it, with the figure beside it.",
+  "preview": {
+    "layout": "center",
+    "height": 380
+  },
+  "props": [
+    {
+      "component": "PulseTrace",
+      "props": [
+        {
+          "name": "bpm",
+          "type": "number",
+          "default": "72",
+          "description": "Beats per minute. One beat of the trace takes one beat of time, so a higher rate fits more beats into the line and moves the head faster. A change squeezes or stretches the trace into its new spacing and counts the figure to the new value."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops the head where it is and stills the heart. The line also stops while it is off screen or the tab is hidden."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "default": "240",
+          "description": "Width of the trace in pixels. It shrinks with its container if there is less room."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "default": "64",
+          "description": "Height of the trace in pixels."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Heart rate\"",
+          "description": "What is being measured. The root has role=\"img\" and its accessible name is the label followed by the rate."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--brand)\"",
+          "description": "Colour of the trace and its head. At night the head also glows. The heart is always camellia."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Other div props are passed through. Under reduced motion the whole trace is drawn at full strength and holds still, and the heart does not beat."
+        }
+      ]
+    }
+  ]
+}

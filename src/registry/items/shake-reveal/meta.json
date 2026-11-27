@@ -1,0 +1,62 @@
+{
+  "name": "Shake Reveal",
+  "category": "cursor",
+  "original": true,
+  "description": "Shake the pointer and everything you can press lights up for a moment, in a ring that spreads out from the pointer.",
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "ShakeReveal",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The region to watch. A shake of the pointer over it, or holding Alt for 600 milliseconds while focus is inside it or the pointer is over it, outlines everything pressable inside. A reveal from the keyboard spreads from the focused element."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "1600",
+          "description": "How long each outline stays, in milliseconds, its fade included. Outlines start in order of distance from the pointer, 30 milliseconds later for every 100 pixels and at most 400 milliseconds after the first. Under reduced motion they appear together and fade, without spreading."
+        },
+        {
+          "name": "strokes",
+          "type": "number",
+          "default": "5",
+          "description": "Back-and-forth strokes in a row that count as a shake, each at least 50 pixels long and at most 180 milliseconds. With fewer strokes a shake comes more easily, and now and then by accident."
+        },
+        {
+          "name": "selector",
+          "type": "string",
+          "default": "links, buttons, form fields, pressable roles and tab stops",
+          "description": "CSS selector for what counts as pressable. A visually hidden input, such as the one inside a switch or a slider thumb, is outlined by its nearest visible parent. Disabled and inert elements are left out."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--brand)\"",
+          "description": "Colour of the outlines and their soft halo."
+        },
+        {
+          "name": "onReveal",
+          "type": "(targets: HTMLElement[]) => void",
+          "description": "Called on each reveal with the elements that were outlined."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops listening for shakes and for Alt."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the wrapper, which is relative so the outlines can sit on one layer above its content; nothing inside is restyled or moved. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

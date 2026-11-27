@@ -1,0 +1,100 @@
+{
+  "name": "Detent Dial",
+  "category": "inputs",
+  "original": true,
+  "description": "A knob that turns in clicks: it resists, then drops into the next notch, and the marks it has passed fill with water.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 380
+  },
+  "props": [
+    {
+      "component": "DetentDial",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "The controlled value."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "description": "The starting value when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called each time the knob drops into a new notch."
+        },
+        {
+          "name": "onChangeEnd",
+          "type": "(value: number) => void",
+          "description": "Called when a drag ends, and after each key press or wheel step."
+        },
+        {
+          "name": "minValue",
+          "type": "number",
+          "default": "0",
+          "description": "Value at the start of the sweep."
+        },
+        {
+          "name": "maxValue",
+          "type": "number",
+          "default": "10",
+          "description": "Value at the end of the sweep."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "Distance between notches. The ring has one mark per step over 270 degrees."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "120",
+          "description": "Width and height of the dial in pixels, marks included. The knob is 64% of it."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Label shown above the dial and used as its accessible name."
+        },
+        {
+          "name": "formatOptions",
+          "type": "Intl.NumberFormatOptions",
+          "description": "Formats the value in the middle of the knob and the text read to screen readers. A unit is set smaller beside the figure."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": "false",
+          "description": "Plays a 4 millisecond synthesised tick at each notch. The audio context is never created on mount or inside a press: it is created once input pauses after the first turn, and ticks before it is ready are skipped."
+        },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control. A slow hand has to turn about three times as far to reach the next notch and a quick one turns the knob one to one, so a single notch is easy to land on; a short arc of fine marks in water blue appears beside the knob's pointer while it is engaged. A number from 0.05 to 1 sets how far the knob turns for a slow hand as a share of the hand's turn (true is 0.3); false turns it off. Touch and pen get the same treatment, and the wheel and keys are unchanged."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables dragging, the wheel and the keyboard, and dims the dial."
+        },
+        {
+          "name": "className",
+          "type": "string | ((values) => string)",
+          "description": "Classes for the root. Drag round the knob, use the wheel while it has focus or the pointer rests on it, or use the arrow keys, Page Up, Page Down, Home and End. Between notches the knob moves a third of the way toward the hand, then snaps on past the halfway point. Under reduced motion it moves straight from notch to notch. Also accepts every other prop of Slider."
+        }
+      ]
+    }
+  ]
+}

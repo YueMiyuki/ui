@@ -82,6 +82,8 @@ let fresh = false;
 let raf = 0;
 let tick = 0;
 let under: Element | null = null;
+let pressing = false;
+let stalled = false;
 const probeX = new Float64Array(4);
 const probeY = new Float64Array(4);
 const probeEl: (Element | null)[] = [null, null, null, null];
@@ -212,11 +214,22 @@ function fit() {
 function frame() {
   raf = 0;
   const now = performance.now();
-  const dt = Math.min(Math.max(now - tick, 0), 34);
+  const lag = now - tick;
+  const dt = Math.min(Math.max(lag, 0), 34);
   tick = now;
+  if (now - wall > STILL && lag > 50 && !stalled) {
+    stalled = true;
+    raf = requestAnimationFrame(frame);
+    return;
+  }
+  stalled = false;
   if (now - wall > STILL) {
     size = 0;
     kin.moving = false;
+    kin.vx = 0;
+    kin.vy = 0;
+    kin.speed = 0;
+    kin.along = 0;
     for (const w of watchers) w.rest();
     return;
   }
@@ -291,7 +304,9 @@ function onOut(e: PointerEvent) {
 
 function onDown(e: PointerEvent) {
   const target = e.target instanceof Element ? e.target : null;
+  pressing = true;
   for (const w of watchers) w.press(target, e.pointerType === "touch");
+  pressing = false;
 }
 
 function onCancel(e: PointerEvent) {
@@ -609,6 +624,704 @@ function useWatcher(options: UsePointerIntentOptions, trace: TraceChannel | null
 
 export function usePointerIntent(options: UsePointerIntentOptions = {}) {
   useWatcher(options, null);
+}
+
+export function pointerReach(speed: number, forgiveness = 1, maxReach = 120) {
+  return Math.min(maxReach, Math.max(12, 2.2 * Math.sqrt(Math.max(0, speed))) * Math.max(0, forgiveness));
+}
+
+export function pointerGain(speed: number, fine = 0.3) {
+  const t = Math.min(1, Math.max(0, (speed - 40) / 220));
+  return fine + (1 - fine) * t * t * (3 - 2 * t);
+}
+
+export interface PointerMotion {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  speed: number;
+  along: number;
+}
+
+export interface PointerMotionOptions {
+  onMove?: (motion: PointerMotion) => void;
+  onRest?: (motion: PointerMotion) => void;
+  onLeave?: () => void;
+  disabled?: boolean;
+}
+
+export function usePointerMotion(options: PointerMotionOptions) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const { disabled = false } = options;
+  useEffect(() => {
+    if (disabled) return;
+    return subscribe({
+      measure(_now, isFresh) {
+        if (isFresh) opts.current.onMove?.(kin);
+      },
+      apply() {},
+      rest() {
+        opts.current.onRest?.(kin);
+      },
+      leave() {
+        opts.current.onLeave?.();
+      },
+      press() {},
+      cancel() {},
+      focus() {},
+      blur() {},
+      dispose() {},
+    });
+  }, [disabled]);
+}
+
+export interface PointerBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export function joinBoxes(a: PointerBox, b: PointerBox): PointerBox {
+  return {
+    left: Math.min(b.left, a.right),
+    right: Math.max(b.right, a.left),
+    top: Math.min(b.top, a.bottom),
+    bottom: Math.max(b.bottom, a.top),
+  };
+}
+
+function gap(r: PointerBox, x: number, y: number) {
+  return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+}
+
+const idle: Watcher = {
+  measure() {},
+  apply() {},
+  rest() {},
+  leave() {},
+  press() {},
+  cancel() {},
+  focus() {},
+  blur() {},
+  dispose() {},
+};
+
+export interface ForgivingEdgeEvent {
+  type: "hold" | "return" | "close";
+  speed: number;
+  reach: number;
+  elapsed: number;
+}
+
+export interface ForgivingEdgeOptions {
+  active: boolean;
+  bodies: () => PointerBox[];
+  onLeave: () => void;
+  forgiveness?: number;
+  maxReach?: number;
+  restDelay?: number;
+  limit?: number;
+  onEdge?: (event: ForgivingEdgeEvent) => void;
+  onReach?: (reach: number) => void;
+  onMove?: (motion: PointerMotion, inside: boolean) => void;
+  onRest?: (motion: PointerMotion, inside: boolean) => void;
+}
+
+export function useForgivingEdge(options: ForgivingEdgeOptions) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const state = useRef({ armed: false, out: false, since: 0, reach: 0, speed: 0, rest: 0, limit: 0 });
+  const trail = useRef({ at: new Float64Array(8), speed: new Float64Array(8), head: 0 });
+  const { active } = options;
+
+  const room = (now: number, speed: number) => {
+    const ring = trail.current;
+    ring.at[ring.head] = now;
+    ring.speed[ring.head] = speed;
+    ring.head = (ring.head + 1) % 8;
+    let peak = speed;
+    for (let i = 0; i < 8; i++) if (now - ring.at[i] <= 60 && ring.speed[i] > peak) peak = ring.speed[i];
+    const o = opts.current;
+    return { peak, reach: pointerReach(peak, o.forgiveness ?? 1, o.maxReach ?? 120) };
+  };
+
+  const close = () => {
+    const s = state.current;
+    window.clearTimeout(s.rest);
+    window.clearTimeout(s.limit);
+    const elapsed = s.out ? performance.now() - s.since : 0;
+    s.out = false;
+    opts.current.onEdge?.({ type: "close", speed: s.speed, reach: s.reach, elapsed });
+    opts.current.onLeave();
+  };
+
+  const exit = (now: number, peak: number, reach: number) => {
+    const s = state.current;
+    s.out = true;
+    s.since = now;
+    s.speed = peak;
+    s.reach = reach;
+    opts.current.onReach?.(reach);
+    window.clearTimeout(s.limit);
+    s.limit = window.setTimeout(close, opts.current.limit ?? 700);
+  };
+
+  const settle = () => {
+    const s = state.current;
+    window.clearTimeout(s.rest);
+    s.rest = window.setTimeout(close, Math.max(0, (opts.current.restDelay ?? 260) - STILL));
+  };
+
+  usePointerMotion({
+    disabled: !active,
+    onMove(m) {
+      const now = performance.now();
+      const s = state.current;
+      const { peak, reach } = room(now, m.speed);
+      let d = Number.POSITIVE_INFINITY;
+      for (const body of opts.current.bodies()) {
+        d = Math.min(d, gap(body, m.x, m.y));
+        if (d <= 0) break;
+      }
+      const inside = d <= 0;
+      opts.current.onMove?.(m, inside);
+      if (inside) {
+        s.armed = true;
+        if (s.out) {
+          s.out = false;
+          window.clearTimeout(s.rest);
+          window.clearTimeout(s.limit);
+          opts.current.onEdge?.({ type: "return", speed: s.speed, reach: s.reach, elapsed: now - s.since });
+        }
+        opts.current.onReach?.(reach);
+        return;
+      }
+      if (!s.armed) return;
+      window.clearTimeout(s.rest);
+      if (!s.out) {
+        exit(now, peak, reach);
+        if (d <= reach) opts.current.onEdge?.({ type: "hold", speed: peak, reach, elapsed: 0 });
+      }
+      if (d > s.reach) close();
+    },
+    onRest(m) {
+      const s = state.current;
+      opts.current.onRest?.(m, !s.out);
+      if (s.out) return settle();
+      const o = opts.current;
+      o.onReach?.(pointerReach(0, o.forgiveness ?? 1, o.maxReach ?? 120));
+    },
+    onLeave() {
+      const s = state.current;
+      if (!s.armed) return;
+      if (!s.out) {
+        const now = performance.now();
+        const { peak, reach } = room(now, 0);
+        exit(now, peak, reach);
+      }
+      settle();
+    },
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    const s = state.current;
+    return () => {
+      window.clearTimeout(s.rest);
+      window.clearTimeout(s.limit);
+      s.out = false;
+      s.armed = false;
+      opts.current.onReach?.(0);
+    };
+  }, [active]);
+
+  const arm = useCallback((armed: boolean) => {
+    state.current.armed = armed;
+  }, []);
+  return { arm };
+}
+
+export interface PointerLandingOptions {
+  onLand: () => void;
+  onLeave?: () => void;
+  group?: string;
+  open?: boolean;
+  disabled?: boolean;
+}
+
+const landers = new Map<Element, RefObject<PointerLandingOptions>>();
+const warmth = new Map<string, { open: number; until: number }>();
+let landingOff: (() => void) | null = null;
+
+function isWarm(group: string | undefined) {
+  const w = group === undefined ? undefined : warmth.get(group);
+  return w !== undefined && (w.open > 0 || performance.now() < w.until);
+}
+
+let waiting: Element | null = null;
+const pace = { at: new Float64Array(8), speed: new Float64Array(8), head: 0 };
+
+function settling(now: number) {
+  if (kin.speed < 100) return true;
+  let old = -1;
+  for (let i = 0; i < 8; i++) {
+    const age = now - pace.at[i];
+    if (age >= 40 && age <= 90 && (old < 0 || pace.at[i] > pace.at[old])) old = i;
+  }
+  return old >= 0 && kin.speed < 0.75 * pace.speed[old] && kin.speed < 0.7 * kin.peak;
+}
+
+function land(element: Element) {
+  waiting = null;
+  landers.get(element)?.current.onLand();
+}
+
+const landing: UsePointerIntentOptions = {
+  onAim(element) {
+    const l = landers.get(element)?.current;
+    if (l && !pressing && isWarm(l.group)) l.onLand();
+  },
+  onIntent(element, { source }) {
+    if (source !== "hover" || pressing) return;
+    if (kin.speed < 100) land(element);
+    else waiting = element;
+  },
+  onIntentEnd(element) {
+    if (waiting === element) waiting = null;
+    landers.get(element)?.current.onLeave?.();
+  },
+};
+
+const patience: Watcher = {
+  ...idle,
+  measure(now, isFresh) {
+    if (!isFresh) return;
+    if (waiting && settling(now)) land(waiting);
+    pace.at[pace.head] = now;
+    pace.speed[pace.head] = kin.speed;
+    pace.head = (pace.head + 1) % 8;
+  },
+  rest() {
+    if (waiting) return land(waiting);
+    const el = under?.closest("[data-pointer-landing]");
+    if (el) landers.get(el)?.current.onLand();
+  },
+  leave() {
+    waiting = null;
+  },
+};
+
+export function usePointerLanding(ref: RefObject<Element | null>, options: PointerLandingOptions) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const { disabled = false, group, open = false } = options;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (disabled || !el) return;
+    el.setAttribute("data-pointer-landing", "");
+    landers.set(el, opts);
+    if (!landingOff) {
+      const w = createWatcher({ current: landing }, null, "[data-pointer-landing]", null);
+      const off = subscribe(w);
+      const offPatience = subscribe(patience);
+      landingOff = () => {
+        off();
+        offPatience();
+        w.dispose();
+        waiting = null;
+      };
+    }
+    return () => {
+      el.removeAttribute("data-pointer-landing");
+      landers.delete(el);
+      if (landers.size) return;
+      landingOff?.();
+      landingOff = null;
+    };
+  }, [ref, disabled]);
+
+  useEffect(() => {
+    if (group === undefined || !open) return;
+    const w = warmth.get(group) ?? { open: 0, until: 0 };
+    warmth.set(group, w);
+    w.open++;
+    return () => {
+      w.open--;
+      w.until = performance.now() + 600;
+    };
+  }, [group, open]);
+}
+
+export interface PointerShakeOptions {
+  onShake: (at: { x: number; y: number }) => void;
+  strokes?: number;
+  travel?: number;
+  stroke?: number;
+  disabled?: boolean;
+}
+
+interface Swing {
+  from: number;
+  far: number;
+  way: number;
+  since: number;
+  count: number;
+}
+
+function swing(s: Swing, v: number, now: number, travel: number, stroke: number) {
+  if (s.way === 0) {
+    if (Math.abs(v - s.from) > 6) {
+      s.way = Math.sign(v - s.from);
+      s.far = v;
+    }
+    return false;
+  }
+  if ((v - s.far) * s.way > 0) {
+    s.far = v;
+    return false;
+  }
+  if (Math.abs(v - s.far) < 6) return false;
+  const good = Math.abs(s.far - s.from) >= travel && now - s.since <= stroke;
+  s.count = good ? s.count + 1 : 0;
+  s.from = s.far;
+  s.since = now;
+  s.way = -s.way;
+  s.far = v;
+  return good;
+}
+
+export function usePointerShake(options: PointerShakeOptions) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const axes = useRef<{ x: Swing; y: Swing; quiet: number; fresh: boolean }>({
+    x: { from: 0, far: 0, way: 0, since: 0, count: 0 },
+    y: { from: 0, far: 0, way: 0, since: 0, count: 0 },
+    quiet: 0,
+    fresh: true,
+  });
+  usePointerMotion({
+    disabled: options.disabled,
+    onMove(m) {
+      const a = axes.current;
+      const now = performance.now();
+      if (a.fresh) {
+        a.fresh = false;
+        for (const [s, v] of [
+          [a.x, m.x],
+          [a.y, m.y],
+        ] as const) {
+          s.from = v;
+          s.far = v;
+          s.way = 0;
+          s.since = now;
+          s.count = 0;
+        }
+        return;
+      }
+      const o = opts.current;
+      const travel = o.travel ?? 50;
+      const stroke = o.stroke ?? 180;
+      swing(a.x, m.x, now, travel, stroke);
+      swing(a.y, m.y, now, travel, stroke);
+      if (Math.max(a.x.count, a.y.count) < (o.strokes ?? 5) || now < a.quiet) return;
+      a.quiet = now + 1000;
+      a.x.count = 0;
+      a.y.count = 0;
+      o.onShake({ x: m.x, y: m.y });
+    },
+    onRest() {
+      axes.current.fresh = true;
+    },
+    onLeave() {
+      axes.current.fresh = true;
+    },
+  });
+}
+
+export interface ForgivingTargetOptions {
+  maxReach?: number;
+  disabled?: boolean;
+}
+
+const PRESSABLE =
+  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="link"],[role="menuitem"],[role="option"],[role="tab"],[role="switch"],[role="checkbox"],[role="radio"],[role="slider"],[contenteditable=""],[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
+const path = {
+  at: new Float64Array(24),
+  x: new Float64Array(24),
+  y: new Float64Array(24),
+  speed: new Float64Array(24),
+  head: 0,
+};
+const targets = new Map<Element, RefObject<ForgivingTargetOptions>>();
+let targetsOff: (() => void) | null = null;
+let near: Element | null = null;
+
+function rescue(x: number, y: number, now: number) {
+  let peak = 0;
+  let k = -1;
+  for (let i = 0; i < 24; i++) {
+    if (now - path.at[i] > 600 || path.speed[i] <= peak) continue;
+    peak = path.speed[i];
+    k = i;
+  }
+  if (k < 0 || peak < 300) return null;
+  const dx = x - path.x[k];
+  const dy = y - path.y[k];
+  const far = Math.hypot(dx, dy);
+  if (far < 12) return null;
+  const ux = dx / far;
+  const uy = dy / far;
+  let best: Element | null = null;
+  let cost = Number.POSITIVE_INFINITY;
+  for (const [el, o] of targets) {
+    if (el.matches(':disabled,[aria-disabled="true"]')) continue;
+    const reach = Math.min(o.current.maxReach ?? 32, Math.max(6, 0.5 * Math.sqrt(peak)));
+    const r = el.getBoundingClientRect();
+    let lo = 0;
+    let hi = reach;
+    for (const [p, u, a, b] of [
+      [x, ux, r.left - 6, r.right + 6],
+      [y, uy, r.top - 6, r.bottom + 6],
+    ]) {
+      if (Math.abs(u) < 1e-6) {
+        if (p < a || p > b) hi = lo - 1;
+        continue;
+      }
+      const t1 = (p - a) / u;
+      const t2 = (p - b) / u;
+      lo = Math.max(lo, Math.min(t1, t2));
+      hi = Math.min(hi, Math.max(t1, t2));
+    }
+    if (lo > hi) continue;
+    const c = lo > 0 ? lo : hi < 0 ? -hi : 0;
+    if (c >= cost) continue;
+    cost = c;
+    best = el;
+  }
+  return best;
+}
+
+function onNearClick(e: MouseEvent) {
+  if (e.detail === 0 || e.button !== 0 || e.defaultPrevented) return;
+  const el = e.target instanceof Element ? e.target : null;
+  if (!el || el.closest(PRESSABLE)) return;
+  const hit = rescue(e.clientX, e.clientY, performance.now());
+  if (!(hit instanceof HTMLElement)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  hit.click();
+}
+
+function mark(el: Element | null) {
+  if (el === near) return;
+  near?.removeAttribute("data-near");
+  near = el;
+  el?.setAttribute("data-near", "");
+}
+
+export function useForgivingTarget(ref: RefObject<Element | null>, options: ForgivingTargetOptions = {}) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const { disabled = false } = options;
+  useEffect(() => {
+    const el = ref.current;
+    if (disabled || !el) return;
+    targets.set(el, opts);
+    if (!targetsOff) {
+      const off = subscribe({
+        ...idle,
+        measure(now, isFresh) {
+          if (!isFresh) return;
+          path.at[path.head] = now;
+          path.x[path.head] = kin.x;
+          path.y[path.head] = kin.y;
+          path.speed[path.head] = kin.speed;
+          path.head = (path.head + 1) % 24;
+          mark(null);
+        },
+        rest() {
+          const at = under?.closest(PRESSABLE) ? null : rescue(kin.x, kin.y, performance.now());
+          mark(at);
+        },
+        leave() {
+          mark(null);
+        },
+      });
+      document.addEventListener("click", onNearClick, true);
+      targetsOff = () => {
+        off();
+        document.removeEventListener("click", onNearClick, true);
+        mark(null);
+      };
+    }
+    return () => {
+      targets.delete(el);
+      if (near === el) mark(null);
+      if (targets.size) return;
+      targetsOff?.();
+      targetsOff = null;
+    };
+  }, [ref, disabled]);
+}
+
+export type MisclickReason = "appeared" | "moved" | "fast";
+
+export interface MisclickGuardOptions {
+  settle?: number;
+  maxSpeed?: number;
+  disabled?: boolean;
+  onGuard?: (reason: MisclickReason) => void;
+}
+
+const guards = new Set<() => boolean>();
+let guardsOff: (() => void) | null = null;
+
+function watchLayout(check: () => boolean) {
+  guards.add(check);
+  if (!guardsOff) {
+    let frame = 0;
+    let until = 0;
+    const run = () => {
+      frame = 0;
+      const now = performance.now();
+      let moving = false;
+      for (const g of guards) if (g()) moving = true;
+      if (moving) until = Math.max(until, now + 300);
+      if (now < until) frame = requestAnimationFrame(run);
+    };
+    const poke = () => {
+      until = Math.max(until, performance.now() + 600);
+      if (!frame) frame = requestAnimationFrame(run);
+    };
+    const mutations = new MutationObserver(poke);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    const sizes = new ResizeObserver(poke);
+    sizes.observe(document.body);
+    window.addEventListener("resize", poke);
+    guardsOff = () => {
+      mutations.disconnect();
+      sizes.disconnect();
+      window.removeEventListener("resize", poke);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }
+  return () => {
+    guards.delete(check);
+    if (guards.size) return;
+    guardsOff?.();
+    guardsOff = null;
+  };
+}
+
+export function useMisclickGuard(ref: RefObject<Element | null>, options: MisclickGuardOptions = {}) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const { disabled = false } = options;
+  useEffect(() => {
+    const el = ref.current;
+    if (disabled || !(el instanceof HTMLElement)) return;
+    const never = Number.NEGATIVE_INFINITY;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + window.scrollX, y: r.top + window.scrollY };
+    };
+    let shown = performance.now();
+    let moved = never;
+    let inside = false;
+    let blocked = false;
+    let home = place();
+    let flag = 0;
+    const check = () => {
+      const at = place();
+      if (Math.abs(at.x - home.x) <= 6 && Math.abs(at.y - home.y) <= 6) return false;
+      moved = performance.now();
+      home = at;
+      return true;
+    };
+    const offLayout = watchLayout(check);
+    const off = subscribe({
+      ...idle,
+      measure(_now, isFresh) {
+        if (isFresh) check();
+      },
+    });
+    const onOver = () => {
+      if (!inside && performance.now() - wall > 60) moved = performance.now();
+      inside = true;
+    };
+    const onOut = (e: PointerEvent) => {
+      if (!(e.relatedTarget instanceof Node) || !el.contains(e.relatedTarget)) inside = false;
+    };
+    const stop = (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const onPress = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      check();
+      const now = performance.now();
+      const o = opts.current;
+      const wait = o.settle ?? 400;
+      let reason: MisclickReason | null = null;
+      if (now - shown < wait) reason = "appeared";
+      else if (now - moved < wait) reason = "moved";
+      else if (e.pointerType !== "touch" && now - wall < 40 && kin.speed > (o.maxSpeed ?? 1500)) reason = "fast";
+      if (!reason) return;
+      stop(e);
+      blocked = true;
+      shown = never;
+      moved = never;
+      el.setAttribute("data-misclick", reason);
+      window.clearTimeout(flag);
+      flag = window.setTimeout(() => el.removeAttribute("data-misclick"), 600);
+      o.onGuard?.(reason);
+    };
+    const swallow = (e: Event) => {
+      if (!blocked) return;
+      stop(e);
+      if (e.type === "click") blocked = false;
+    };
+    const release = () => {
+      window.setTimeout(() => {
+        blocked = false;
+      }, 0);
+    };
+    const quiet = ["mousedown", "pointerup", "mouseup", "click"];
+    el.addEventListener("pointerover", onOver, true);
+    el.addEventListener("pointerout", onOut, true);
+    el.addEventListener("pointerdown", onPress, true);
+    for (const type of quiet) el.addEventListener(type, swallow, true);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      off();
+      offLayout();
+      window.clearTimeout(flag);
+      el.removeAttribute("data-misclick");
+      el.removeEventListener("pointerover", onOver, true);
+      el.removeEventListener("pointerout", onOut, true);
+      el.removeEventListener("pointerdown", onPress, true);
+      for (const type of quiet) el.removeEventListener(type, swallow, true);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [ref, disabled]);
 }
 
 const TraceContext = createContext<TraceChannel | null>(null);

@@ -1,0 +1,72 @@
+{
+  "name": "Radar Sweep",
+  "category": "display",
+  "original": true,
+  "description": "A round screen with a turning beam: each thing it passes lights up, then fades until the beam comes round again.",
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "RadarSweep",
+      "props": [
+        {
+          "name": "blips",
+          "type": "RadarBlip[]",
+          "description": "Things on the screen, each { id, angle, distance, label, tone? }. angle is in degrees clockwise from north, distance runs from 0 at the centre to 1 at the outer ring, and tone is \"brand\", \"success\", \"warning\" or \"destructive\". Each blip is a button named by its label."
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "default": "4",
+          "description": "Seconds for one turn of the beam. A blip is brightest as the beam's leading edge crosses it and fades over most of a turn."
+        },
+        {
+          "name": "rings",
+          "type": "number",
+          "default": "3",
+          "description": "Number of range rings."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops the beam and holds every blip at its current brightness. The beam also stops while the radar is off screen."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "320",
+          "description": "Diameter in pixels. The radar never grows wider than its container."
+        },
+        {
+          "name": "onBlipSelect",
+          "type": "(blip: RadarBlip) => void",
+          "description": "Called when a blip is pressed, by pointer or by Enter or Space."
+        },
+        {
+          "name": "activeBlip",
+          "type": "string | null",
+          "description": "Id of the blip to hold lit with its label showing, for linking the radar to a list. Leave it out and hover or focus decides."
+        },
+        {
+          "name": "onActiveBlipChange",
+          "type": "(id: string | null) => void",
+          "description": "Called when the pointer or focus moves onto a blip or leaves it."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Radar\"",
+          "description": "Accessible name for the group of blips. Arrow keys move between blips in order of bearing."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Other div props are passed through. Under reduced motion the beam stands still and every blip stays lit."
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { useReducedMotion } from "motion/react";
 import { type ComponentProps, useEffect, useRef } from "react";
 import { cssVar, onThemeChange, toRgba } from "@/components/miyuki-ui/lib/color";
 import { createRng, type Rng } from "@/components/miyuki-ui/lib/prng";
+import { type PointerMotion, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface KoiPondProps extends ComponentProps<"div"> {
@@ -11,11 +12,18 @@ export interface KoiPondProps extends ComponentProps<"div"> {
   speed?: number;
   curiosity?: number;
   seed?: number | string;
+  wake?: boolean;
 }
 
 const NIGHT = "--miyuki-koi-pond-night";
 const NODES = 16;
 const TAU = Math.PI * 2;
+const WAKE_FROM = 150;
+const WAKE_FULL = 460;
+const WAKE_LIFE = 0.45;
+const WAKE_REACH = 220;
+const WAKE_CAP = 160;
+const CREST = 17;
 const OWN_CLICKS =
   "a, button, input, select, textarea, label, summary, [role='button'], [role='link'], [contenteditable='true']";
 const WIDTH: [number, number][] = [
@@ -77,6 +85,10 @@ interface Fish {
   brake: number;
   pattern: Pattern;
   wobble: number;
+  homeX: number;
+  homeY: number;
+  homeUntil: number;
+  scatterReady: number;
 }
 
 interface Ring {
@@ -85,6 +97,7 @@ interface Ring {
   age: number;
   life: number;
   strength: number;
+  eager?: Uint8Array;
 }
 
 interface Palette {
@@ -104,6 +117,14 @@ interface Palette {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const ease = (lo: number, hi: number, v: number) => {
+  const t = clamp((v - lo) / (hi - lo), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const grain = (n: number) => {
+  const s = Math.sin(n * 12.9898) * 43758.5453;
+  return (s - Math.floor(s)) * 2 - 1;
+};
 const wrap = (a: number) => {
   let x = a % TAU;
   if (x > Math.PI) x -= TAU;
@@ -235,12 +256,19 @@ export function KoiPond({
   speed = 1,
   curiosity = 0.6,
   seed = "koi",
+  wake = true,
   className,
   children,
   ...props
 }: KoiPondProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
+  const motion = useRef<{ move(m: PointerMotion): void; rest(m: PointerMotion): void } | null>(null);
+  usePointerMotion({
+    disabled: !wake || !!reduce,
+    onMove: (m) => motion.current?.move(m),
+    onRest: (m) => motion.current?.rest(m),
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -264,6 +292,25 @@ export function KoiPond({
     let fishes: Fish[] = [];
     const rings: Ring[] = [];
     const pointer = { x: 0, y: 0, present: false, moved: -10, resting: false };
+    const trail = {
+      x: new Float32Array(WAKE_CAP),
+      y: new Float32Array(WAKE_CAP),
+      nx: new Float32Array(WAKE_CAP),
+      ny: new Float32Array(WAKE_CAP),
+      t: new Float32Array(WAKE_CAP),
+      k: new Float32Array(WAKE_CAP),
+      c: new Float32Array(WAKE_CAP),
+      v: new Float32Array(WAKE_CAP),
+      d: new Float64Array(WAKE_CAP),
+      run: new Int32Array(WAKE_CAP),
+      head: 0,
+      size: 0,
+      id: 0,
+    };
+    const fed = { x: 0, y: 0, t: -10 };
+    const walk = { x: 0, y: 0, on: false, far: 0 };
+    let drive = 0;
+    let over = false;
 
     let time = 0;
     let last = 0;
@@ -316,6 +363,10 @@ export function KoiPond({
           brake: 0,
           pattern: lobed(makePattern(kinds[i % kinds.length], rng), rng),
           wobble: rng.range(0, 100),
+          homeX: x,
+          homeY: y,
+          homeUntil: 0,
+          scatterReady: 0,
         };
       });
     };
@@ -370,6 +421,7 @@ export function KoiPond({
         const power = clamp(1.25 - d / (0.55 * diag), 0.3, 1);
         f.startleAt = time + d / 900;
         f.startlePower = power;
+        f.homeUntil = 0;
         if (d < 4) {
           f.fleeX = -Math.sin(f.heading);
           f.fleeY = Math.cos(f.heading);
@@ -380,9 +432,50 @@ export function KoiPond({
       }
     };
 
-    const ring = (x: number, y: number, strength: number) => {
+    const ring = (x: number, y: number, strength: number, food = false) => {
       if (rings.length > 24) rings.shift();
-      rings.push({ x, y, age: 0, life: 3.4, strength });
+      const eager = food ? Uint8Array.from(fishes, () => (Math.random() < curious ? 1 : 0)) : undefined;
+      rings.push({ x, y, age: 0, life: 3.4, strength, eager });
+    };
+
+    const scatter = (ax: number, ay: number, bx: number, by: number, power: number) => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      for (const f of fishes) {
+        if (time < f.scatterReady || f.startle > 0.15 || f.startleAt >= 0) continue;
+        let near = Number.POSITIVE_INFINITY;
+        let side = 0;
+        for (const k of [0, 5, 10]) {
+          const px = f.nx[k] - ax;
+          const py = f.ny[k] - ay;
+          const along = clamp(px * ux + py * uy, 0, len);
+          const ox = px - ux * along;
+          const oy = py - uy * along;
+          const d = Math.hypot(ox, oy);
+          if (d < near) {
+            near = d;
+            side = px * -uy + py * ux;
+          }
+        }
+        const reach = f.len * 0.8 + 26;
+        if (near > reach) continue;
+        const s = side < 0 ? -1 : 1;
+        const fx = -uy * s + ux * 0.35;
+        const fy = ux * s + uy * 0.35;
+        const fl = Math.hypot(fx, fy);
+        f.fleeX = fx / fl;
+        f.fleeY = fy / fl;
+        f.startleAt = time + 0.04 + (near / reach) * 0.08;
+        f.startlePower = clamp(power * (1.1 - (near / reach) * 0.5), 0.25, 0.75);
+        f.homeX = f.nx[0];
+        f.homeY = f.ny[0];
+        f.homeUntil = time + 9;
+        f.scatterReady = time + 1.4;
+      }
     };
 
     const steer = (f: Fish, dt: number) => {
@@ -413,10 +506,11 @@ export function KoiPond({
       }
       let target = L * f.cruise * (f.hover > 0 ? 0.28 : 1);
       if (pointer.resting && f.curious && time > f.calmUntil) {
-        const tx = pointer.x - hx;
-        const ty = pointer.y - hy;
-        const d = Math.hypot(tx, ty) || 1;
         const R = L * 0.7 + 22;
+        const keep = Math.min(R + L * 0.3, w / 2, h / 2);
+        const tx = clamp(pointer.x, keep, w - keep) - hx;
+        const ty = clamp(pointer.y, keep, h - keep) - hy;
+        const d = Math.hypot(tx, ty) || 1;
         if (d > R * 1.4) {
           const pull = clamp(d / (R * 3), 0.6, 1.6);
           ax += (tx / d) * 2.2 * pull;
@@ -428,6 +522,43 @@ export function KoiPond({
           ay += (tx / d) * f.orbit * 2.4 + (ty / d) * radial * 3;
           target = L * 0.32;
         }
+      } else if (f.startle === 0 && f.startleAt < 0 && time < f.homeUntil) {
+        const tx = f.homeX - hx;
+        const ty = f.homeY - hy;
+        const d = Math.hypot(tx, ty) || 1;
+        if (d < L * 0.8) f.homeUntil = 0;
+        else {
+          const pull = clamp(d / (L * 2), 0.4, 1.2);
+          ax += (tx / d) * 1.4 * pull;
+          ay += (ty / d) * 1.4 * pull;
+          target = L * 0.34;
+        }
+      } else if (time > f.calmUntil && rings.length) {
+        const me = fishes.indexOf(f);
+        let best: Ring | null = null;
+        let near = Math.hypot(w, h) * 0.55;
+        for (const r of rings) {
+          if (!r.eager?.[me] || r.age > r.life * 0.75) continue;
+          const d = Math.hypot(r.x - hx, r.y - hy);
+          if (d < near) {
+            near = d;
+            best = r;
+          }
+        }
+        if (best?.eager) {
+          const tx = best.x - hx;
+          const ty = best.y - hy;
+          const d = near || 1;
+          if (d > L * 0.35 + 6) {
+            const pull = clamp(d / (L * 2.5), 0.5, 1.3);
+            ax += (tx / d) * 1.5 * pull;
+            ay += (ty / d) * 1.5 * pull;
+            target = L * (0.28 + 0.2 * clamp(d / (L * 4), 0, 1));
+          } else {
+            best.eager[me] = 0;
+            if (!f.rising && time > f.nextRise - 12) f.nextRise = time;
+          }
+        }
       }
       if (f.startleAt >= 0 && time >= f.startleAt) {
         f.startle = f.startlePower;
@@ -435,16 +566,46 @@ export function KoiPond({
         f.calmUntil = time + 3.2 + Math.random() * 1.6;
         f.hover = 0;
       }
+      const hc = Math.cos(f.heading);
+      const hs = Math.sin(f.heading);
+      const toWall = Math.min(
+        hc > 1e-3 ? (w - hx) / hc : hc < -1e-3 ? -hx / hc : Number.POSITIVE_INFINITY,
+        hs > 1e-3 ? (h - hy) / hs : hs < -1e-3 ? -hy / hs : Number.POSITIVE_INFINITY,
+      );
       if (f.startle > 0.02) {
-        ax += f.fleeX * 7 * f.startle;
-        ay += f.fleeY * 7 * f.startle;
-        target = Math.max(target, L * (1 + 6.5 * f.startle));
+        let fx = f.fleeX;
+        let fy = f.fleeY;
+        const room = L * 2.4;
+        for (let e = 0; e < 4; e++) {
+          const d = e === 0 ? hx : e === 1 ? w - hx : e === 2 ? hy : h - hy;
+          if (d >= room) continue;
+          const ix = e === 0 ? 1 : e === 1 ? -1 : 0;
+          const iy = e === 2 ? 1 : e === 3 ? -1 : 0;
+          const near = 1 - Math.max(0, d) / room;
+          const out = -(fx * ix + fy * iy);
+          if (out > 0) {
+            const k = Math.min(1, near * 1.8);
+            fx += ix * out * k;
+            fy += iy * out * k;
+          }
+          fx += ix * near * 0.8;
+          fy += iy * near * 0.8;
+        }
+        let fl = Math.hypot(fx, fy);
+        if (fl < 0.3) {
+          fx += hc * 0.5;
+          fy += hs * 0.5;
+          fl = Math.hypot(fx, fy) || 1;
+        }
+        ax += (fx / fl) * 7 * f.startle;
+        ay += (fy / fl) * 7 * f.startle;
+        target = Math.max(target, L * (1 + 6.5 * f.startle) * clamp(toWall / (L * 3), 0.25, 1));
         f.startle *= Math.exp(-dt / 0.55);
       } else f.startle = 0;
       const desired = Math.atan2(ay, ax);
       f.psi += wrap(desired - f.psi) * Math.min(1, dt * 0.8);
       const urgent = f.startle > 0.1;
-      const maxTurn = urgent ? 6.5 : 1.15;
+      const maxTurn = urgent ? 6.5 : toWall < L ? 2.6 : 1.15;
       const want = clamp(wrap(desired - f.heading) * (urgent ? 5 : 1.5), -maxTurn, maxTurn);
       f.turn += (want - f.turn) * (1 - Math.exp(-dt * (urgent ? 14 : 2.6)));
       target *= 1 - Math.min(0.45, Math.abs(f.turn) * 0.25);
@@ -452,6 +613,7 @@ export function KoiPond({
       const accel = target > f.v ? (urgent ? 9 : 1.4) : urgent ? 2 : 0.7;
       const before = f.v;
       f.v += (target - f.v) * (1 - Math.exp(-dt * accel));
+      f.v = Math.min(f.v, Math.max(L * 0.15, toWall * 4));
       const thrust = clamp((target - before) / L, 0, 2);
       f.brake += ((before > target + L * 0.05 ? 1 : 0) - f.brake) * (1 - Math.exp(-dt * 3));
       const beat = 0.55 + (1.25 * f.v) / L + 2.4 * thrust;
@@ -799,6 +961,78 @@ export function KoiPond({
       ctx.globalAlpha = 1;
     };
 
+    const drawWake = () => {
+      while (trail.size > 0 && time - trail.t[(trail.head - trail.size + WAKE_CAP) % WAKE_CAP] > WAKE_LIFE)
+        trail.size--;
+      if (trail.size < 2) return;
+      const first = (trail.head - trail.size + WAKE_CAP) % WAKE_CAP;
+      ctx.lineCap = "round";
+      for (let n = 0; n < trail.size - 1; n++) {
+        const i = (first + n) % WAKE_CAP;
+        const j = (i + 1) % WAKE_CAP;
+        const di = trail.d[i];
+        const dj = trail.d[j];
+        if (trail.run[i] !== trail.run[j] || dj - di < 0.01 || walk.far - dj > WAKE_REACH) continue;
+        for (let m = Math.ceil(di / CREST); m * CREST < dj; m++) {
+          for (let side = -1; side <= 1; side += 2) {
+            const seed = m * 2 + (side > 0 ? 1 : 0);
+            const f = clamp((m * CREST + grain(seed * 1.31) * CREST * 0.45 - di) / (dj - di), 0, 1);
+            const behind = walk.far - (di + (dj - di) * f);
+            const age = Math.max(0, time - (trail.t[i] + (trail.t[j] - trail.t[i]) * f));
+            const u = age / WAKE_LIFE;
+            if (u >= 1 || behind > WAKE_REACH) continue;
+            const k = trail.k[i] + (trail.k[j] - trail.k[i]) * f;
+            const alpha =
+              0.34 *
+              k *
+              (0.62 + 0.38 * grain(seed * 2.7) ** 2) *
+              (1 - u) *
+              (1 - u) *
+              ease(22, 96, behind) *
+              (1 - ease(WAKE_REACH * 0.3, WAKE_REACH, behind));
+            if (alpha < 0.01) continue;
+            let nx = trail.nx[i] + (trail.nx[j] - trail.nx[i]) * f;
+            let ny = trail.ny[i] + (trail.ny[j] - trail.ny[i]) * f;
+            const nl = Math.hypot(nx, ny) || 1;
+            nx /= nl;
+            ny /= nl;
+            const v = Math.max(1, trail.v[i] + (trail.v[j] - trail.v[i]) * f);
+            const c = trail.c[i] + (trail.c[j] - trail.c[i]) * f;
+            let bx = -ny + side * nx * (c / v);
+            let by = nx + side * ny * (c / v);
+            const bl = Math.hypot(bx, by) || 1;
+            bx /= bl;
+            by /= bl;
+            let ox = -by;
+            let oy = bx;
+            if (ox * nx * side + oy * ny * side < 0) {
+              ox = -ox;
+              oy = -oy;
+            }
+            const drift = c * age + grain(seed * 3.9) * (1 + 3 * u);
+            const px = trail.x[i] + (trail.x[j] - trail.x[i]) * f + side * nx * drift;
+            const py = trail.y[i] + (trail.y[j] - trail.y[i]) * f + side * ny * drift;
+            const bend = (20 + 0.045 * v) * (1 + 0.25 * grain(seed * 5.3)) * (1 + 0.8 * u);
+            const reach =
+              (20 + 0.01 * v) * (1 + 0.3 * grain(seed * 7.1)) * (1 + 0.3 * u) * (0.45 + 0.55 * ease(20, 130, behind));
+            const mid = Math.atan2(oy, ox) + grain(seed * 9.7) * 0.12;
+            const half = reach / (2 * bend);
+            const cx = px - ox * bend;
+            const cy = py - oy * bend;
+            ctx.lineWidth = 1.5 - 0.75 * u;
+            for (let pass = 0; pass < 2; pass++) {
+              ctx.globalAlpha = alpha * (pass ? 1 : 0.8);
+              ctx.strokeStyle = pass ? palette.ringLight : palette.ringDark;
+              ctx.beginPath();
+              ctx.arc(cx, cy + (pass ? -0.6 : 1.2), bend, mid - half, mid + half);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
     const draw = (dt: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
@@ -810,6 +1044,7 @@ export function KoiPond({
         pose(f, 1 + (1 - f.depth) * 0.06);
         drawFish(f);
       }
+      drawWake();
       drawRings(dt);
     };
 
@@ -873,6 +1108,7 @@ export function KoiPond({
     };
 
     const onMove = (event: PointerEvent) => {
+      over = event.pointerType !== "touch";
       const [x, y] = local(event);
       if (!pointer.resting || Math.hypot(x - pointer.x, y - pointer.y) > 6) {
         if (pointer.resting) {
@@ -891,6 +1127,68 @@ export function KoiPond({
 
     const onLeave = () => {
       pointer.present = false;
+      over = false;
+      drive = 0;
+      walk.on = false;
+      trail.id++;
+    };
+
+    motion.current = {
+      move(m) {
+        if (!over || still || w === 0) return;
+        const box = canvas.getBoundingClientRect();
+        const k = box.width > 0 ? w / box.width : 1;
+        const x = (m.x - box.left) * k;
+        const y = (m.y - box.top) * k;
+        const speed = m.speed * k;
+        if (walk.on) walk.far += Math.hypot(x - walk.x, y - walk.y);
+        walk.x = x;
+        walk.y = y;
+        walk.on = true;
+        const goal = ease(WAKE_FROM, WAKE_FULL, speed);
+        drive += (goal - drive) * (goal > drive ? 0.5 : 0.22);
+        const calm = 1 - drive;
+        if (calm > 0.2 && time - fed.t > 0.5 && Math.hypot(x - fed.x, y - fed.y) > 44) {
+          ring(x, y, 0.55 * calm, true);
+          fed.x = x;
+          fed.y = y;
+          fed.t = time;
+        }
+        const p = (trail.head - 1 + WAKE_CAP) % WAKE_CAP;
+        const joined = trail.size > 0 && trail.run[p] === trail.id;
+        if (drive < 0.02 || speed < 1) {
+          if (joined) trail.id++;
+          return;
+        }
+        if (joined && drive > 0.3) scatter(trail.x[p], trail.y[p], x, y, drive);
+        const i = trail.head;
+        trail.x[i] = x;
+        trail.y[i] = y;
+        trail.nx[i] = -m.vy / m.speed;
+        trail.ny[i] = m.vx / m.speed;
+        trail.t[i] = time;
+        trail.k[i] = drive;
+        trail.c[i] = speed * Math.tan(clamp(Math.asin(Math.min(1, WAKE_FROM / speed)), 0.12, 0.85));
+        trail.v[i] = speed;
+        trail.d[i] = walk.far;
+        trail.run[i] = trail.id;
+        trail.head = (i + 1) % WAKE_CAP;
+        trail.size = Math.min(WAKE_CAP, trail.size + 1);
+      },
+      rest(m) {
+        if (!over || still || w === 0) return;
+        drive = 0;
+        trail.id++;
+        const box = canvas.getBoundingClientRect();
+        const k = box.width > 0 ? w / box.width : 1;
+        const x = (m.x - box.left) * k;
+        const y = (m.y - box.top) * k;
+        if (Math.hypot(x - fed.x, y - fed.y) < 16) return;
+        ring(x, y, 0.6, true);
+        fed.x = x;
+        fed.y = y;
+        fed.t = time;
+      },
     };
 
     const onClick = (event: MouseEvent) => {
@@ -924,6 +1222,7 @@ export function KoiPond({
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;
+      motion.current = null;
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
@@ -932,7 +1231,7 @@ export function KoiPond({
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("click", onClick);
     };
-  }, [count, speed, curiosity, seed, reduce]);
+  }, [count, speed, curiosity, seed, reduce, wake]);
 
   return (
     <div

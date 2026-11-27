@@ -1,0 +1,75 @@
+{
+  "name": "Icon Toggles",
+  "category": "buttons",
+  "original": true,
+  "description": "Six icon buttons that act out being switched on: a bookmark, a bell, a pin, a padlock, an eye and a speaker.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "labels",
+      "title": "With labels"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "IconToggle",
+      "props": [
+        {
+          "name": "icon",
+          "type": "\"bookmark\" | \"bell\" | \"pin\" | \"padlock\" | \"eye\" | \"speaker\"",
+          "description": "The drawing and what it acts out. bookmark fills with water from the top and its notch dips as the fill lands; bell swings twice and is struck through when off; pin straightens and pushes in; padlock swings its shackle over and drops it shut; eye closes to a lid with lashes; speaker draws its sound waves and folds them into a cross when off."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "Button of 32, 36 or 44 pixels square with an icon of 16, 18 or 22 pixels."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name. Required; when there is a visible label, include its words. It stays the same whatever the state: the pressed state is announced separately."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Optional visible label beside the icon."
+        },
+        {
+          "name": "isSelected",
+          "type": "boolean",
+          "description": "Whether the toggle is on (controlled). Use defaultSelected when uncontrolled."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the toggle starts on, when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(isSelected: boolean) => void",
+          "description": "Called when the toggle is turned on or off."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the toggle and dims it to 50%."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra classes for the button. Also accepts every other prop of the react-aria-components ToggleButton. Under reduced motion the shapes change at once and fills fade."
+        }
+      ]
+    }
+  ]
+}

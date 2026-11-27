@@ -1,15 +1,17 @@
 {
-  "source": "93c6d484",
+  "source": "a3984104",
   "name": "弹出层",
   "description": "锚定在触发器旁的富内容，可带箭头，空间不足时会翻转。",
   "demos": {
     "default": "释义",
     "form": "表单",
-    "placements": "位置"
+    "placements": "位置",
+    "landing": "停留即打开"
   },
   "props": {
     "PopoverTrigger": {
       "children": "打开弹出层的按钮，然后是 Popover。",
+      "openOn": "设为 \"landing\" 时，指针停在触发器上也会打开弹出层；指针离开触发器和面板后关闭，并为移过头留出余地。此时弹出层为非模态，只有通过按下或键盘打开时才会获得焦点。按下和键盘仍可切换开关。",
       "isOpen": "打开状态（受控）。非受控时使用 defaultOpen。",
       "onOpenChange": "弹出层打开或关闭时调用。"
     },
@@ -18,7 +20,7 @@
       "offset": "与触发器之间的间距，单位为像素，已为箭头留出空间。",
       "crossOffset": "沿触发器边缘的偏移量，单位为像素。",
       "shouldFlip": "空间不足时翻转到另一侧。",
-      "isNonModal": "打开时页面其余部分仍可交互。",
+      "isNonModal": "打开时页面其余部分仍可交互。触发器设为停留即打开时始终为 true。",
       "aria-label": "没有带 slot=\"title\" 的标题时为弹出层提供无障碍名称。未设置时使用触发器的标签。",
       "children": "内容，可以包含 PopoverArrow。传入函数时会收到 close()。",
       "className": "弹出层表面的额外类名，例如宽度。也接受 react-aria-components 中 Popover 的其他所有属性。"

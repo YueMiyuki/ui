@@ -1,0 +1,106 @@
+{
+  "name": "Plan Picker",
+  "category": "pickers",
+  "original": true,
+  "description": "Plans side by side with one outline between them: it lets go of the old choice, travels to the new one and closes round it.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 400
+  },
+  "props": [
+    {
+      "component": "PlanPicker",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | null",
+          "description": "The controlled value: the value of the chosen plan."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | null",
+          "default": "null",
+          "description": "The plan chosen at first when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the value of the plan the user chooses."
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "\"horizontal\" sets the plans in a row that becomes a column when the picker is narrower than 480 pixels; \"vertical\" always stacks them. It also sets which arrow keys move the choice."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the group."
+        },
+        {
+          "name": "className",
+          "type": "string | ((values) => string)",
+          "description": "Classes for the root, which fills the width of its container. One 2-pixel water outline glides to the chosen plan and takes its size, and a short bright bead runs once round it from the corner nearest the plan before. Under reduced motion the outline fades in at the new plan instead. Also accepts every other prop of RadioGroup."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "PlanOption elements."
+        }
+      ]
+    },
+    {
+      "component": "PlanOption",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Value of the plan within the group."
+        },
+        {
+          "name": "name",
+          "type": "ReactNode",
+          "description": "Name of the plan, shown above the price. It is the option's accessible name."
+        },
+        {
+          "name": "price",
+          "type": "ReactNode",
+          "description": "Price, set large. It is ink on the chosen plan and muted on the others."
+        },
+        {
+          "name": "period",
+          "type": "ReactNode",
+          "description": "Text after the price, such as \"a month\"."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "One line under the price. The price, period, badge and this line are read as the option's description."
+        },
+        {
+          "name": "badge",
+          "type": "ReactNode",
+          "description": "Short tag in the top corner of the card."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the plan can be chosen."
+        },
+        {
+          "name": "className",
+          "type": "string | ((values) => string)",
+          "description": "Classes for the card. The chosen card is filled with a water tint."
+        }
+      ]
+    }
+  ]
+}

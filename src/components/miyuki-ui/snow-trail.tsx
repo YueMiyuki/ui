@@ -3,17 +3,21 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, useEffect, useRef } from "react";
 import { cssVar, onThemeChange, toRgba } from "@/components/miyuki-ui/lib/color";
+import { usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface SnowTrailProps extends ComponentProps<"div"> {
   rate?: number;
   color?: string;
+  speed?: boolean;
 }
 
 const NIGHT = "--miyuki-snow-trail-night";
 const CAP = 700;
 const SIZES = 8;
 const STARS = 3;
+const SLOW = 60;
+const FAST = 1400;
 
 interface Sprites {
   discs: HTMLCanvasElement[];
@@ -123,6 +127,7 @@ function css([r, g, b, a]: [number, number, number, number]) {
 export function SnowTrail({
   rate = 1,
   color = "var(--miyuki-snow-trail-flake)",
+  speed: bySpeed = true,
   className,
   children,
   ...props
@@ -130,6 +135,19 @@ export function SnowTrail({
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion() ?? false;
+  const pace = useRef(0);
+  usePointerMotion({
+    disabled: !bySpeed,
+    onMove: (m) => {
+      pace.current = m.speed;
+    },
+    onRest: () => {
+      pace.current = 0;
+    },
+    onLeave: () => {
+      pace.current = 0;
+    },
+  });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -162,6 +180,9 @@ export function SnowTrail({
     let pointer: { x: number; y: number; t: number } | null = null;
     let speed = 0;
     let owed = 0;
+    let startAt = 0;
+    let hold = 0;
+    const held: [number, number, number, number, number, number][] = [];
 
     const readColors = () => {
       night = cssVar(NIGHT, canvas) === "1";
@@ -170,10 +191,14 @@ export function SnowTrail({
       sprites = paintSprites(flake, core, night, dpr);
     };
 
-    const spawn = (x: number, y: number, ivx: number, ivy: number, big: number) => {
+    const spawn = (x: number, y: number, ivx: number, ivy: number, big: number, thin = -1) => {
       const i = count < CAP ? count++ : Math.floor(Math.random() * CAP);
       const r = Math.random();
-      const bucket = Math.min(SIZES - 1, Math.floor((0.12 + r * r * 0.72 + big * 0.3 * Math.random()) * SIZES));
+      const grain =
+        thin < 0
+          ? 0.12 + r * r * 0.72 + big * 0.3 * Math.random()
+          : 0.2 - 0.14 * thin + r * r * (0.72 - 0.22 * thin) + (1 - thin) * 0.3 * Math.random();
+      const bucket = Math.min(SIZES - 1, Math.floor(grain * SIZES));
       px[i] = x;
       py[i] = y;
       vx[i] = ivx;
@@ -271,11 +296,27 @@ export function SnowTrail({
       return { x: (e.clientX - box.left) * sx, y: (e.clientY - box.top) * sy };
     };
 
+    const thinness = () => {
+      const scale = root.offsetWidth ? root.getBoundingClientRect().width / root.offsetWidth : 1;
+      return Math.min(1, Math.log(Math.max(SLOW, pace.current / (scale || 1)) / SLOW) / Math.log(FAST / SLOW));
+    };
+
+    const flush = () => {
+      clearTimeout(hold);
+      hold = 0;
+      if (!held.length) return;
+      const thin = thinness();
+      for (const s of held) lay(s[0], s[1], s[2], s[3], s[4], s[5], true, thin);
+      held.length = 0;
+    };
+
     const onMove = (e: PointerEvent) => {
       const at = local(e);
       const t = e.timeStamp;
       const prev = pointer;
       pointer = { ...at, t };
+      const felt = bySpeed && e.pointerType !== "touch";
+      if (!prev || t - prev.t > 100) startAt = t;
       if (!prev) return;
       const dx = at.x - prev.x;
       const dy = at.y - prev.y;
@@ -284,7 +325,27 @@ export function SnowTrail({
       const dts = Math.max(0.004, (t - prev.t) / 1000);
       const v = Math.min(4000, dist / dts);
       speed += (v - speed) * 0.5;
-      const boost = Math.min(2.6, 0.45 + speed / 650);
+      if (felt && t - startAt < 60) {
+        if (held.length < 24) held.push([prev.x, prev.y, dx, dy, dist, dts]);
+        if (!hold) hold = window.setTimeout(flush, 70);
+        return;
+      }
+      if (held.length) flush();
+      lay(prev.x, prev.y, dx, dy, dist, dts, felt, felt ? thinness() : 0);
+    };
+
+    const lay = (
+      fromX: number,
+      fromY: number,
+      dx: number,
+      dy: number,
+      dist: number,
+      dts: number,
+      felt: boolean,
+      thin: number,
+    ) => {
+      const boost = felt ? 2.6 - 2 * thin : Math.min(2.6, 0.45 + speed / 650);
+      const spread = felt ? 11 - 7 * thin : 5 + boost * 3;
       owed += dist * 0.055 * Math.max(0, rate) * boost * (still ? 0.35 : 1);
       const n = Math.floor(owed);
       owed -= n;
@@ -292,9 +353,9 @@ export function SnowTrail({
       const uy = dy / dist;
       for (let k = 0; k < n; k++) {
         const along = Math.random();
-        const off = (Math.random() - 0.5) * (5 + boost * 3);
-        const x = prev.x + dx * along - uy * off;
-        const y = prev.y + dy * along + ux * off;
+        const off = (Math.random() - 0.5) * spread;
+        const x = fromX + dx * along - uy * off;
+        const y = fromY + dy * along + ux * off;
         const carry = 0.1 + Math.random() * 0.08;
         spawn(
           x,
@@ -302,6 +363,7 @@ export function SnowTrail({
           still ? 0 : (dx / dts) * carry + (Math.random() - 0.5) * 36,
           still ? 0 : (dy / dts) * carry - 18 - Math.random() * 34,
           Math.min(1, speed / 1600),
+          felt ? thin : -1,
         );
       }
       if (n) wake();
@@ -362,6 +424,7 @@ export function SnowTrail({
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(hold);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -370,7 +433,7 @@ export function SnowTrail({
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
     };
-  }, [rate, color, reduce]);
+  }, [rate, color, reduce, bySpeed]);
 
   return (
     <div

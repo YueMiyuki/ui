@@ -1,0 +1,22 @@
+{
+  "source": "791d7a5c",
+  "name": "雷达扫描",
+  "description": "一块带旋转波束的圆形屏幕：波束扫过的每个目标都会亮起，然后逐渐变暗，直到波束再次转回来。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "RadarSweep": {
+      "blips": "屏幕上的目标，每个为 { id, angle, distance, label, tone? }。angle 为从正北顺时针量起的角度，distance 从中心的 0 到最外圈的 1，tone 为 \"brand\"、\"success\"、\"warning\" 或 \"destructive\"。每个目标都是一个以 label 命名的按钮。",
+      "period": "波束转一圈所用的秒数。波束前沿扫过目标时目标最亮，之后在大半圈的时间里逐渐变暗。",
+      "rings": "距离圈的数量。",
+      "paused": "停止波束，并让每个目标保持当前亮度。雷达移出屏幕时波束也会停止。",
+      "size": "直径，单位为像素。雷达不会比容器更宽。",
+      "onBlipSelect": "通过指针或 Enter 键、Space 键按下目标时调用。",
+      "activeBlip": "保持点亮并显示标签的目标 id，用于把雷达与列表关联起来。不传时由悬停或焦点决定。",
+      "onActiveBlipChange": "指针或焦点移到目标上或离开目标时调用。",
+      "aria-label": "目标组的无障碍名称。方向键按方位顺序在目标之间移动。",
+      "className": "根元素的额外类名。其他 div 属性会透传。开启“减少动态效果”时，波束静止不动，所有目标保持点亮。"
+    }
+  }
+}

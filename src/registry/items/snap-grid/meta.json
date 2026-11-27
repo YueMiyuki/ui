@@ -1,0 +1,111 @@
+{
+  "name": "Snap Grid",
+  "category": "layout",
+  "original": true,
+  "description": "A board of cells whose tiles you drag: a tile follows your hand, settles into the nearest cell and changes places with the tile it lands on.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "throw",
+      "title": "Forgiving drops"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "SnapGrid",
+      "props": [
+        {
+          "name": "columns",
+          "type": "number",
+          "default": "4",
+          "description": "Number of columns on the board."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "default": "3",
+          "description": "Number of rows. Rows share the height equally and are at least 88 pixels tall, or as tall as the tallest tile."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "default": "12",
+          "description": "Space between cells in pixels."
+        },
+        {
+          "name": "layout",
+          "type": "Record<string, number>",
+          "description": "The controlled layout: each item id mapped to a cell index, counted left to right and top to bottom from 0. Items left out, or placed in a taken or missing cell, fill the first free cells in the order they are written."
+        },
+        {
+          "name": "defaultLayout",
+          "type": "Record<string, number>",
+          "description": "The layout to start from when uncontrolled."
+        },
+        {
+          "name": "onLayoutChange",
+          "type": "(layout: Record<string, number>) => void",
+          "description": "Called with the new layout when a tile is dropped in a different cell. The tile it lands on takes the cell the dropped tile came from."
+        },
+        {
+          "name": "throwable",
+          "type": "boolean",
+          "default": "true",
+          "description": "A tile let go while still moving lands where it was heading. Above 200 pixels a second, measured from the drag itself, it takes the cell under a point further along its path, up to 120 pixels ahead for a fast throw, and flies there with its own speed. Off, or let go slowly, it drops in the cell beneath it."
+        },
+        {
+          "name": "onRelease",
+          "type": "(release: { id: string; speed: number; reach: number; cell: number; under: number }) => void",
+          "description": "Called when a pointer lets go of a tile, with the release speed in pixels a second, how far ahead the drop looked (0 when it did not), the cell chosen and the cell that was beneath the tile. Keyboard drops do not call it."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the board."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The board is a CSS grid; empty cells are drawn as dashed outlines. Other div props are passed through."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "SnapGridItem elements, written directly inside the board."
+        }
+      ]
+    },
+    {
+      "component": "SnapGridItem",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Key of the tile in the layout."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Name of the tile. It is read with the tile's row and column, and in the announcements as the tile is picked up, moved and dropped."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Content of the tile. The tile is a card one cell in size; a pointer drag lifts it and it follows the pointer with a slight tilt. Space or Enter picks it up from the keyboard, the arrow keys move it a cell at a time, Space or Enter drops it and Escape puts it back. Tab moves through the tiles row by row as they sit on the board, and on right-to-left pages the left and right arrows follow the page. Under reduced motion there is no tilt or lift, and tiles change cells without travelling."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

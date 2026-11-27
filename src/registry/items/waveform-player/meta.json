@@ -1,0 +1,94 @@
+{
+  "name": "Waveform Player",
+  "category": "media",
+  "original": true,
+  "description": "A voice note player: a row of bars that fills with water as it plays, and that you click or drag across to find your place.",
+  "preview": {
+    "layout": "center",
+    "height": 360
+  },
+  "props": [
+    {
+      "component": "WaveformPlayer",
+      "props": [
+        {
+          "name": "peaks",
+          "type": "number[]",
+          "description": "Loudness of the recording from 0 to 1. It is resampled to the number of bars, taking the loudest value in each span."
+        },
+        {
+          "name": "seed",
+          "type": "number | string",
+          "default": "1",
+          "description": "Seed for a made-up voice-like waveform, used when peaks is not given."
+        },
+        {
+          "name": "bars",
+          "type": "number",
+          "default": "48",
+          "description": "Number of bars. Bars are 3 pixels wide with round ends, mirrored about the middle line; fewer are drawn when the track is too narrow to keep a gap between them."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "30",
+          "description": "Length in seconds. With src and no duration, the length is read from the file."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "description": "Address of an audio file. An audio element then drives the position, and the bars follow its clock; while you drag along them the audio waits and resumes from where you let go. Without src a silent clock runs, so the player also works as a picture of a recording."
+        },
+        {
+          "name": "playing",
+          "type": "boolean",
+          "description": "Whether it is playing, when controlled."
+        },
+        {
+          "name": "defaultPlaying",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether it starts playing, when uncontrolled."
+        },
+        {
+          "name": "onPlayingChange",
+          "type": "(playing: boolean) => void",
+          "description": "Called when the play button or Space asks to play or pause, and with false when the recording ends."
+        },
+        {
+          "name": "position",
+          "type": "number",
+          "description": "Position in seconds, when controlled. A value different from the last one reported moves the play head there."
+        },
+        {
+          "name": "defaultPosition",
+          "type": "number",
+          "default": "0",
+          "description": "Starting position in seconds, when uncontrolled."
+        },
+        {
+          "name": "onPositionChange",
+          "type": "(seconds: number) => void",
+          "description": "Called when the user seeks, four times a second while playing, and with 0 when it ends and the play head returns to the start. Playback, silent or not, keeps time while the player is off screen or the tab is hidden: nothing is drawn, the position is still reported (as often as the browser allows a hidden tab) and the end still arrives on time, and the bars catch up as soon as they are visible."
+        },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine scrubbing. A press on the bars still jumps to that point; from there a slow drag moves the play head about a third as far as the hand travels and a quick one moves it one to one, so an exact second is easy to find; a short scale of fine marks in water blue appears under the play head while it is engaged. A number from 0.05 to 1 sets how far a slow drag moves the play head as a share of the hand's travel (true is 0.3); false turns it off. Touch and pen get the same treatment, and the keys are unchanged."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Voice note\"",
+          "description": "Accessible name for the player as a whole. The bars are a slider named Position whose value reads as \"0:14 of 0:42\"; arrow keys seek by 5 seconds, Home and End go to either end, Space plays and pauses."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The root is a row that fills its container: the play button, the bars, then the time. While you drag along the bars, the time at the end of the row turns water blue and follows the play head; a vertical swipe that starts on the bars scrolls the page and leaves the play head where it was. Under reduced motion the bars do not swell or rise and the fill moves without easing. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

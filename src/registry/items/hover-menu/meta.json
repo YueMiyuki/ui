@@ -1,0 +1,278 @@
+{
+  "name": "Hover Menu",
+  "category": "overlays",
+  "original": true,
+  "description": "A menu that opens when the pointer lands on its trigger and forgives a fast hand: overshoot its edge and it holds, keep moving away and it closes. Submenus stay open while the pointer is on its way to them.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "compare",
+      "title": "Against a plain hover menu"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 480,
+    "thumb": false,
+    "thumbClick": "[data-hover-menu-trigger]"
+  },
+  "props": [
+    {
+      "component": "HoverMenu",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the menu is open, when you control it yourself."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether it starts open when it controls itself."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the menu opens or closes, whatever the cause."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "How much room a fast pointer gets outside the menu. The room is 2.2 times the square root of the pointer's speed in pixels a second, at least 12 pixels, so about 50 pixels at 500 px/s and 100 at 2,000. This multiplies it: 0 closes the moment the pointer leaves, 1.3 keeps a little more. Measured on recorded hand movement, 1 keeps the menu open through 96 in 100 overshoots and still closes within about 40 milliseconds when the pointer really leaves."
+        },
+        {
+          "name": "maxReach",
+          "type": "number",
+          "default": "120",
+          "description": "The most room the pointer is ever given, in pixels."
+        },
+        {
+          "name": "restDelay",
+          "type": "number",
+          "default": "260",
+          "description": "How long the pointer may sit still outside the menu, inside that room, before the menu closes, in milliseconds. A hand that overshoots pauses for a moment as it turns back; this covers the pause. The menu also closes after 700 milliseconds outside whatever the pointer does."
+        },
+        {
+          "name": "openDelay",
+          "type": "number",
+          "default": "0",
+          "description": "Extra wait, in milliseconds, between the pointer landing on the trigger and the menu opening. The menu already ignores a pointer that only crosses the trigger on its way elsewhere."
+        },
+        {
+          "name": "showReach",
+          "type": "boolean",
+          "default": "false",
+          "description": "Draws the room the pointer is being given as a wash of water round the trigger and the menu. It swells with the pointer's speed. Meant for showing how the menu behaves, not for production."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the trigger and stops the menu opening."
+        },
+        {
+          "name": "onEdge",
+          "type": "(event: { type: \"hold\" | \"return\" | \"close\"; speed: number; reach: number; elapsed: number }) => void",
+          "description": "Reports what happens at the edge: \"hold\" when the pointer leaves and the menu waits, \"return\" when it comes back, \"close\" when the menu gives up. speed is the pointer's speed as it left in pixels a second, reach the room it was given in pixels, elapsed the milliseconds since it left."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the root, a relative inline-flex div that holds the trigger. Other div props are passed through. Opening one hover menu closes any other. Escape, a press outside and focus leaving all close it; a touch or a click on the trigger toggles it."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuTrigger",
+      "props": [
+        {
+          "name": "chevron",
+          "type": "boolean",
+          "default": "true",
+          "description": "Shows a small chevron after the label that turns over while the menu is open."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the button. Other button props are passed through. Enter, Space and Arrow Down open the menu on its first item, Arrow Up on its last."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuContent",
+      "props": [
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\" | \"right\" | \"left\"",
+          "default": "\"bottom\"",
+          "description": "Which side of the trigger the menu opens on. It turns to the opposite side, or shifts along, when it would leave the viewport."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "default": "\"start\"",
+          "description": "How the menu lines up with the trigger along that side."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "default": "6",
+          "description": "Gap between the trigger and the menu in pixels. The gap counts as part of the menu, so crossing it never closes anything."
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "default": "true",
+          "description": "Closes the menu when an item is chosen."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the panel. It is drawn in a layer above the page, so an ancestor that clips its contents cannot cut it off. It grows out of the trigger and shrinks back toward it. Arrow keys, Home and End move between items, typing jumps to an item by its first letters, Tab closes."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuItem",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Makes the item a link. Without it the item is a button. target and rel are passed to the link."
+        },
+        {
+          "name": "onAction",
+          "type": "() => void",
+          "description": "Called when the item is chosen with a click, Enter or Space."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon before the label."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A second, quieter line under the label."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "description": "Short text at the end of the row, such as a count or a shortcut."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"destructive\"",
+          "default": "\"default\"",
+          "description": "Camellia text and icon for an action that removes or signs out."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Dims the item and takes it out of keyboard movement."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the row."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuSub",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "One HoverMenuSubTrigger and one HoverMenuSubContent. Place it among the items of a menu, or of another submenu."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuSubTrigger",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon before the label."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A second, quieter line under the label."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Dims the row and stops the submenu opening."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the row, which ends in a small chevron. The submenu opens when the pointer comes to rest on the row, on a click, and with Arrow Right, Enter or Space. While the pointer is heading for the open submenu, the rows it crosses on the way do not take over; a row takes over once the pointer settles on it."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuSubContent",
+      "props": [
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\" | \"right\" | \"left\"",
+          "default": "\"right\"",
+          "description": "Which side of its row the submenu opens on. It turns to the opposite side when there is no room."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "default": "\"start\"",
+          "description": "How the submenu lines up with its row. With \"start\" its first item sits level with the row."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "default": "9",
+          "description": "Distance from the end of the row to the submenu in pixels. The default leaves a hairline gap beside the parent menu; the gap counts as part of the submenu."
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "default": "true",
+          "description": "Closes the whole menu when an item in the submenu is chosen."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the submenu's panel. Arrow Left or Escape closes it and returns focus to its row. The forgiving edge covers the submenu as well: the room the pointer is given runs round the trigger, the menu and every open submenu."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuLabel",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for a small heading above a group of items. Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "HoverMenuSeparator",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for a hairline between groups of items."
+        }
+      ]
+    }
+  ]
+}

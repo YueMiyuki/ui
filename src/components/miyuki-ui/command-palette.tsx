@@ -23,6 +23,7 @@ import {
   useFilter,
 } from "react-aria-components";
 import { CloseButton } from "@/components/miyuki-ui/close-button";
+import { usePointerShake } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 const keyframes = `
@@ -185,6 +186,7 @@ export interface CommandPaletteProps extends Omit<CommandPalettePanelProps, "aut
   isDismissable?: boolean;
   overlayClassName?: string;
   backdropBlur?: boolean;
+  openOnShake?: boolean;
 }
 
 export function CommandPalette({
@@ -196,6 +198,7 @@ export function CommandPalette({
   className,
   overlayClassName,
   backdropBlur = false,
+  openOnShake = false,
   ref,
   "aria-label": ariaLabel,
   ...props
@@ -229,6 +232,11 @@ export function CommandPalette({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [shortcut]);
+
+  usePointerShake({
+    disabled: !openOnShake || isOpen,
+    onShake: () => latest.current.setOpen(true),
+  });
 
   return (
     <>

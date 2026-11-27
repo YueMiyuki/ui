@@ -1,0 +1,102 @@
+{
+  "name": "Quantity Stepper",
+  "category": "inputs",
+  "original": true,
+  "description": "A quantity control whose figure rolls to the next number, upward when it grows and downward when it shrinks.",
+  "preview": {
+    "layout": "center",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "QuantityStepper",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "The quantity (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "description": "The starting quantity, when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called with the new quantity after a step, a key press or a typed number is committed. A cleared field gives NaN."
+        },
+        {
+          "name": "minValue",
+          "type": "number",
+          "default": "0",
+          "description": "The lowest quantity. At the limit the minus button dims and a press nudges the figure 3 pixels down and back."
+        },
+        {
+          "name": "maxValue",
+          "type": "number",
+          "description": "The highest quantity. At the limit the plus button dims and a press nudges the figure 3 pixels up and back."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "Amount added or taken away by a press or an arrow key."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "Pill height of 32, 36 or 44 pixels."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the field, such as what is being counted."
+        },
+        {
+          "name": "formatOptions",
+          "type": "Intl.NumberFormatOptions",
+          "description": "How the figure is written, for example with a unit or a currency."
+        },
+        {
+          "name": "increaseLabel",
+          "type": "string",
+          "default": "\"Increase\"",
+          "description": "Accessible name of the plus button. Set it for other languages."
+        },
+        {
+          "name": "decreaseLabel",
+          "type": "string",
+          "default": "\"Decrease\"",
+          "description": "Accessible name of the minus button. Set it for other languages."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra classes for the root. Also accepts every other prop of the react-aria-components NumberField. Holding a button repeats, slowly at first and then faster. The figure takes Arrow keys, Page Up and Page Down, Home and End, and typed numbers. Under reduced motion digits fade instead of rolling and nothing nudges."
+        }
+      ]
+    },
+    {
+      "component": "RollingNumber",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "The number to show. Each digit rolls on its own place, up when the value grows and down when it shrinks; grouping separators stay still and fade in or out when the number gains or loses a group."
+        },
+        {
+          "name": "formatOptions",
+          "type": "Intl.NumberFormatOptions",
+          "description": "How the number is written, in the current locale."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. The figure uses tabular numbers and its width follows the number of digits with a spring. Other span props are passed through."
+        }
+      ]
+    }
+  ]
+}

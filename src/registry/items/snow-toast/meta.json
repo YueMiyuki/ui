@@ -49,7 +49,7 @@
         {
           "name": "options.onDismiss",
           "type": "(id: string) => void",
-          "description": "Called when the message starts to melt, by time, button or keyboard."
+          "description": "Called when the message is dismissed, by time, button, keyboard or flick."
         }
       ]
     },
@@ -66,7 +66,7 @@
           "name": "duration",
           "type": "number",
           "default": "6000",
-          "description": "Default milliseconds before a message melts. Timers pause while the pile is hovered or focused, and while the tab is hidden."
+          "description": "Default milliseconds before a message melts. Timers pause while the pointer rests on the pile or focus is inside it, and while the tab is hidden. A pointer that only passes over the pile pauses nothing."
         },
         {
           "name": "visibleToasts",
@@ -80,6 +80,12 @@
           "type": "number",
           "default": "16",
           "description": "Distance from the edges of the window."
+        },
+        {
+          "name": "flick",
+          "type": "boolean",
+          "default": "true",
+          "description": "Lets a quick sweep of the pointer throw a message off the pile: in through one side and out the other within 250 milliseconds, across at least 60% of its width, still moving at 1,200 pixels a second or more and heading for the window's edge. The message flies off the way the pointer went, turning as it fades, and the pile closes up. A message must have rested on the pile for 600 milliseconds first."
         },
         {
           "name": "label",

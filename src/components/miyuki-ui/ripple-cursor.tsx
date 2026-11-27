@@ -3,16 +3,23 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, useEffect, useRef } from "react";
 import { cssVar, onThemeChange, toRgba } from "@/components/miyuki-ui/lib/color";
+import { type PointerMotion, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface RippleCursorProps extends ComponentProps<"div"> {
   color?: string;
   strength?: number;
+  speed?: boolean;
 }
 
 const NIGHT = "--miyuki-ripple-cursor-night";
 const CAP = 72;
 const SPACING = 34;
+const TRACE = 48;
+const LOOKBACK = 250;
+const GENTLE = 80;
+const BRISK = 2000;
+const clock = () => performance.now();
 
 type Rgb = [number, number, number];
 
@@ -27,6 +34,7 @@ const rgba = (c: Rgb, a: number) =>
 export function RippleCursor({
   color = "var(--brand)",
   strength = 1,
+  speed: bySpeed = true,
   className,
   children,
   ...props
@@ -34,6 +42,12 @@ export function RippleCursor({
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion() ?? false;
+  const motion = useRef<{ move(m: PointerMotion): void; rest(m: PointerMotion): void } | null>(null);
+  usePointerMotion({
+    disabled: !bySpeed || reduce || strength <= 0,
+    onMove: (m) => motion.current?.move(m),
+    onRest: (m) => motion.current?.rest(m),
+  });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -63,6 +77,14 @@ export function RippleCursor({
     let pointer: { x: number; y: number; t: number } | null = null;
     let travelled = 0;
     let speed = 0;
+    const seenAt = new Float64Array(TRACE);
+    const seen = new Float32Array(TRACE);
+    let seenHead = 0;
+    let seenSize = 0;
+    let over = false;
+    let resting = false;
+    let arrival = 0;
+    let since = 0;
 
     const readColors = () => {
       night = cssVar(NIGHT, canvas) === "1";
@@ -164,6 +186,7 @@ export function RippleCursor({
 
     const onMove = (e: PointerEvent) => {
       if (still || strength <= 0) return;
+      over = e.pointerType !== "touch";
       const at = local(e);
       const prev = pointer;
       pointer = { ...at, t: e.timeStamp };
@@ -191,11 +214,52 @@ export function RippleCursor({
         placed++;
       }
       travelled = (travelled + dist) % SPACING;
+      since += dist;
       if (placed) wake();
     };
 
     const onLeave = () => {
       pointer = null;
+      over = false;
+    };
+
+    const peak = (until: number) => {
+      let top = 0;
+      for (let n = 0; n < seenSize; n++) {
+        const i = (seenHead - 1 - n + TRACE) % TRACE;
+        if (seenAt[i] < until - LOOKBACK) break;
+        if (seenAt[i] <= until) top = Math.max(top, seen[i]);
+      }
+      return top;
+    };
+
+    const pace = (s: number) =>
+      Math.min(1, Math.max(0, Math.log(Math.max(GENTLE, s) / GENTLE) / Math.log(BRISK / GENTLE)));
+
+    motion.current = {
+      move(m) {
+        if (!over) return;
+        const box = root.getBoundingClientRect();
+        const i = seenHead;
+        seenAt[i] = clock();
+        seen[i] = m.speed * (box.width ? root.offsetWidth / box.width : 1);
+        seenHead = (i + 1) % TRACE;
+        seenSize = Math.min(TRACE, seenSize + 1);
+        resting = false;
+      },
+      rest(m) {
+        if (!over || resting || still) return;
+        resting = true;
+        arrival = peak(seenSize ? seenAt[(seenHead - 1 + TRACE) % TRACE] : clock());
+        if (since < 20) return;
+        since = 0;
+        const box = root.getBoundingClientRect();
+        const kx = box.width ? root.offsetWidth / box.width : 1;
+        const ky = box.height ? root.offsetHeight / box.height : 1;
+        const t = pace(arrival);
+        spawn((m.x - box.left) * kx, (m.y - box.top) * ky, strength * (0.62 + 0.38 * t), 22 + 118 * t, 0.8 + 1.7 * t);
+        wake();
+      },
     };
 
     const onDown = (e: PointerEvent) => {
@@ -203,10 +267,17 @@ export function RippleCursor({
       const at = local(e);
       pointer = { ...at, t: e.timeStamp };
       if (still) spawn(at.x, at.y, strength, 40, 0.5);
-      else {
+      else if (bySpeed && e.pointerType !== "touch") {
+        const t = pace(resting ? arrival : peak(clock()));
+        const k = 0.4 + 0.8 * t;
+        const slow = 0.6 + 0.6 * t;
+        spawn(at.x, at.y, strength * 1.7, 170 * k, 2.1 * slow);
+        spawn(at.x, at.y, strength * 1.05, 120 * k, 2.9 * slow, 0.2);
+      } else {
         spawn(at.x, at.y, strength * 1.7, 170, 2.1);
         spawn(at.x, at.y, strength * 1.05, 120, 2.9, 0.2);
       }
+      since = 0;
       wake();
     };
 
@@ -246,6 +317,7 @@ export function RippleCursor({
 
     return () => {
       cancelAnimationFrame(raf);
+      motion.current = null;
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -254,7 +326,7 @@ export function RippleCursor({
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
     };
-  }, [color, strength, reduce]);
+  }, [color, strength, reduce, bySpeed]);
 
   return (
     <div

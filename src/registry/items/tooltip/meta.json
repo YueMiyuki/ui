@@ -1,7 +1,7 @@
 {
   "name": "Tooltip",
   "category": "overlays",
-  "description": "A short hint in ink that shows on hover and focus, with an optional arrow and key hint.",
+  "description": "A short hint in ink that shows when the pointer settles on its trigger or the trigger takes keyboard focus, with an optional arrow and key hint.",
   "demos": [{ "name": "default", "title": "Placements" }, { "name": "shortcut", "title": "With shortcut" }],
   "preview": { "layout": "center", "height": 260 },
   "props": [
@@ -14,16 +14,22 @@
           "description": "A focusable element, usually a Button or IconButton, then the Tooltip."
         },
         {
+          "name": "openOn",
+          "type": "\"landing\" | \"delay\"",
+          "default": "\"landing\"",
+          "description": "How the pointer opens it. \"landing\" shows the tip as soon as the pointer comes to rest on the trigger, never for a pointer sweeping across, and at once for the next trigger the pointer heads for while a tip is showing; it hides when the pointer leaves, with a few pixels of room for an overshoot. \"delay\" waits for delay milliseconds of hover instead. Focus, the keyboard and touch work the same in both."
+        },
+        {
           "name": "delay",
           "type": "number",
           "default": "500",
-          "description": "Milliseconds of hover before the tooltip shows. Keyboard focus shows it at once, and so does moving from one tooltip to the next."
+          "description": "With openOn=\"delay\", milliseconds of hover before the tooltip shows. Keyboard focus shows it at once, and so does moving from one tooltip to the next."
         },
         {
           "name": "closeDelay",
           "type": "number",
           "default": "500",
-          "description": "Milliseconds before it hides after the pointer leaves."
+          "description": "With openOn=\"delay\", milliseconds before it hides after the pointer leaves."
         },
         { "name": "isDisabled", "type": "boolean", "default": "false", "description": "Never show the tooltip." },
         {

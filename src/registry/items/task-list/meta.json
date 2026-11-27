@@ -1,0 +1,67 @@
+{
+  "name": "Task List",
+  "category": "display",
+  "original": true,
+  "description": "A list of things to do where a finished task is struck through by a line that draws across it, then sinks to the done pile.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 560
+  },
+  "props": [
+    {
+      "component": "TaskList",
+      "props": [
+        {
+          "name": "tasks",
+          "type": "TaskListTask[]",
+          "description": "The tasks, for a controlled list. A task is { id, label, done, note? }; the note is set beneath the label in muted text and describes its checkbox."
+        },
+        {
+          "name": "defaultTasks",
+          "type": "TaskListTask[]",
+          "description": "The tasks at first, for an uncontrolled list."
+        },
+        {
+          "name": "onChange",
+          "type": "(tasks: TaskListTask[]) => void",
+          "description": "Called with the whole list, in the order it was given, when a task is ticked or unticked."
+        },
+        {
+          "name": "sortDone",
+          "type": "boolean",
+          "default": "true",
+          "description": "Keeps open tasks above done ones. A ticked task moves 350 milliseconds later to the top of the done pile, and an unticked one to the foot of the open tasks, while the rows it passes move the other way. When false, rows stay where they are."
+        },
+        {
+          "name": "showProgress",
+          "type": "boolean",
+          "default": "true",
+          "description": "Shows the count line and a 2 pixel progress line that fills with water. The count is announced politely when it changes."
+        },
+        {
+          "name": "progressLabel",
+          "type": "(done: number, total: number) => ReactNode",
+          "default": "\"3 of 7 done\", \"All 7 done\"",
+          "description": "Text of the count line."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Tasks\"",
+          "description": "Accessible name for the list."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the root, merged with cn(). A row that changes places is drawn above the others on var(--miyuki-task-list-surface), the card colour unless you set it, so match it to the surface behind the list. Under reduced motion the strike line appears at once and rows change places without travelling. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

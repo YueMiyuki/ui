@@ -1,0 +1,154 @@
+{
+  "name": "Physics Loaders",
+  "category": "display",
+  "original": true,
+  "description": "Six small loading indicators that obey physics, drawn in the current colour: two drops that join and part, a row of dominoes, a block of jelly, a tossed coin, a pebble that keeps changing shape and a plucked string.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "sizes",
+      "title": "Sizes and colour"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 340
+  },
+  "props": [
+    {
+      "component": "DropsLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. A small drop swings in and joins a larger one, then pulls away until the neck between them thins and breaks."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers. The loader has role=\"status\"."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. The colour is currentColor, water by default. Other span props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "DominoLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. Six tiles topple one onto the next and rest leaning, then stand back up in the same order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other span props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "JellyLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. A soft block lands, squashes wide, rebounds tall and wobbles to rest before it hops again."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other span props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "CoinLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. A coin is tossed straight up, turning edge-on and face-on as it rises and falls."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other span props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "PebbleLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. One outline flows slowly between three pebble shapes. The outline is 1.75 units wide on the 24 unit grid at any size."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other span props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "StringLoader",
+      "props": [
+        {
+          "name": "size",
+          "type": "number",
+          "default": "24",
+          "description": "Width and height in pixels. A string between two pegs is plucked at its middle and swings to rest. The string keeps its width as it bends."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Text for screen readers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other span props are passed through."
+        }
+      ]
+    }
+  ]
+}

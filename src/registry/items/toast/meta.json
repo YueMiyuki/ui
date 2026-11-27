@@ -1,7 +1,7 @@
 {
   "name": "Toast",
   "category": "overlays",
-  "description": "Short messages that stack in a corner, fan out on hover and leave on their own.",
+  "description": "Short messages that stack in a corner, fan out when the pointer rests on them, and leave on their own or with a flick.",
   "preview": {
     "layout": "center",
     "height": 420,
@@ -70,7 +70,7 @@
         {
           "name": "options.onDismiss",
           "type": "(id: string) => void",
-          "description": "Called when the toast is dismissed, by time, swipe or button."
+          "description": "Called when the toast is dismissed, by time, swipe, flick or button."
         }
       ]
     },
@@ -87,7 +87,7 @@
           "name": "duration",
           "type": "number",
           "default": "5000",
-          "description": "Default milliseconds before a toast leaves. Timers pause while the stack is hovered or focused, and while the tab is hidden."
+          "description": "Default milliseconds before a toast leaves. Timers pause while the pointer rests on the stack (which fans it out) or focus is inside it, and while the tab is hidden. A pointer that only passes over the stack pauses nothing."
         },
         {
           "name": "visibleToasts",
@@ -106,6 +106,12 @@
           "type": "number",
           "default": "16",
           "description": "Distance from the edges of the window."
+        },
+        {
+          "name": "flick",
+          "type": "boolean",
+          "default": "true",
+          "description": "Lets a quick sweep of the pointer throw a toast away: in through one side and out the other within 250 milliseconds, across at least 60% of its width, still moving at 1,200 pixels a second or more and heading for the edge the stack is docked to. The toast flies off the way the pointer went, turning a little as it fades. A toast must have been showing for 600 milliseconds first. Touch swipes work either way."
         },
         {
           "name": "label",

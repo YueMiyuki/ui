@@ -66,6 +66,12 @@
           "description": "Blurs the page behind the scrim. Off by default: the browser redraws the blur on every frame while anything behind it changes, which stalls on large pages, most of all in Firefox."
         },
         {
+          "name": "openOnShake",
+          "type": "boolean",
+          "default": "false",
+          "description": "Also opens the palette when the pointer is shaken anywhere on the page: five quick strokes back and forth, each at least 50 pixels. Ordinary pointer use does not set it off. A mouse or pen only; touch and the keyboard open it as before."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "default": "\"Command palette\"",

@@ -2,7 +2,7 @@
   "name": "Koi Pond",
   "category": "backgrounds",
   "original": true,
-  "description": "A few koi drifting under the surface that come to circle a resting pointer and dart away when you click.",
+  "description": "A few koi drifting under the surface that come to circle a resting pointer, scatter from the wake of a fast one and dart away when you click.",
   "preview": { "layout": "fill", "height": 480 },
   "props": [
     {
@@ -24,13 +24,19 @@
           "name": "curiosity",
           "type": "number",
           "default": "0.6",
-          "description": "Chance, from 0 to 1, that a fish comes over to circle a pointer resting on the water. Each fish decides again whenever the pointer settles."
+          "description": "Chance, from 0 to 1, that a fish comes over to circle a pointer resting on the water or to look at a ring it drops. Each fish decides again whenever the pointer settles and for every ring."
         },
         {
           "name": "seed",
           "type": "number | string",
           "default": "\"koi\"",
           "description": "Picks the patterns, sizes and starting places. The same seed gives the same pond."
+        },
+        {
+          "name": "wake",
+          "type": "boolean",
+          "default": "true",
+          "description": "A slow or stopping mouse or pen drops rings that the koi drift toward as if expecting food; a fast one cuts a V-shaped wake that narrows and grows longer with speed, and koi near its line dart away, then drift back. Off, only clicks mark the water."
         },
         {
           "name": "className",

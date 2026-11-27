@@ -1,0 +1,115 @@
+{
+  "name": "Elastic Slider",
+  "category": "inputs",
+  "original": true,
+  "description": "A slider made of something soft: its thumb stretches the way you drag it and wobbles when you stop, and the track gives a little when you pull past either end.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "vertical",
+      "title": "Vertical"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 400
+  },
+  "props": [
+    {
+      "component": "ElasticSlider",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Visible label above the slider. Give aria-label instead when there is none."
+        },
+        {
+          "name": "variant",
+          "type": "\"thumb\" | \"bar\"",
+          "default": "\"thumb\"",
+          "description": "\"thumb\" is a pill that carries the value along a thin line with tick marks. \"bar\" is a thick bar that fills with water. Either can be grabbed anywhere along its length."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "description": "The value, when you control it yourself."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "description": "The starting value when it controls itself."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called as the value changes, while dragging and from the keyboard."
+        },
+        {
+          "name": "onChangeEnd",
+          "type": "(value: number) => void",
+          "description": "Called once when a drag ends."
+        },
+        {
+          "name": "minValue",
+          "type": "number",
+          "default": "0",
+          "description": "The lowest value."
+        },
+        {
+          "name": "maxValue",
+          "type": "number",
+          "default": "100",
+          "description": "The highest value."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "The size of one step."
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "Which way the slider runs. A vertical one is 224 pixels tall unless you set a height."
+        },
+        {
+          "name": "ticks",
+          "type": "number",
+          "default": "10",
+          "description": "How many intervals the tick marks divide the line into, for the thumb variant. 0 hides them."
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "description": "Shows the value beside the label. On by default for the bar, off for the thumb, which already carries it."
+        },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control. A slow drag moves the value about a third as far as the hand travels and a quick one moves it one to one, so an exact value is easy to land on without a modifier key; a short scale of fine marks in water blue appears at the value while it is engaged. A number from 0.05 to 1 sets how far a slow drag moves the value as a share of the hand's travel (true is 0.3); false turns it off. Touch and pen get the same treatment, and the keys are unchanged."
+        },
+        {
+          "name": "formatOptions",
+          "type": "Intl.NumberFormatOptions",
+          "description": "How the value is written in the thumb, beside the label and to screen readers."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the slider and dims it."
+        },
+        {
+          "name": "className",
+          "type": "string | ((values) => string)",
+          "description": "Classes for the root. Press anywhere on the slider and drag: the value moves from where it was by as far as the pointer travels, or less while fine control is engaged, and never jumps to the pointer. Dragging past an end stretches the slider by up to 44 pixels and it springs back on release; the value stays within its limits. On a touch screen, a swipe across the slider's direction scrolls the page and leaves the value where it was. Arrow keys, Page Up, Page Down, Home and End work, and a key pressed at a limit makes the slider bump against it. Under reduced motion nothing stretches or wobbles."
+        }
+      ]
+    }
+  ]
+}

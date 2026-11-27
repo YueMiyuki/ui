@@ -2,7 +2,7 @@
   "name": "Snow Trail",
   "category": "cursor",
   "original": true,
-  "description": "Inside its area the pointer sheds a short trail of tiny flakes that fall, drift and fade, and a click throws a small flurry.",
+  "description": "Inside its area the pointer sheds a short trail of tiny flakes that fall, drift and fade, thick where it slows and thin where it hurries, and a click throws a small flurry.",
   "preview": { "layout": "center", "height": 460 },
   "props": [
     {
@@ -12,13 +12,19 @@
           "name": "rate",
           "type": "number",
           "default": "1",
-          "description": "How many flakes are shed per distance moved. Faster movement sheds more on top of this. 0 turns the trail and the click flurry off."
+          "description": "How many flakes are shed per distance moved; `speed` decides how that changes with pace. 0 turns the trail and the click flurry off."
         },
         {
           "name": "color",
           "type": "string",
           "default": "\"var(--miyuki-snow-trail-flake)\"",
           "description": "Colour of the flakes. The default is a cool blue-grey shade under a white body by day and near-white with a faint glow at night. Any CSS colour or token."
+        },
+        {
+          "name": "speed",
+          "type": "boolean",
+          "default": "true",
+          "description": "Shape the trail by pace: a slow mouse or pen lays larger flakes close together and a fast one smaller flakes further apart, so the trail gathers as it slows and thins as it speeds up. Off, and for touch, faster movement sheds more and larger flakes."
         },
         {
           "name": "children",

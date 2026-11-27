@@ -1,0 +1,65 @@
+{
+  "name": "Mini Player",
+  "category": "media",
+  "original": true,
+  "description": "A small music player card whose cover and titles slide away in the direction you skip, with equaliser bars that move while it plays.",
+  "preview": {
+    "layout": "center",
+    "height": 360
+  },
+  "props": [
+    {
+      "component": "MiniPlayer",
+      "props": [
+        {
+          "name": "tracks",
+          "type": "MiniPlayerTrack[]",
+          "description": "The playlist, in order. Each track is { id, title, artist, cover, duration, src? }: cover is an image address shown at 48 pixels, duration is in seconds. With src, the file's own length replaces duration once it is known, and the progress line follows the audio clock."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "description": "Index of the current track, when controlled."
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "default": "0",
+          "description": "Index of the first track shown, when uncontrolled."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "description": "Called when Previous or Next is pressed, and when a track ends and the next one starts. The cover and both lines slide out toward the side you are leaving and the next arrive from the other, while the progress line drains back to zero."
+        },
+        {
+          "name": "playing",
+          "type": "boolean",
+          "description": "Whether it is playing, when controlled."
+        },
+        {
+          "name": "defaultPlaying",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether it starts playing, when uncontrolled."
+        },
+        {
+          "name": "onPlayingChange",
+          "type": "(playing: boolean) => void",
+          "description": "Called when the play button or Space asks to play or pause, and with false after the last track ends."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Music player\"",
+          "description": "Accessible name for the card. The card takes focus, and Space anywhere on it except on a button plays and pauses; the progress line is a slider named Position that arrow keys move by 5 seconds. A polite live region announces each new track."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The card is 280 pixels wide. Without src a silent clock runs, so the player also works as a picture; silent or not, playback keeps time and moves on to the next track while the card is off screen or the tab is hidden, and the picture catches up when it is visible. Dragging the progress line holds the audio until you let go. Previous restarts the track after its first three seconds. Under reduced motion the equaliser rests, and skipping fades without sliding. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

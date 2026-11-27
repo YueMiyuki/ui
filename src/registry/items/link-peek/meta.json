@@ -1,7 +1,7 @@
 {
   "name": "Link Peek",
   "category": "overlays",
-  "description": "A link that shows a small card with a picture, title and host when hovered or focused.",
+  "description": "A link that shows a small card with a picture, title and host when the pointer settles on it or it takes keyboard focus.",
   "preview": { "layout": "center", "height": 460 },
   "props": [
     {
@@ -37,8 +37,14 @@
         {
           "name": "delay",
           "type": "number",
-          "default": "350",
-          "description": "Milliseconds of hover before the card shows. Keyboard focus shows it at once and Escape hides it."
+          "default": "0",
+          "description": "Extra milliseconds to wait once the pointer has come to rest on the link before the card shows. The card never shows for a pointer sweeping across, and while another link peek or hover note is open it shows as soon as the pointer heads for the link. Keyboard focus shows it at once and Escape hides it."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "How much room the pointer gets once it leaves the link and the card: the card stays for an overshoot that comes back, more for a fast pointer than a slow one. 0 hides it the moment the pointer leaves."
         },
         {
           "name": "className",

@@ -1,0 +1,83 @@
+{
+  "name": "Page Dots",
+  "category": "navigation",
+  "original": true,
+  "description": "Dots for pages or slides whose marker stretches to the next dot before letting go of the last.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "towns",
+      "title": "Compact, with more pages than dots"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 480
+  },
+  "props": [
+    {
+      "component": "PageDots",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Number of pages."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Index of the current page, from 0 (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "default": "0",
+          "description": "Index of the first page shown, when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(index: number) => void",
+          "description": "Called with the new index when a dot is pressed or an arrow key, Home or End moves to another page."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": "7",
+          "description": "Dots shown at once. With more pages the row becomes a window that slides along, and the two dots at each end that has more pages beyond it are drawn smaller, growing as they move inward."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Pages\"",
+          "description": "Accessible name for the group of dots."
+        },
+        {
+          "name": "itemLabel",
+          "type": "(index: number, count: number) => string",
+          "default": "(i, n) => `Page ${i + 1} of ${n}`",
+          "description": "Accessible name for each dot. The current one is also marked with aria-current."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": "false",
+          "description": "Sets the dots 14 pixels apart instead of 24. Each dot's hit area is then only 14 pixels wide, under the 24-pixel minimum, so a compact row needs previous and next buttons beside it."
+        },
+        {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past a dot, in the direction the pointer was travelling, still chooses that dot."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Dots are 6 pixels across and 24 pixels apart, each with a 24 by 24 pixel hit area; the marker is a drop of water whose leading edge springs ahead and whose trailing edge follows on a softer spring. The dots are one tab stop; arrow keys, Home and End move between them. Under reduced motion the marker and the window move at once. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

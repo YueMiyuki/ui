@@ -1,0 +1,22 @@
+{
+  "source": "2dbb754a",
+  "name": "图标切换按钮",
+  "description": "六个会把“开启”演出来的图标按钮：书签、铃铛、图钉、挂锁、眼睛和扬声器。",
+  "demos": {
+    "default": "默认",
+    "labels": "带标签"
+  },
+  "props": {
+    "IconToggle": {
+      "icon": "图形以及它演出的动作。bookmark 从顶部注满水，水落到底时底部的缺口下沉再回弹；bell 摆动两下，关闭时被一道斜线划去；pin 立直并按进去；padlock 把锁梁转回并落下锁上；eye 闭合成带睫毛的眼睑；speaker 画出声波，关闭时把声波折成一个叉。",
+      "size": "按钮边长 32、36 或 44 像素，图标 16、18 或 22 像素。",
+      "aria-label": "无障碍名称。必填；有可见标签时应包含标签中的文字。它不随状态改变：按下状态会单独播报。",
+      "children": "图标旁可选的可见标签。",
+      "isSelected": "切换按钮是否开启（受控）。非受控时使用 defaultSelected。",
+      "defaultSelected": "非受控时，切换按钮初始是否开启。",
+      "onChange": "切换按钮开启或关闭时调用。",
+      "isDisabled": "禁用切换按钮，并把不透明度降到 50%。",
+      "className": "按钮的额外类名。也接受 react-aria-components ToggleButton 的其他所有属性。开启“减少动态效果”时，形状立即改变，填充以淡入淡出过渡。"
+    }
+  }
+}

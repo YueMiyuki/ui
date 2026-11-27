@@ -14,6 +14,7 @@ import {
 import { createPortal } from "react-dom";
 import { Button } from "@/components/miyuki-ui/button";
 import { CloseButton } from "@/components/miyuki-ui/close-button";
+import { type PointerMotion, usePointerLanding, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type ToastTone = "neutral" | "success" | "error" | "warning" | "info" | "loading";
@@ -51,10 +52,17 @@ interface ToastRecord {
   duration?: number;
   onDismiss?: (id: string) => void;
   version: number;
-  leaving: false | { index: number };
+  leaving: false | { index: number; thrown?: Throw };
+}
+
+interface Throw {
+  x: number;
+  y: number;
+  r: number;
 }
 
 const EXIT_MS = 200;
+const THROW_MS = 360;
 const EMPTY: ToastRecord[] = [];
 let records: ToastRecord[] = EMPTY;
 let seq = 0;
@@ -91,18 +99,21 @@ function upsert(options: ToastOptions & { title: ReactNode }) {
   return id;
 }
 
-function dismiss(id?: string) {
+function dismiss(id?: string, thrown?: Throw) {
   const live = records.filter((r) => !r.leaving);
   const targets = id === undefined ? live : live.filter((r) => r.id === id);
   if (targets.length === 0) return;
-  records = records.map((r) => (targets.includes(r) ? { ...r, leaving: { index: live.indexOf(r) } } : r));
+  records = records.map((r) => (targets.includes(r) ? { ...r, leaving: { index: live.indexOf(r), thrown } } : r));
   emit();
   for (const target of targets) {
     target.onDismiss?.(target.id);
-    setTimeout(() => {
-      records = records.filter((r) => r.id !== target.id || !r.leaving);
-      emit();
-    }, EXIT_MS);
+    setTimeout(
+      () => {
+        records = records.filter((r) => r.id !== target.id || !r.leaving);
+        emit();
+      },
+      thrown ? THROW_MS : EXIT_MS,
+    );
   }
 }
 
@@ -149,6 +160,7 @@ export const toast = Object.assign((input: ToastInput, options?: ExtraOptions) =
 const keyframes = `
 @keyframes miyuki-toast-in { from { opacity: 0; transform: translateY(var(--miyuki-toast-enter)) scale(0.97); } }
 @keyframes miyuki-toast-out { to { opacity: 0; transform: translate(var(--miyuki-toast-out-x), var(--miyuki-toast-out-y)) scale(0.97); } }
+@keyframes miyuki-toast-throw { to { transform: translate(var(--miyuki-toast-throw-x), var(--miyuki-toast-throw-y)) rotate(var(--miyuki-toast-throw-r)); } }
 @keyframes miyuki-toast-fade-in { from { opacity: 0; } }
 @keyframes miyuki-toast-fade-out { to { opacity: 0; } }
 @keyframes miyuki-toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
@@ -261,9 +273,10 @@ interface ItemProps {
   duration: number;
   top: boolean;
   onHeight: (id: string, height: number) => void;
+  onCard: (id: string, card: HTMLDivElement | null) => void;
 }
 
-function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHeight }: ItemProps) {
+function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHeight, onCard }: ItemProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; at: number } | null>(null);
   const [drag, setDrag] = useState<number | null>(null);
@@ -271,6 +284,7 @@ function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHei
   const ms = t.duration ?? duration;
   const timed = t.tone !== "loading" && Number.isFinite(ms) && ms > 0;
   const leaving = t.leaving !== false;
+  const thrown = t.leaving ? t.leaving.thrown : undefined;
   const x = drag ?? flung ?? 0;
 
   useEffect(() => {
@@ -280,6 +294,8 @@ function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHei
     observer.observe(el);
     return () => observer.disconnect();
   }, [t.id, onHeight]);
+
+  const cardRef = useCallback((el: HTMLDivElement | null) => onCard(t.id, el), [t.id, onCard]);
 
   const release = (event: PointerEvent<HTMLDivElement>) => {
     const s = start.current;
@@ -299,6 +315,9 @@ function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHei
     "--miyuki-toast-enter": top ? "-8px" : "8px",
     "--miyuki-toast-out-x": flung != null ? `${Math.sign(flung) * 420}px` : "0px",
     "--miyuki-toast-out-y": flung != null ? "0px" : top ? "-6px" : "6px",
+    "--miyuki-toast-throw-x": thrown ? `${thrown.x}px` : undefined,
+    "--miyuki-toast-throw-y": thrown ? `${thrown.y}px` : undefined,
+    "--miyuki-toast-throw-r": thrown ? `${thrown.r}deg` : undefined,
     transform: x ? `translateX(${x}px)` : undefined,
     opacity: drag != null ? Math.max(0.35, 1 - Math.abs(drag) / 300) : undefined,
   } as CSSProperties;
@@ -316,12 +335,15 @@ function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHei
       style={style}
     >
       <div
+        ref={cardRef}
         className={cn(
           "relative h-full touch-pan-y overflow-clip rounded-xl border border-border bg-popover text-popover-foreground shadow-lg select-none",
           drag == null && "transition-[transform,opacity] duration-200 ease-settle",
-          leaving
-            ? "pointer-events-none animate-[miyuki-toast-out_180ms_ease-in_forwards] motion-reduce:animate-[miyuki-toast-fade-out_120ms_ease-in_forwards]"
-            : "animate-[miyuki-toast-in_340ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-[miyuki-toast-fade-in_140ms_ease-out]",
+          thrown
+            ? "pointer-events-none animate-[miyuki-toast-throw_360ms_cubic-bezier(0.2,0.55,0.35,1)_forwards,miyuki-toast-fade-out_360ms_cubic-bezier(0.5,0,0.75,0.4)_forwards] motion-reduce:animate-[miyuki-toast-fade-out_120ms_ease-in_forwards]"
+            : leaving
+              ? "pointer-events-none animate-[miyuki-toast-out_180ms_ease-in_forwards] motion-reduce:animate-[miyuki-toast-fade-out_120ms_ease-in_forwards]"
+              : "animate-[miyuki-toast-in_340ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-[miyuki-toast-fade-in_140ms_ease-out]",
         )}
         style={card}
         onPointerDown={(event) => {
@@ -421,12 +443,57 @@ export interface ToasterProps {
   visibleToasts?: number;
   gap?: number;
   offset?: number;
+  flick?: boolean;
   label?: string;
   className?: string;
 }
 
 const PEEK = 10;
 const SHRINK = 0.05;
+const FLICK_WITHIN = 250;
+const FLICK_CROSS = 0.6;
+const FLICK_SPEED = 1200;
+const FLICK_SEEN = 600;
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+}
+
+function inside(r: Box, x: number, y: number) {
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+function clip(r: Box, px: number, py: number, cx: number, cy: number): [number, number] | null {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = cx - px;
+  const dy = cy - py;
+  for (const [p, q] of [
+    [-dx, px - r.left],
+    [dx, r.right - px],
+    [-dy, py - r.top],
+    [dy, r.bottom - py],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return null;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
+}
+
+function outward(position: ToastPosition, ux: number, uy: number) {
+  const side = position.endsWith("right") ? ux : position.endsWith("left") ? -ux : Math.abs(ux);
+  return side >= 0.5 || (position.startsWith("top") ? -uy : uy) >= 0.5;
+}
 
 export function Toaster({
   position = "bottom-right",
@@ -434,6 +501,7 @@ export function Toaster({
   visibleToasts = 3,
   gap = 10,
   offset = 16,
+  flick = true,
   label = "Notifications",
   className,
 }: ToasterProps) {
@@ -452,17 +520,27 @@ export function Toaster({
     () => document.hidden,
     () => false,
   );
-  const [hovered, setHovered] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [focused, setFocused] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
+  const stackRef = useRef<HTMLDivElement>(null);
+  const cards = useRef(new Map<string, HTMLDivElement>());
+  const born = useRef(new Map<string, number>());
+  const pressed = useRef(false);
+  const sweep = useRef({ id: "", at: 0, x: 0, y: 0, px: Number.NaN, py: Number.NaN, vx: 0, vy: 0, speed: 0 });
 
   const onHeight = useCallback((id: string, height: number) => {
     setHeights((old) => (old[id] === height ? old : { ...old, [id]: height }));
   }, []);
 
+  const onCard = useCallback((id: string, card: HTMLDivElement | null) => {
+    if (card) cards.current.set(id, card);
+    else cards.current.delete(id);
+  }, []);
+
   const live = toasts.filter((t) => !t.leaving);
-  if (live.length === 0 && hovered) setHovered(false);
-  const expanded = (hovered || focused) && live.length > 0;
+  if (live.length === 0 && landed) setLanded(false);
+  const expanded = (landed || focused) && live.length > 0;
   const top = position.startsWith("top");
   const sign = top ? 1 : -1;
   const shown = live.slice(0, Math.max(1, visibleToasts));
@@ -475,6 +553,114 @@ export function Toaster({
     total += heightOf(t.id) + gap;
   }
   const stack = shown.length === 0 ? 0 : expanded ? total - gap : front + PEEK * (shown.length - 1);
+
+  const latest = useRef({ shown, position });
+  useEffect(() => {
+    latest.current = { shown, position };
+    const now = performance.now();
+    for (const t of shown) if (!born.current.has(t.id)) born.current.set(t.id, now);
+    for (const id of born.current.keys()) if (!shown.some((t) => t.id === id)) born.current.delete(id);
+  });
+
+  usePointerLanding(stackRef, {
+    onLand: () => setLanded(true),
+    onLeave: () => setLanded(false),
+    disabled: !client,
+  });
+
+  useEffect(() => {
+    if (!flick) return;
+    const down = () => {
+      pressed.current = true;
+    };
+    const up = () => {
+      pressed.current = false;
+    };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+    };
+  }, [flick]);
+
+  const boxOf = (id: string) => cards.current.get(id)?.getBoundingClientRect();
+
+  const judge = (id: string, r: Box, ex: number, ey: number) => {
+    const s = sweep.current;
+    const now = performance.now();
+    if (now - s.at > FLICK_WITHIN || now - (born.current.get(id) ?? now) < FLICK_SEEN) return;
+    if (s.speed < FLICK_SPEED || Math.hypot(ex - s.x, ey - s.y) < FLICK_CROSS * r.width) return;
+    const ux = s.vx / s.speed;
+    const uy = s.vy / s.speed;
+    if (!outward(latest.current.position, ux, uy)) return;
+    const reach = Math.min(1, 520 / (0.13 * s.speed));
+    const mx = (s.x + ex) / 2 - (r.left + r.right) / 2;
+    const my = (s.y + ey) / 2 - (r.top + r.bottom) / 2;
+    const turn = mx * uy - my * ux;
+    const r0 = Math.sign(Math.abs(turn) > 2 ? turn : ux || 1) * (3 + 4 * Math.min(1, (s.speed - FLICK_SPEED) / 2400));
+    dismiss(id, {
+      x: Math.round(s.vx * 0.13 * reach),
+      y: Math.round(s.vy * 0.13 * reach),
+      r: Math.round(r0 * 10) / 10,
+    });
+  };
+
+  usePointerMotion({
+    disabled: !flick || !client,
+    onMove(m: PointerMotion) {
+      const s = sweep.current;
+      const { px, py } = s;
+      s.px = m.x;
+      s.py = m.y;
+      s.vx = m.vx;
+      s.vy = m.vy;
+      s.speed = m.speed;
+      if (pressed.current) {
+        s.id = "";
+        return;
+      }
+      if (s.id) {
+        const r = boxOf(s.id);
+        if (r && inside(r, m.x, m.y)) return;
+        const id = s.id;
+        s.id = "";
+        if (r) {
+          const seg = Number.isNaN(px) ? null : clip(r, px, py, m.x, m.y);
+          judge(id, r, seg ? px + (m.x - px) * seg[1] : m.x, seg ? py + (m.y - py) * seg[1] : m.y);
+        }
+      }
+      const area = stackRef.current?.getBoundingClientRect();
+      if (!area || !inside(area, m.x, m.y)) return;
+      for (const t of latest.current.shown) {
+        const r = boxOf(t.id);
+        if (!r || !inside(r, m.x, m.y)) continue;
+        const seg = Number.isNaN(px) ? null : clip(r, px, py, m.x, m.y);
+        s.id = t.id;
+        s.at = performance.now();
+        s.x = seg ? px + (m.x - px) * seg[0] : m.x;
+        s.y = seg ? py + (m.y - py) * seg[0] : m.y;
+        break;
+      }
+    },
+    onRest() {
+      sweep.current.id = "";
+    },
+    onLeave() {
+      const s = sweep.current;
+      const id = s.id;
+      s.id = "";
+      const r = id ? boxOf(id) : undefined;
+      const { px, py } = s;
+      s.px = Number.NaN;
+      s.py = Number.NaN;
+      if (!r || pressed.current || s.speed <= 0 || Number.isNaN(px)) return;
+      const seg = clip(r, px, py, px + s.vx, py + s.vy);
+      if (seg) judge(id, r, px + s.vx * seg[1], py + s.vy * seg[1]);
+    },
+  });
 
   if (!client) return null;
 
@@ -494,10 +680,9 @@ export function Toaster({
         {keyframes}
       </style>
       <div
+        ref={stackRef}
         className="relative"
         style={{ height: stack }}
-        onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(false)}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
@@ -520,6 +705,7 @@ export function Toaster({
               muted={!expanded && index > 0}
               paused={expanded || pageHidden || hidden}
               onHeight={onHeight}
+              onCard={onCard}
               style={{
                 transform: `translateY(${y}px) scale(${scale})`,
                 height,

@@ -2,7 +2,7 @@
   "name": "Ribbon Trail",
   "category": "cursor",
   "original": true,
-  "description": "Inside its area the pointer draws a ribbon of silk that follows it, turns over as it curves, and comes to rest.",
+  "description": "Inside its area the pointer draws a ribbon of silk that follows it, narrows at speed and swells where it slows, turns over as it curves, and comes to rest.",
   "preview": { "layout": "center", "height": 460, "settle": 4200 },
   "props": [
     {
@@ -29,13 +29,19 @@
           "name": "width",
           "type": "number",
           "default": "14",
-          "description": "Width of the ribbon at the head in pixels. It tapers to a point at the tail and narrows where it twists."
+          "description": "Width of the ribbon at the head in pixels. It tapers to a point at the tail and narrows where it twists. With speed on, this is the width at an easy pace."
         },
         {
           "name": "gravity",
           "type": "number",
           "default": "0.15",
           "description": "How strongly the ribbon is pulled down. It hangs from the pointer when the pointer stops, and falls away when the pointer leaves. 0 lets it float."
+        },
+        {
+          "name": "speed",
+          "type": "boolean",
+          "default": "true",
+          "description": "Let pace shape the ribbon like a brush: it narrows while a mouse or pen moves fast, swells on the slow stretches and keeps that shape as it trails. Touch draws at an even width."
         },
         {
           "name": "children",

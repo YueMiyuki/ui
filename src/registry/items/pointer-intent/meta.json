@@ -1,7 +1,7 @@
 {
   "name": "Pointer Intent",
   "category": "cursor",
-  "description": "Reads the pointer's speed and direction to start hover a moment early, to predict which target it is heading for, and to tell when it is settling on one.",
+  "description": "Reads the pointer's speed and direction to start hover a moment early, to predict which target it is heading for, and to tell when it is settling on one. Its other hooks forgive an overshoot, tell a landing from a pass, catch a shake and stop a click nobody meant.",
   "demos": [
     {
       "name": "default",
@@ -121,6 +121,260 @@
           "name": "options",
           "type": "PointerIntentOptions",
           "description": "The same selector, onAim, onAimEnd, onIntent, onIntentEnd, lead, horizon, dwell, minSpeed, maxReach and disabled as PointerIntent."
+        }
+      ]
+    },
+    {
+      "component": "usePointerMotion",
+      "props": [
+        {
+          "name": "onMove",
+          "type": "(motion: { x: number; y: number; vx: number; vy: number; speed: number; along: number }) => void",
+          "description": "Called once a frame while the pointer moves, with its position in the viewport, its velocity and speed in pixels a second, and its acceleration along the direction of travel, which is negative while it slows. They come from the same fit the predictions use. One object is reused for every call, so copy what you keep."
+        },
+        {
+          "name": "onRest",
+          "type": "(motion) => void",
+          "description": "Called once when the pointer has not moved for 80 milliseconds. Speed and velocity read zero."
+        },
+        {
+          "name": "onLeave",
+          "type": "() => void",
+          "description": "Called when the pointer leaves the page."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops listening."
+        }
+      ]
+    },
+    {
+      "component": "useForgivingEdge",
+      "props": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "description": "Whether the thing is open and the edge should be watched."
+        },
+        {
+          "name": "bodies",
+          "type": "() => { left: number; top: number; right: number; bottom: number }[]",
+          "description": "Returns the boxes that count as inside, in viewport coordinates: usually the trigger, and the panel stretched to touch it with joinBoxes."
+        },
+        {
+          "name": "onLeave",
+          "type": "() => void",
+          "description": "Called when the pointer has really left: it went further than the room it was given, rested outside for restDelay, or stayed out for limit."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "Multiplies the room a leaving pointer gets, which is pointerReach of its speed. 0 leaves at once."
+        },
+        {
+          "name": "maxReach",
+          "type": "number",
+          "default": "120",
+          "description": "The most room ever given, in pixels."
+        },
+        {
+          "name": "restDelay",
+          "type": "number",
+          "default": "260",
+          "description": "How long the pointer may rest outside before onLeave, in milliseconds."
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": "700",
+          "description": "The longest the pointer may stay outside whatever it does, in milliseconds."
+        },
+        {
+          "name": "onEdge",
+          "type": "(event: { type: \"hold\" | \"return\" | \"close\"; speed: number; reach: number; elapsed: number }) => void",
+          "description": "Reports the pointer leaving while the thing waits, coming back, and the wait ending."
+        },
+        {
+          "name": "onReach",
+          "type": "(reach: number) => void",
+          "description": "Called with the room in pixels as it changes, for drawing it. The hook returns arm(armed): nothing closes until the pointer has been inside once, unless you call arm(true) as you open, which is right when the pointer did the opening."
+        }
+      ]
+    },
+    {
+      "component": "usePointerLanding",
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefObject<Element | null>",
+          "description": "The element to watch."
+        },
+        {
+          "name": "onLand",
+          "type": "() => void",
+          "description": "Called when the pointer lands on the element: it has come to rest there, or it is on the element and plainly slowing to a stop. A pointer sweeping across or travelling steadily along it does not call it, and neither does a press. It is called again each time the pointer comes to rest on the element, so make it safe to call twice."
+        },
+        {
+          "name": "onLeave",
+          "type": "() => void",
+          "description": "Called when the pointer has moved on."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "description": "A name shared by a family, such as every tooltip. While one member is open, or was within the last 600 milliseconds, the others land the moment the pointer aims at them."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": "false",
+          "description": "Tell the group this member is open."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops watching. One watcher serves every element that uses this hook."
+        }
+      ]
+    },
+    {
+      "component": "usePointerShake",
+      "props": [
+        {
+          "name": "onShake",
+          "type": "(at: { x: number; y: number }) => void",
+          "description": "Called when the pointer is shaken, with where it was."
+        },
+        {
+          "name": "strokes",
+          "type": "number",
+          "default": "5",
+          "description": "How many back-and-forth strokes in a row make a shake. With 5 it never fired in nearly nine hours of recorded ordinary use; with 4 it fires by accident about once every three hours."
+        },
+        {
+          "name": "travel",
+          "type": "number",
+          "default": "50",
+          "description": "The least each stroke must cover, in pixels."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "default": "180",
+          "description": "The longest each stroke may take, in milliseconds."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops listening."
+        }
+      ]
+    },
+    {
+      "component": "useForgivingTarget",
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefObject<Element | null>",
+          "description": "A small pressable element. After a fast approach, a click that lands on nothing just past it, in the direction the pointer was travelling, is passed to it. A click on anything else pressable is never taken."
+        },
+        {
+          "name": "maxReach",
+          "type": "number",
+          "default": "32",
+          "description": "The furthest past the element a click is still accepted, in pixels. The room is half the square root of the peak speed over the last 600 milliseconds, and nothing is accepted below 300 px/s. In the recordings one fast reach in five overshoots, by 25 pixels at the 90th percentile."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Turns it off. While the pointer rests where a click would be accepted, the element carries data-near, to style as you style hover."
+        }
+      ]
+    },
+    {
+      "component": "useMisclickGuard",
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefObject<Element | null>",
+          "description": "The pressable element to guard."
+        },
+        {
+          "name": "settle",
+          "type": "number",
+          "default": "400",
+          "description": "A pointer click is swallowed when the element appeared, or moved more than 6 pixels under the pointer, less than this many milliseconds earlier: too soon for anyone to have meant it. Movement is followed frame by frame after the page changes, so the wait counts from when the element stopped moving."
+        },
+        {
+          "name": "maxSpeed",
+          "type": "number",
+          "default": "1500",
+          "description": "A click made while the pointer is still travelling faster than this, in pixels a second, is swallowed too. In the recordings, of people racing, one deliberate click in 900 was this fast. Infinity turns the rule off."
+        },
+        {
+          "name": "onGuard",
+          "type": "(reason: \"appeared\" | \"moved\" | \"fast\") => void",
+          "description": "Called when a click is swallowed. The element carries data-misclick with the same value for 600 milliseconds."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Turns the guard off. The keyboard is never blocked, and the click after a swallowed one always goes through."
+        }
+      ]
+    },
+    {
+      "component": "pointerReach",
+      "props": [
+        {
+          "name": "speed",
+          "type": "number",
+          "description": "Pointer speed in pixels a second. Returns the room to give a pointer moving that fast: 2.2 times the square root of the speed, at least 12 pixels. On recorded hand movement that covers 96 in 100 overshoots."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "Multiplies the result."
+        },
+        {
+          "name": "maxReach",
+          "type": "number",
+          "default": "120",
+          "description": "Upper limit in pixels."
+        }
+      ]
+    },
+    {
+      "component": "pointerGain",
+      "props": [
+        {
+          "name": "speed",
+          "type": "number",
+          "description": "Speed of a drag in pixels a second. Returns how much of each step to apply: fine at 40 px/s and below, rising smoothly to 1 at 260 px/s, so a slow drag moves a value less per pixel."
+        },
+        {
+          "name": "fine",
+          "type": "number",
+          "default": "0.3",
+          "description": "The lowest gain."
+        }
+      ]
+    },
+    {
+      "component": "joinBoxes",
+      "props": [
+        {
+          "name": "a, b",
+          "type": "{ left: number; top: number; right: number; bottom: number }",
+          "description": "Returns box b stretched until it touches box a, so the gap between a trigger and its panel counts as panel."
         }
       ]
     }

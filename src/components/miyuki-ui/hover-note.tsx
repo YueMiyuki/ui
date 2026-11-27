@@ -13,6 +13,7 @@ import {
   type ComponentProps,
   type ReactNode,
   useCallback,
+  useEffect,
   useEffectEvent,
   useId,
   useLayoutEffect,
@@ -21,11 +22,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { joinBoxes, type PointerBox, useForgivingEdge, usePointerLanding } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface HoverNoteProps extends Omit<ComponentProps<"span">, "content"> {
   content: ReactNode;
   containerClassName?: string;
+  forgiveness?: number;
 }
 
 type Mode = "pointer" | "focus";
@@ -34,6 +37,10 @@ const FOLLOW = { stiffness: 320, damping: 30, mass: 0.7 };
 const OFFSET_X = 18;
 const OFFSET_Y = 22;
 const EDGE = 12;
+const AIMED = 400;
+const RECENT = 600;
+const PEEK = "miyuki:peek";
+const clock = () => performance.now();
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const noop = () => () => {};
@@ -47,6 +54,7 @@ const useHydrated = () =>
 export function HoverNote({
   content,
   containerClassName,
+  forgiveness = 1,
   className,
   children,
   onPointerEnter,
@@ -66,6 +74,9 @@ export function HoverNote({
   const pointer = useRef({ x: 0, y: 0 });
   const side = useRef({ x: 1, y: 1 });
   const hovered = useRef(false);
+  const aimedAt = useRef(Number.NEGATIVE_INFINITY);
+  const closedAt = useRef(Number.NEGATIVE_INFINITY);
+  const dismissed = useRef(false);
   const modeRef = useRef<Mode | null>(null);
 
   const x = useSpring(0, FOLLOW);
@@ -129,9 +140,62 @@ export function HoverNote({
   }
 
   function open(next: Mode | null) {
+    aimedAt.current = Number.NEGATIVE_INFINITY;
+    if (next === "pointer") arm(hovered.current);
+    if (next && !modeRef.current) document.dispatchEvent(new CustomEvent(PEEK, { detail: triggerRef.current }));
+    if (!next && modeRef.current) closedAt.current = clock();
     modeRef.current = next;
     setMode(next);
   }
+
+  function dismiss() {
+    dismissed.current = hovered.current;
+    open(null);
+  }
+
+  const { arm } = useForgivingEdge({
+    active: mode === "pointer",
+    forgiveness,
+    bodies: () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return [];
+      const list: PointerBox[] = [...trigger.getClientRects()];
+      const card = cardRef.current?.getBoundingClientRect();
+      if (!card) return list;
+      const word = trigger.getBoundingClientRect();
+      list.push(joinBoxes(word, card), joinBoxes(card, word));
+      return list;
+    },
+    onLeave() {
+      if (modeRef.current === "pointer") open(null);
+    },
+  });
+
+  usePointerLanding(triggerRef, {
+    group: "peek",
+    open: mode !== null,
+    onLand() {
+      if (modeRef.current || dismissed.current) return;
+      if (hovered.current) open("pointer");
+      else if (clock() - closedAt.current > RECENT) aimedAt.current = clock();
+    },
+  });
+
+  useEffect(() => {
+    if (!mode) return;
+    const other = (e: Event) => {
+      if (e instanceof CustomEvent && e.detail !== triggerRef.current) open(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    document.addEventListener(PEEK, other);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener(PEEK, other);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [mode]);
 
   const bind = useCallback(
     (node: HTMLDivElement | null) => {
@@ -203,8 +267,10 @@ export function HoverNote({
           hovered.current = true;
           pointer.current = { x: e.clientX, y: e.clientY };
           if (modeRef.current === "focus") return;
-          if (modeRef.current === "pointer") follow(e.clientX, e.clientY, false);
-          else open("pointer");
+          if (modeRef.current === "pointer") {
+            arm(true);
+            follow(e.clientX, e.clientY, false);
+          } else if (clock() - aimedAt.current < AIMED) open("pointer");
         }}
         onPointerMove={(e) => {
           onPointerMove?.(e);
@@ -215,7 +281,7 @@ export function HoverNote({
         onPointerLeave={(e) => {
           onPointerLeave?.(e);
           hovered.current = false;
-          if (modeRef.current === "pointer") open(null);
+          dismissed.current = false;
         }}
         onFocus={(e) => {
           onFocus?.(e);
@@ -229,7 +295,7 @@ export function HoverNote({
           onKeyDown?.(e);
           if (e.key === "Escape" && modeRef.current) {
             e.stopPropagation();
-            open(null);
+            dismiss();
           }
         }}
       >

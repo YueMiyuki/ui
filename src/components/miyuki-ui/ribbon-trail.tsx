@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, useCallback, useEffect, useRef } from "react";
 import { cssVar, onThemeChange, toRgba } from "@/components/miyuki-ui/lib/color";
+import { usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface RibbonTrailProps extends ComponentProps<"div"> {
@@ -11,6 +12,7 @@ export interface RibbonTrailProps extends ComponentProps<"div"> {
   length?: number;
   width?: number;
   gravity?: number;
+  speed?: boolean;
 }
 
 type Rgb = [number, number, number];
@@ -37,6 +39,8 @@ interface Ribbon {
   lx: Float32Array;
   ly: Float32Array;
   twist: Float32Array;
+  wid: Float32Array;
+  pen: boolean;
   vx: number;
   vy: number;
   tx: number;
@@ -90,6 +94,12 @@ const FLOOR = 0.06;
 const SHEEN_AT = 0.45;
 const SHEEN_CURL = 0.95;
 const SHEEN_EDGE = 0.86;
+const SWELL = 1.8;
+const NARROW = 0.38;
+const SLOW = 80;
+const FAST = 850;
+const INK = 1 - Math.exp(-STEP / 0.035);
+const SOAK = 1 - Math.exp(-STEP / 0.11);
 const SHEEN: [number, number][] = [
   [0.3, 0.4],
   [0.13, 0.55],
@@ -142,7 +152,7 @@ function face(base: Rgb, edge: Rgb, light: Rgb, sheen: Rgb, sheenAlpha: number):
   return { bands, sheen: css(sheen), sheenAlpha };
 }
 
-function createRibbon(x: number, y: number, dx: number, dy: number, rest: number, id: number): Ribbon {
+function createRibbon(x: number, y: number, dx: number, dy: number, rest: number, id: number, pen: boolean): Ribbon {
   const r: Ribbon = {
     x: new Float32Array(POINTS),
     y: new Float32Array(POINTS),
@@ -151,6 +161,8 @@ function createRibbon(x: number, y: number, dx: number, dy: number, rest: number
     lx: new Float32Array(POINTS),
     ly: new Float32Array(POINTS),
     twist: new Float32Array(POINTS),
+    wid: new Float32Array(POINTS).fill(1),
+    pen,
     vx: 0,
     vy: 0,
     tx: x,
@@ -190,6 +202,7 @@ export function RibbonTrail({
   length = 280,
   width = 14,
   gravity = 0.15,
+  speed: bySpeed = true,
   className,
   children,
   ref,
@@ -198,6 +211,19 @@ export function RibbonTrail({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion() ?? false;
+  const pace = useRef(0);
+  usePointerMotion({
+    disabled: !bySpeed || reduce,
+    onMove: (m) => {
+      pace.current = m.speed;
+    },
+    onRest: () => {
+      pace.current = 0;
+    },
+    onLeave: () => {
+      pace.current = 0;
+    },
+  });
 
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
@@ -237,6 +263,7 @@ export function RibbonTrail({
     const sc = new Float32Array(SAMPLES + 1);
     const sp = new Float32Array(SAMPLES + 1);
     const sk = new Float32Array(SAMPLES + 1);
+    const sw = new Float32Array(SAMPLES + 1);
     const raw = new Float32Array(SAMPLES + 1);
     const VERTS = SAMPLES * 2 + 64;
     const bx = new Float32Array(VERTS);
@@ -271,6 +298,15 @@ export function RibbonTrail({
     let onScreen = true;
     let count = 0;
     let verts = 0;
+    let scaleX = 1;
+
+    const brush = (pen: boolean, now: number) => {
+      if (!bySpeed || !pen) return 1;
+      if (pace.current <= 0) return now;
+      const s = pace.current * scaleX;
+      const t = Math.min(1, Math.max(0, Math.log(Math.max(SLOW, s) / SLOW) / Math.log(FAST / SLOW)));
+      return SWELL + (NARROW - SWELL) * t;
+    };
 
     const readColors = () => {
       night = cssVar(NIGHT, canvas) === "1";
@@ -393,6 +429,23 @@ export function RibbonTrail({
         const curve = (e2x * e1y - e2y * e1x) / (rr * rest);
         const along = ((x[i] - lx[i]) * e1x + (y[i] - ly[i]) * e1y) / rest;
         turn[i] = TWIST * curve * along * smooth(0, 7, i);
+        if (bySpeed) turn[i] *= 0.4 + 0.6 * smooth(NARROW, 1, r.wid[i]);
+      }
+      if (r.held && bySpeed) {
+        const wid = r.wid;
+        const shift = Math.hypot(x[0] - lx[0], y[0] - ly[0]) / rest;
+        if (shift > 1e-4) {
+          for (let i = POINTS - 1; i > 0; i--) {
+            const from = i - shift;
+            if (from <= 0) wid[i] = wid[0];
+            else {
+              const j = Math.floor(from);
+              wid[i] = wid[j] + (wid[j + 1] - wid[j]) * (from - j);
+            }
+          }
+        }
+        const goal = brush(r.pen, wid[0]);
+        wid[0] += (goal - wid[0]) * (goal > wid[0] ? SOAK : INK);
       }
       let moved = 0;
       let twisted = 0;
@@ -466,7 +519,8 @@ export function RibbonTrail({
         }
         stx[k] = tx;
         sty[k] = ty;
-        sh[k] = scale * taper(k / count);
+        sw[k] = r.wid[j] + (r.wid[j + 1] - r.wid[j]) * t;
+        sh[k] = scale * taper(k / count) * sw[k];
         const phi = rt[j] + (rt[j + 1] - rt[j]) * t;
         sc[k] = Math.cos(phi);
         sp[k] = phi - Math.PI * Math.round(phi / Math.PI);
@@ -495,6 +549,7 @@ export function RibbonTrail({
       psi: number,
       k: number,
       side: number,
+      wd: number,
     ) => {
       const ac = Math.abs(c);
       bx[verts] = px;
@@ -503,12 +558,13 @@ export function RibbonTrail({
       bny[verts] = tx;
       bh[verts] = hw;
       bw[verts] = side * Math.max(ac, FLOOR);
-      bm[verts] = smooth(0.06, 0.55, ac);
+      bm[verts] = smooth(0.06, 0.55, ac) * (0.5 + 0.5 * smooth(NARROW, 1, wd));
       bu[verts] = (SHEEN_AT - psi) / SHEEN_CURL;
       bk[verts] = k;
       verts++;
     };
-    const emit = (k: number, side: number) => put(sx[k], sy[k], stx[k], sty[k], sh[k], sc[k], sp[k], sk[k], side);
+    const emit = (k: number, side: number) =>
+      put(sx[k], sy[k], stx[k], sty[k], sh[k], sc[k], sp[k], sk[k], side, sw[k]);
     const crossing = (k: number, side: number) => {
       const f = sc[k] / (sc[k] - sc[k + 1]);
       let tx = stx[k] + (stx[k + 1] - stx[k]) * f;
@@ -526,6 +582,7 @@ export function RibbonTrail({
         sp[k],
         sk[k] + (sk[k + 1] - sk[k]) * f,
         side,
+        sw[k] + (sw[k + 1] - sw[k]) * f,
       );
     };
     const close = (from: number, side: number) => {
@@ -671,7 +728,7 @@ export function RibbonTrail({
           x1 = Math.max(x1, sx[k]);
           y1 = Math.max(y1, sy[k]);
         }
-        const pad = half + 4;
+        const pad = half * SWELL + 4;
         const left = Math.max(0, Math.floor((x0 - pad) * dpr));
         const right = Math.min(canvas.width, Math.ceil((x1 + pad) * dpr));
         const upper = Math.max(0, Math.floor((y0 - pad) * dpr));
@@ -742,11 +799,11 @@ export function RibbonTrail({
       const box = root.getBoundingClientRect();
       const kx = box.width ? root.offsetWidth / box.width : 1;
       const ky = box.height ? root.offsetHeight / box.height : 1;
+      scaleX = kx;
       return { x: (e.clientX - box.left) * kx, y: (e.clientY - box.top) * ky };
     };
 
     const holding = () => ribbons.find((r) => r.held);
-
     const begin = (e: PointerEvent) => {
       const at = local(e);
       const current = holding();
@@ -755,6 +812,7 @@ export function RibbonTrail({
       if (near) {
         near.held = true;
         near.id = e.pointerId;
+        near.pen = e.pointerType !== "touch";
         near.vx = (near.x[0] - near.ox[0]) / STEP;
         near.vy = (near.y[0] - near.oy[0]) / STEP;
         near.tx = near.px = near.fromX = near.x[0];
@@ -778,7 +836,8 @@ export function RibbonTrail({
           dx /= d;
           dy /= d;
         }
-        ribbons.push(createRibbon(at.x, at.y, dx, dy, rest, e.pointerId));
+        const pen = e.pointerType !== "touch";
+        ribbons.push(createRibbon(at.x, at.y, dx, dy, rest, e.pointerId, pen));
         if (ribbons.length > 3) ribbons.shift();
       }
       wake();
@@ -876,7 +935,7 @@ export function RibbonTrail({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [color, underside, length, width, gravity, reduce]);
+  }, [color, underside, length, width, gravity, reduce, bySpeed]);
 
   return (
     <div

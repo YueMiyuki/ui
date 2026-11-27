@@ -22,6 +22,18 @@
           "description": "How much larger the content appears inside the glass."
         },
         {
+          "name": "adaptive",
+          "type": "boolean",
+          "default": "true",
+          "description": "Zoom that follows speed. While the pointer travels the glass pulls back toward travelZoom and shrinks a little; as the hand slows it closes in to the full zoom and its full size on a spring, so you find the place at low power and read it at high power. Under reduced motion the zoom steps between the two and the size stays put. Touch, a static glass and false keep the fixed zoom."
+        },
+        {
+          "name": "travelZoom",
+          "type": "number",
+          "default": "1.25",
+          "description": "How much larger the content appears while the pointer travels quickly, with adaptive on."
+        },
+        {
           "name": "size",
           "type": "number",
           "default": "170",

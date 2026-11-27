@@ -1,0 +1,99 @@
+{
+  "name": "Tab Bar",
+  "category": "navigation",
+  "original": true,
+  "description": "A bar of icon tabs for the foot of a small screen; a pool of water moves to the tab you choose, stretching on the way, and that tab opens to show its name.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 580
+  },
+  "props": [
+    {
+      "component": "TabBar",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen tab's value, for a controlled bar."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "description": "The tab chosen at first, for an uncontrolled bar."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the new value when a different tab is chosen."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Main\"",
+          "description": "Accessible name for the navigation landmark."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Four or five TabBarItem elements. The bar is a nav with one tab stop on the chosen item; Left and Right arrows move between items and Home and End jump to the ends."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the nav, merged with cn(). The bar itself is a 56 pixel pill. Under reduced motion the water moves at once and the label fades in. Other nav props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "TabBarItem",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Identifies the item. Required."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "The icon, drawn at 20 pixels in the current colour."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The item's name. It is always the accessible name and is shown beside the icon on the chosen item."
+        },
+        {
+          "name": "badge",
+          "type": "number | string",
+          "description": "A small count on the icon's corner, kept above the water. Zero or an empty string hides it. It is read after the label."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Renders the item as a link. Without it the item is a button."
+        },
+        {
+          "name": "onClick",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "description": "Called on click before the item is chosen. Call event.preventDefault() to keep the current tab."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the link or button, merged with cn()."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "description": "The link or button element."
+        }
+      ]
+    }
+  ]
+}

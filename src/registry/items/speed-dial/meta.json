@@ -1,0 +1,116 @@
+{
+  "name": "Speed Dial",
+  "category": "navigation",
+  "original": true,
+  "description": "A round button that throws its actions out along an arc and gathers them back, with the plus turning into a cross.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 480,
+    "thumb": false,
+    "thumbClick": "button[aria-haspopup=menu]"
+  },
+  "props": [
+    {
+      "component": "SpeedDial",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Actions\"",
+          "description": "Accessible name for the trigger and its menu."
+        },
+        {
+          "name": "direction",
+          "type": "\"up\" | \"down\" | \"left\" | \"right\"",
+          "default": "\"up\"",
+          "description": "Sends the actions out in a straight line, 48 pixels apart. Labels sit to the left of a vertical line and alternate above and below a horizontal one. Ignored when arc is set."
+        },
+        {
+          "name": "arc",
+          "type": "[fromDegrees: number, toDegrees: number]",
+          "description": "Spreads the actions evenly along an arc instead, first action at fromDegrees. Angles are measured anticlockwise from the right: 90 is straight up, 180 is left. Each label sits on the side of its action facing away from the trigger."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "default": "72",
+          "description": "Distance in pixels from the trigger's centre to each action on an arc. It grows by itself when the actions would otherwise touch."
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "description": "Whether the actions are out, for a controlled dial."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the actions start out, for an uncontrolled dial."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(isOpen: boolean) => void",
+          "description": "Called when the dial opens or closes."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Replaces the plus, which otherwise morphs into a cross. A custom icon turns 45 degrees when the dial opens."
+        },
+        {
+          "name": "labels",
+          "type": "\"hover\" | \"always\"",
+          "default": "\"hover\"",
+          "description": "When the label tags show. With \"hover\" a tag shows while its action is hovered or has keyboard focus, and every tag shows after a touch opens the dial. With \"always\" every tag shows whenever the dial is open."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "SpeedDialAction elements. They form a menu: the trigger has aria-haspopup and aria-expanded, arrow keys walk the actions along the line they lie on, Home and End jump to the ends, and Escape, Tab or a press outside closes the dial and returns focus to the trigger."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the root, a 48 pixel box the size of the trigger, merged with cn(). Place it with absolute positioning; the actions spread outside it. Under reduced motion the actions fade in where they stand. Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "SpeedDialAction",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "The icon, drawn at 18 pixels in a 40 pixel round button."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The action's name. It is the accessible name and shows in a small ink tag beside the action, when the dial's labels prop allows."
+        },
+        {
+          "name": "onAction",
+          "type": "() => void",
+          "description": "Called when the action is chosen. The dial closes first."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"destructive\"",
+          "default": "\"default\"",
+          "description": "Draws the icon in camellia for actions that delete or clear."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the action's button, merged with cn()."
+        }
+      ]
+    }
+  ]
+}

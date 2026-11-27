@@ -1,0 +1,71 @@
+{
+  "name": "Story Viewer",
+  "category": "media",
+  "original": true,
+  "description": "A tall card that plays a set of pictures one after another, with a bar for each at the top that fills as its turn runs.",
+  "preview": {
+    "layout": "fill",
+    "height": 680
+  },
+  "props": [
+    {
+      "component": "StoryViewer",
+      "props": [
+        {
+          "name": "stories",
+          "type": "Story[]",
+          "description": "The pictures, in order. Each is { id, image, alt, caption? }: alt describes the picture and is announced when it comes up, caption is set in white at the bottom."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "5000",
+          "description": "How long each picture stays, in milliseconds. Its bar fills linearly over that time."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "description": "Index of the current picture, when controlled."
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "default": "0",
+          "description": "Index of the first picture, when uncontrolled."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "description": "Called when a bar runs out or the reader taps a side or presses an arrow key. The new picture arrives from the side you are heading to while the old one moves a third as far and dims."
+        },
+        {
+          "name": "onComplete",
+          "type": "() => void",
+          "description": "Called once the last picture has run out. The card then rests on it with every bar full; setting index again starts it afresh."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "default": "false",
+          "description": "Holds the current bar where it is. The card also pauses while it is pressed and held, after Space, while it is off screen and while the tab is hidden; hovering with a mouse does not pause it."
+        },
+        {
+          "name": "author",
+          "type": "{ name: string; avatar?: string; time?: string }",
+          "description": "Who posted the pictures, shown under the bars: an avatar, then the name above the time."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Stories\"",
+          "description": "Accessible name for the card. The left and right halves are buttons named Previous story and Next story; when either has keyboard focus the whole card is ringed and a soft chevron shows at that edge. Arrow keys do the same, and Space pauses and resumes. Each new picture is announced politely."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The card is 9:16, fills the width of its container and clips to rounded-2xl. Under reduced motion it does not advance by itself, the bars become a plain step indicator and pictures fade instead of pushing. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

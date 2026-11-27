@@ -36,6 +36,12 @@
           "description": "Separate cards with a gap between them, or rows inside one card with a hairline between each."
         },
         {
+          "name": "throwable",
+          "type": "boolean",
+          "default": "true",
+          "description": "A row let go while still moving lands where it was heading. Above 200 pixels a second, measured from the drag itself, it takes the slot under a point further along its path, up to 120 pixels ahead for a fast throw, and flies there with its own speed. A row let go at rest drops where it is, as without this."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "description": "Names the list. Use this or aria-labelledby."

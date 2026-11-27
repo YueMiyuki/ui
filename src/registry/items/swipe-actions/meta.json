@@ -1,0 +1,69 @@
+{
+  "name": "Swipe Actions",
+  "category": "layout",
+  "original": true,
+  "description": "A list row you slide sideways to uncover its actions; slide far enough and the last action carries itself out.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 460
+  },
+  "props": [
+    {
+      "component": "SwipeList",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "SwipeRow elements with keys. At most one row is open at a time, and a row the list no longer holds collapses before it leaves. If that row holds focus, focus moves to the row that takes its place, else the one before it, else the list."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The list is a card with a hairline between rows. Other ul props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "SwipeRow",
+      "props": [
+        {
+          "name": "actions",
+          "type": "SwipeAction[]",
+          "description": "Actions uncovered by sliding the row toward its leading edge, each { id, label, icon, tone, announcement, onAction } with tone \"neutral\", \"brand\" or \"destructive\". The first sits next to the row and the last at the outer edge; every action is 72 pixels wide. announcement is read out politely when the action runs; without one, a row that leaves after its action is announced by the action label and the start of its text."
+        },
+        {
+          "name": "leadingActions",
+          "type": "SwipeAction[]",
+          "description": "Actions uncovered by sliding the row the other way, in the same shape and order."
+        },
+        {
+          "name": "fullSwipe",
+          "type": "boolean",
+          "default": "true",
+          "description": "Whether the last trailing action can be carried out by a long swipe. Past 60% of the row's width it stretches over everything uncovered; let go there and its colour sweeps the row, then onAction runs. Pressing that action does the same. Remove the item in onAction and the row collapses; if it stays, the row comes back shut."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the row settles open or shut."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Content of the row. It follows a drag once the drag is clearly sideways, opens past 40% of the actions' width or when flung, and resists past the open position. The action buttons come after it in the tab order; focusing one opens the row, leaving them or pressing Escape shuts it. Under reduced motion the row jumps between positions and fades in and out instead of collapsing."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other li props are passed through."
+        }
+      ]
+    }
+  ]
+}

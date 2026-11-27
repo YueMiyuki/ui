@@ -1,0 +1,56 @@
+{
+  "name": "Message Bubbles",
+  "category": "display",
+  "original": true,
+  "description": "A message thread where what you send lifts out of the field into a bubble, and a reply swells out of three waiting dots.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 560
+  },
+  "props": [
+    {
+      "component": "MessageThread",
+      "props": [
+        {
+          "name": "messages",
+          "type": "ThreadMessage[]",
+          "description": "The thread, oldest first. A message is { id, from: \"me\" | \"them\", text, status? }. Yours sit at the end in water, theirs at the start on a muted tint; a run from one sender is drawn as one column with tight corners where its bubbles meet."
+        },
+        {
+          "name": "typing",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows a small bubble of three rising dots at the end of the thread. When their next message arrives while it shows, that bubble grows into the message and the text fades in."
+        },
+        {
+          "name": "typingLabel",
+          "type": "string",
+          "default": "\"Typing\"",
+          "description": "Text read out for the typing bubble."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Messages\"",
+          "description": "Accessible name for the thread, which is a log so new messages are announced."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "A footer under the thread, usually a field and a send button. A new message of yours starts as wide as its first element and settles into place while the earlier bubbles move up."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the root, merged with cn(). Give it a height or let it fill a flex column; the thread scrolls and keeps the newest message in view. Only the status of your latest message is shown, and it fades in once the bubble lands. Under reduced motion bubbles fade in where they belong and the dots stand still. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

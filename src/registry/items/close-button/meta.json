@@ -1,8 +1,11 @@
 {
   "name": "Close Button",
   "category": "buttons",
-  "description": "A round button with a cross that turns a quarter turn on hover, for dismissing banners, tags and dialogs.",
-  "preview": { "layout": "center", "height": 280 },
+  "description": "A round button with a cross that turns the way the pointer brushes it, for dismissing banners, tags and dialogs.",
+  "preview": {
+    "layout": "center",
+    "height": 280
+  },
   "props": [
     {
       "component": "CloseButton",
@@ -30,7 +33,24 @@
           "type": "(event: PressEvent) => void",
           "description": "Called when the button is pressed by mouse, touch or keyboard."
         },
-        { "name": "isDisabled", "type": "boolean", "default": "false", "description": "Disables the button." },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the button."
+        },
+        {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past the button, in the direction the pointer was travelling, still presses it. A click on anything else pressable is never taken. The button shows its hover look while the pointer rests where that would happen."
+        },
+        {
+          "name": "directional",
+          "type": "boolean",
+          "default": "true",
+          "description": "The cross answers the way the pointer arrives. It turns the way the pointer brushes it, clockwise when brushed across the top from the left and the other way from the right, a quarter turn for an easy pass and a half turn for a fast one, and it is nudged a little along the pointer's path. It turns again as the pointer leaves. Off, it makes the same clockwise quarter turn on every hover."
+        },
         {
           "name": "className",
           "type": "string | ((state) => string)",

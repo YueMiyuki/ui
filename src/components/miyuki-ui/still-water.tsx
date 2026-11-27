@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, type CSSProperties, useEffect, useRef } from "react";
 import { cssVar, onThemeChange, toRgba } from "@/components/miyuki-ui/lib/color";
+import { type PointerMotion, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface StillWaterProps extends ComponentProps<"div"> {
@@ -12,12 +13,17 @@ export interface StillWaterProps extends ComponentProps<"div"> {
   rainInterval?: number;
   resolution?: number;
   tint?: string;
+  wake?: boolean;
 }
 
 const NIGHT = "--miyuki-still-water-night";
 const WAVE_SPEED = 150;
 const SPONGE = 7;
 const VISCOSITY = 0.012;
+const WAKE_FROM = 150;
+const WAKE_FULL = 460;
+const WAKE_LIFE = 1.1;
+const WAKE_CAP = 160;
 const OWN_CLICKS =
   "a, button, input, select, textarea, label, summary, [role='button'], [role='link'], [contenteditable='true']";
 
@@ -35,11 +41,16 @@ interface Look {
   specAmt: number;
   shine: number;
   slope: number;
+  wake: number;
   light: Vec3;
   view: Vec3;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const smooth = (lo: number, hi: number, v: number) => {
+  const t = clamp((v - lo) / (hi - lo), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 function rgb(value: string, el: Element): Vec3 {
   const [r, g, b] = toRgba(value, el);
@@ -71,6 +82,7 @@ function readLook(el: Element, tint: string): Look {
       specAmt: 0.5,
       shine: 160,
       slope: 1.15,
+      wake: 1,
       light: norm([0.16, -0.62, 0.77]),
       view: norm([0, 0.42, 0.9]),
     };
@@ -87,6 +99,7 @@ function readLook(el: Element, tint: string): Look {
     specAmt: 0.35,
     shine: 22,
     slope: 1,
+    wake: 0.36,
     light: norm([-0.3, -0.72, 0.62]),
     view: norm([0, 0.42, 0.9]),
   };
@@ -310,6 +323,7 @@ export function StillWater({
   rainInterval = 2600,
   resolution = 160,
   tint = "var(--brand)",
+  wake = true,
   className,
   style,
   children,
@@ -317,6 +331,12 @@ export function StillWater({
 }: StillWaterProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
+  const motion = useRef<{ move(m: PointerMotion): void; rest(m: PointerMotion): void } | null>(null);
+  usePointerMotion({
+    disabled: !wake || !!reduce || strength <= 0,
+    onMove: (m) => motion.current?.move(m),
+    onRest: (m) => motion.current?.rest(m),
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -350,6 +370,7 @@ export function StillWater({
     let next = new Float32Array(0);
     let damp = new Float32Array(0);
     let field = new Float32Array(0);
+    let lift = new Float32Array(0);
     let image: ImageData | null = null;
     let look = readLook(canvas, tint);
 
@@ -361,6 +382,26 @@ export function StillWater({
     let energy = 0;
     let nextRain = 0.8;
     const pointer = { x: 0, y: 0, t: 0, has: false };
+    const trail = {
+      x: new Float32Array(WAKE_CAP),
+      y: new Float32Array(WAKE_CAP),
+      nx: new Float32Array(WAKE_CAP),
+      ny: new Float32Array(WAKE_CAP),
+      t: new Float32Array(WAKE_CAP),
+      k: new Float32Array(WAKE_CAP),
+      c: new Float32Array(WAKE_CAP),
+      d: new Float32Array(WAKE_CAP),
+      age: new Float32Array(WAKE_CAP),
+      amp: new Float32Array(WAKE_CAP),
+      rad: new Float32Array(WAKE_CAP),
+      run: new Int32Array(WAKE_CAP),
+      head: 0,
+      size: 0,
+      id: 0,
+    };
+    let drive = 0;
+    let over = false;
+    let lifted = false;
 
     const layout = () => {
       cols = clamp(Math.round(Math.min(resolution, w / 4)), 16, 480);
@@ -373,6 +414,8 @@ export function StillWater({
       next = new Float32Array(n);
       damp = new Float32Array(n);
       field = new Float32Array(cols * rows * 4);
+      lift = new Float32Array(n);
+      lifted = false;
       const courant = WAVE_SPEED / cell / 60;
       substeps = Math.max(1, Math.ceil(courant / 0.62));
       const c = courant / substeps;
@@ -452,15 +495,85 @@ export function StillWater({
       energy = peak;
     };
 
+    const ridge = (px: number, py: number, radius: number, amount: number) => {
+      const cx = px / cell + 0.5;
+      const cy = py / cell + 0.5;
+      const r = Math.max(1.1, radius / cell);
+      const reach = Math.ceil(r * 2.2);
+      const x0 = Math.max(1, Math.floor(cx - reach));
+      const x1 = Math.min(cols, Math.ceil(cx + reach));
+      const y0 = Math.max(1, Math.floor(cy - reach));
+      const y1 = Math.min(rows, Math.ceil(cy + reach));
+      if (x0 > x1 || y0 > y1) return;
+      const inv = 1 / (r * r);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          const q = (dx * dx + dy * dy) * inv;
+          lift[y * stride + x] += amount * (1 - 0.55 * q) * Math.exp(-q);
+        }
+      }
+    };
+
+    const paintWake = () => {
+      while (trail.size > 0 && time - trail.t[(trail.head - trail.size + WAKE_CAP) % WAKE_CAP] > WAKE_LIFE)
+        trail.size--;
+      if (trail.size === 0) {
+        if (lifted) lift.fill(0);
+        lifted = false;
+        return;
+      }
+      lift.fill(0);
+      lifted = true;
+      const r0 = Math.max(6, cell * 1.25);
+      const gain = force * look.wake;
+      const ds = Math.max(cell * 0.8, 4);
+      for (let n = 0; n < trail.size; n++) {
+        const j = (trail.head - 1 - n + WAKE_CAP) % WAKE_CAP;
+        const age = Math.max(0, time - trail.t[j]);
+        const u = age / WAKE_LIFE;
+        trail.age[j] = age;
+        trail.amp[j] = smooth(0, 0.05, age) * (1 - u) * (1 - u) * trail.k[j];
+        trail.rad[j] = r0 + age * 18;
+      }
+      for (let n = trail.size - 1; n > 0; n--) {
+        const i = (trail.head - 1 - n + WAKE_CAP * 2) % WAKE_CAP;
+        const j = (i + 1) % WAKE_CAP;
+        if (trail.run[i] !== trail.run[j]) continue;
+        if (trail.amp[i] < 0.004 && trail.amp[j] < 0.004) continue;
+        const oi = trail.c[i] * trail.age[i];
+        const oj = trail.c[j] * trail.age[j];
+        for (let side = -1; side <= 1; side += 2) {
+          const ax = trail.x[i] + trail.nx[i] * oi * side;
+          const ay = trail.y[i] + trail.ny[i] * oi * side;
+          const bx = trail.x[j] + trail.nx[j] * oj * side;
+          const by = trail.y[j] + trail.ny[j] * oj * side;
+          const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / ds));
+          const span = Math.hypot(bx - ax, by - ay) / steps;
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            const r = trail.rad[i] + (trail.rad[j] - trail.rad[i]) * t;
+            const along = trail.d[i] + (trail.d[j] - trail.d[i]) * t;
+            const a =
+              (trail.amp[i] + (trail.amp[j] - trail.amp[i]) * t) *
+              Math.sqrt(r0 / r) *
+              (0.8 + 0.2 * Math.sin(along / 10));
+            ridge(ax + (bx - ax) * t, ay + (by - ay) * t, r, (1.9 * gain * a * span) / (1.285 * r));
+          }
+        }
+      }
+    };
+
     const pack = () => {
       const inv = 1 / (2 * cell);
       let o = 0;
       for (let y = 1; y <= rows; y++) {
         let i = y * stride + 1;
         for (let x = 1; x <= cols; x++, i++) {
-          field[o] = cur[i];
-          field[o + 1] = (cur[i + 1] - cur[i - 1]) * inv;
-          field[o + 2] = (cur[i + stride] - cur[i - stride]) * inv;
+          field[o] = cur[i] + lift[i];
+          field[o + 1] = (cur[i + 1] + lift[i + 1] - cur[i - 1] - lift[i - 1]) * inv;
+          field[o + 2] = (cur[i + stride] + lift[i + stride] - cur[i - stride] - lift[i - stride]) * inv;
           field[o + 3] = 0;
           o += 4;
         }
@@ -469,6 +582,7 @@ export function StillWater({
 
     const draw = () => {
       if (w === 0 || h === 0) return;
+      paintWake();
       pack();
       if (glr) {
         glr.draw(field, cols, rows, w / (cols * cell), h / (rows * cell), look);
@@ -492,7 +606,7 @@ export function StillWater({
 
     const drop = (px: number, py: number, amount: number, radius: number) => {
       press(px, py, radius, amount, true);
-      wake();
+      resume();
     };
 
     const frame = (now: number) => {
@@ -512,20 +626,20 @@ export function StillWater({
         ran++;
       }
       if (ran > 0) draw();
-      if (!rain && energy < 0.002) {
+      if (!rain && energy < 0.002 && !lifted) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
     };
 
-    const wake = () => {
+    const resume = () => {
       if (still || raf || !onScreen || document.hidden) return;
       last = 0;
       raf = requestAnimationFrame(frame);
     };
 
     const sync = () => {
-      if (onScreen && !document.hidden) wake();
+      if (onScreen && !document.hidden) resume();
       else if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -573,6 +687,7 @@ export function StillWater({
 
     const onMove = (event: PointerEvent) => {
       if (still || force === 0) return;
+      over = event.pointerType !== "touch";
       const [x, y] = local(event);
       const now = event.timeStamp;
       if (!pointer.has) {
@@ -590,18 +705,65 @@ export function StillWater({
       pointer.t = now;
       const gap = Math.max(cell * 1.2, 4);
       const n = Math.min(60, Math.ceil(dist / gap));
-      const amount = (0.7 * force * held * clamp(dist / 3, 0.3, 1)) / n;
+      const calm = over ? 1 - 0.85 * drive : 1;
+      const amount = (0.7 * force * held * clamp(dist / 3, 0.3, 1) * calm) / n;
       for (let k = 1; k <= n; k++) {
         const t = k / n;
         press(pointer.x + dx * t, pointer.y + dy * t, 7, amount, false);
       }
       pointer.x = x;
       pointer.y = y;
-      wake();
+      resume();
     };
 
     const onLeave = () => {
       pointer.has = false;
+      over = false;
+      drive = 0;
+      trail.id++;
+    };
+
+    motion.current = {
+      move(m) {
+        if (!over || still || force === 0 || w === 0) return;
+        const box = canvas.getBoundingClientRect();
+        const k = box.width > 0 ? w / box.width : 1;
+        const speed = m.speed * k;
+        const goal = smooth(WAKE_FROM, WAKE_FULL, speed);
+        drive += (goal - drive) * (goal > drive ? 0.5 : 0.22);
+        if (drive < 0.02 || speed < 1) {
+          if (trail.size && trail.run[(trail.head - 1 + WAKE_CAP) % WAKE_CAP] === trail.id) trail.id++;
+          return;
+        }
+        const i = trail.head;
+        const p = (i - 1 + WAKE_CAP) % WAKE_CAP;
+        trail.x[i] = (m.x - box.left) * k;
+        trail.y[i] = (m.y - box.top) * k;
+        trail.d[i] =
+          trail.size && trail.run[p] === trail.id
+            ? trail.d[p] + Math.hypot(trail.x[i] - trail.x[p], trail.y[i] - trail.y[p])
+            : 0;
+        trail.nx[i] = -m.vy / m.speed;
+        trail.ny[i] = m.vx / m.speed;
+        trail.t[i] = time;
+        trail.k[i] = drive;
+        trail.c[i] = speed * Math.tan(clamp(Math.asin(Math.min(1, WAVE_SPEED / speed)), 0.12, 0.85));
+        trail.run[i] = trail.id;
+        trail.head = (i + 1) % WAKE_CAP;
+        trail.size = Math.min(WAKE_CAP, trail.size + 1);
+        resume();
+      },
+      rest(m) {
+        if (!over || still || force === 0 || w === 0) return;
+        const was = drive;
+        drive = 0;
+        trail.id++;
+        if (was < 0.25) return;
+        const box = canvas.getBoundingClientRect();
+        const k = box.width > 0 ? w / box.width : 1;
+        press((m.x - box.left) * k, (m.y - box.top) * k, 9, 2.4 * force * was, true);
+        resume();
+      },
     };
 
     const onClick = (event: MouseEvent) => {
@@ -642,6 +804,7 @@ export function StillWater({
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;
+      motion.current = null;
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
@@ -652,7 +815,7 @@ export function StillWater({
       root.removeEventListener("click", onClick);
       glr?.dispose();
     };
-  }, [damping, strength, rain, rainInterval, resolution, tint, reduce]);
+  }, [damping, strength, rain, rainInterval, resolution, tint, reduce, wake]);
 
   return (
     <div

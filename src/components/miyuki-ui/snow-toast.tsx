@@ -15,6 +15,7 @@ import {
 import { createPortal } from "react-dom";
 import { Button } from "@/components/miyuki-ui/button";
 import { CloseButton } from "@/components/miyuki-ui/close-button";
+import { type PointerMotion, usePointerLanding, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface SnowToastAction {
@@ -41,10 +42,18 @@ interface SnowRecord {
   duration?: number;
   onDismiss?: (id: string) => void;
   melting: number | null;
+  flung: Fling | null;
   version: number;
 }
 
+interface Fling {
+  vx: number;
+  vy: number;
+  spin: number;
+}
+
 const MELT_MS = 620;
+const THROW_MS = 420;
 const EMPTY: SnowRecord[] = [];
 let records: SnowRecord[] = EMPTY;
 let seq = 0;
@@ -81,6 +90,7 @@ function upsert(options: SnowToastOptions & { title: ReactNode }) {
     duration: options.duration,
     onDismiss: options.onDismiss ?? current?.onDismiss,
     melting: null,
+    flung: null,
     version: current ? current.version + 1 : 0,
   };
   records = current ? records.map((r) => (r.id === id ? next : r)) : [next, ...records];
@@ -88,18 +98,21 @@ function upsert(options: SnowToastOptions & { title: ReactNode }) {
   return id;
 }
 
-function dismiss(id?: string) {
+function dismiss(id?: string, flung?: Fling) {
   const targets = records.filter((r) => r.melting == null && (id === undefined || r.id === id));
   if (targets.length === 0) return;
   const at = performance.now();
-  records = records.map((r) => (targets.includes(r) ? { ...r, melting: at } : r));
+  records = records.map((r) => (targets.includes(r) ? { ...r, melting: at, flung: flung ?? null } : r));
   emit();
   for (const target of targets) {
     target.onDismiss?.(target.id);
-    setTimeout(() => {
-      records = records.filter((r) => r.id !== target.id || r.melting == null);
-      emit();
-    }, MELT_MS);
+    setTimeout(
+      () => {
+        records = records.filter((r) => r.id !== target.id || r.melting == null);
+        emit();
+      },
+      flung ? THROW_MS : MELT_MS,
+    );
   }
 }
 
@@ -152,6 +165,10 @@ interface Flake {
   squash: number;
   vsquash: number;
   shown: boolean;
+  landed: number;
+  vx: number;
+  spin: number;
+  thrown: boolean;
 }
 
 const FALL_SPEED = 620;
@@ -173,6 +190,7 @@ function SnowToastItem({ toast: t, duration, paused, register, onHeight, release
   const ms = t.duration ?? duration;
   const timed = Number.isFinite(ms) && ms > 0;
   const melting = t.melting != null;
+  const flung = t.flung != null;
 
   useEffect(() => {
     register(t.id, outer.current, body.current);
@@ -210,13 +228,15 @@ function SnowToastItem({ toast: t, duration, paused, register, onHeight, release
           className={cn(
             "relative origin-bottom overflow-clip rounded-[18px] border border-border bg-popover text-popover-foreground shadow-lg",
             melting &&
-              "pointer-events-none animate-[miyuki-snow-toast-melt_620ms_cubic-bezier(0.45,0.05,0.55,0.95)_forwards] motion-reduce:animate-[miyuki-snow-toast-fade-out_160ms_ease-in_forwards]",
+              (flung
+                ? "pointer-events-none motion-reduce:animate-[miyuki-snow-toast-fade-out_160ms_ease-in_forwards]"
+                : "pointer-events-none animate-[miyuki-snow-toast-melt_620ms_cubic-bezier(0.45,0.05,0.55,0.95)_forwards] motion-reduce:animate-[miyuki-snow-toast-fade-out_160ms_ease-in_forwards]"),
           )}
         >
           <div
             className={cn(
               "flex items-start gap-3 py-3.5 ps-4 pe-3",
-              melting && "animate-[miyuki-snow-toast-thin_220ms_ease-in_forwards]",
+              melting && !flung && "animate-[miyuki-snow-toast-thin_220ms_ease-in_forwards]",
             )}
           >
             {t.icon != null && (
@@ -267,7 +287,7 @@ function SnowToastItem({ toast: t, duration, paused, register, onHeight, release
             />
           )}
         </div>
-        {melting && (
+        {melting && !flung && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 motion-reduce:hidden">
             <span className="absolute inset-x-[8%] -bottom-1.5 h-3 animate-[miyuki-snow-toast-puddle_620ms_ease-out_forwards] rounded-[50%] bg-brand/18 opacity-0 blur-[1px] dark:bg-brand/24" />
             <span className="absolute -bottom-1 left-[28%] size-[5px] animate-[miyuki-snow-toast-drip_480ms_ease-in_140ms_forwards] rounded-full bg-brand/45 opacity-0" />
@@ -292,8 +312,49 @@ export interface SnowToasterProps {
   visibleToasts?: number;
   gap?: number;
   offset?: number;
+  flick?: boolean;
   label?: string;
   className?: string;
+}
+
+const FLICK_WITHIN = 250;
+const FLICK_CROSS = 0.6;
+const FLICK_SPEED = 1200;
+const FLICK_SEEN = 600;
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+}
+
+function inside(r: Box, x: number, y: number) {
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+function clip(r: Box, px: number, py: number, cx: number, cy: number): [number, number] | null {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = cx - px;
+  const dy = cy - py;
+  for (const [p, q] of [
+    [-dx, px - r.left],
+    [dx, r.right - px],
+    [-dy, py - r.top],
+    [dy, r.bottom - py],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return null;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
 }
 
 export function SnowToaster({
@@ -302,6 +363,7 @@ export function SnowToaster({
   visibleToasts = 4,
   gap = 10,
   offset = 16,
+  flick = true,
   label = "Notifications",
   className,
 }: SnowToasterProps) {
@@ -320,7 +382,7 @@ export function SnowToaster({
     () => document.hidden,
     () => false,
   );
-  const [hovered, setHovered] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [focused, setFocused] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const heights = useRef(new Map<string, number>());
@@ -332,13 +394,16 @@ export function SnowToaster({
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const returnFocus = useRef<HTMLElement | null>(null);
   const seen = useRef(new Set<string>());
+  const pileRef = useRef<HTMLOListElement>(null);
+  const pressed = useRef(false);
+  const sweep = useRef({ id: "", at: 0, x: 0, y: 0, px: Number.NaN, py: Number.NaN, vx: 0, vy: 0, speed: 0 });
 
   useLayoutEffect(() => {
     order.current = toasts;
   }, [toasts]);
 
   const live = toasts.filter((t) => t.melting == null);
-  if (live.length === 0 && hovered) setHovered(false);
+  if (live.length === 0 && landed) setLanded(false);
 
   useEffect(() => {
     const fresh = toasts.filter((t) => !seen.current.has(t.id) && t.melting == null);
@@ -367,7 +432,12 @@ export function SnowToaster({
       for (let i = list.length - 1; i >= 0; i--) {
         const t = list[i];
         const h = heights.current.get(t.id) ?? 64;
-        const f = t.melting == null ? 1 : Math.max(0, 1 - Math.max(0, now - t.melting - 140) / (MELT_MS - 160));
+        const f =
+          t.melting == null
+            ? 1
+            : t.flung
+              ? Math.max(0, 1 - (now - t.melting) / 260)
+              : Math.max(0, 1 - Math.max(0, now - t.melting - 140) / (MELT_MS - 160));
         rest.set(t.id, acc);
         acc += (h + gap) * f;
       }
@@ -394,9 +464,34 @@ export function SnowToaster({
             squash: 0,
             vsquash: 0,
             shown: false,
+            landed: reduce ? now : 0,
+            vx: 0,
+            spin: 0,
+            thrown: false,
           };
           flakes.current.set(t.id, f);
           if (reduce) node.outer.style.animation = "miyuki-snow-toast-fade-in 160ms ease-out";
+        }
+        if (t.flung && !reduce) {
+          if (!f.thrown) {
+            f.thrown = true;
+            f.falling = false;
+            f.vx = t.flung.vx;
+            f.v = -t.flung.vy;
+            f.spin = t.flung.spin;
+          }
+          const drag = Math.exp(-4 * dt);
+          f.vx *= drag;
+          f.v *= drag;
+          f.spin *= drag;
+          f.x += f.vx * dt;
+          f.lift += f.v * dt;
+          f.rot += f.spin * dt;
+          const p = Math.min(1, (now - (t.melting ?? now)) / (THROW_MS - 60));
+          node.outer.style.transform = `translate3d(${f.x.toFixed(2)}px, ${(-f.lift).toFixed(2)}px, 0) rotate(${f.rot.toFixed(2)}deg)`;
+          node.outer.style.opacity = ((1 - p) ** 1.6).toFixed(3);
+          busy = true;
+          continue;
         }
         if (f.falling) {
           const e = (now - f.born) / 1000;
@@ -415,6 +510,7 @@ export function SnowToaster({
             f.x = 0;
             f.rot = 0;
             f.vsquash = 1.1;
+            f.landed = now;
             node.outer.setAttribute("data-landed", "");
             for (const other of list) {
               if (other.id === t.id) continue;
@@ -500,6 +596,109 @@ export function SnowToaster({
 
   const stack = Math.max(0, live.reduce((sum, t) => sum + (sizes[t.id] ?? 0) + gap, 0) - gap);
 
+  usePointerLanding(pileRef, {
+    onLand: () => setLanded(true),
+    onLeave: () => setLanded(false),
+    disabled: !client,
+  });
+
+  useEffect(() => {
+    if (!flick) return;
+    const down = () => {
+      pressed.current = true;
+    };
+    const up = () => {
+      pressed.current = false;
+    };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+    };
+  }, [flick]);
+
+  const boxOf = (id: string) => {
+    const f = flakes.current.get(id);
+    if (!f || f.falling || !f.landed) return undefined;
+    return nodes.current.get(id)?.body.getBoundingClientRect();
+  };
+
+  const judge = (id: string, r: Box, ex: number, ey: number) => {
+    const s = sweep.current;
+    const now = performance.now();
+    const at = flakes.current.get(id)?.landed ?? 0;
+    if (now - s.at > FLICK_WITHIN || !at || now - at < FLICK_SEEN) return;
+    if (s.speed < FLICK_SPEED || Math.hypot(ex - s.x, ey - s.y) < FLICK_CROSS * r.width) return;
+    const ux = s.vx / s.speed;
+    const uy = s.vy / s.speed;
+    const side = position === "bottom-right" ? ux : position === "bottom-left" ? -ux : Math.abs(ux);
+    if (side < 0.5 && uy < 0.5) return;
+    const mx = (s.x + ex) / 2 - (r.left + r.right) / 2;
+    const my = (s.y + ey) / 2 - (r.top + r.bottom) / 2;
+    const turn = mx * uy - my * ux;
+    const deg = Math.sign(Math.abs(turn) > 2 ? turn : ux || 1) * (4 + 4 * Math.min(1, (s.speed - FLICK_SPEED) / 2400));
+    const k = Math.min(1, 3000 / s.speed);
+    dismiss(id, { vx: s.vx * k, vy: s.vy * k, spin: deg * 5 });
+  };
+
+  usePointerMotion({
+    disabled: !flick || !client,
+    onMove(m: PointerMotion) {
+      const s = sweep.current;
+      const { px, py } = s;
+      s.px = m.x;
+      s.py = m.y;
+      s.vx = m.vx;
+      s.vy = m.vy;
+      s.speed = m.speed;
+      if (pressed.current) {
+        s.id = "";
+        return;
+      }
+      if (s.id) {
+        const r = boxOf(s.id);
+        if (r && inside(r, m.x, m.y)) return;
+        const id = s.id;
+        s.id = "";
+        if (r) {
+          const seg = Number.isNaN(px) ? null : clip(r, px, py, m.x, m.y);
+          judge(id, r, seg ? px + (m.x - px) * seg[1] : m.x, seg ? py + (m.y - py) * seg[1] : m.y);
+        }
+      }
+      const area = pileRef.current?.getBoundingClientRect();
+      if (!area || !inside(area, m.x, m.y)) return;
+      for (const t of order.current) {
+        if (t.melting != null) continue;
+        const r = boxOf(t.id);
+        if (!r || !inside(r, m.x, m.y)) continue;
+        const seg = Number.isNaN(px) ? null : clip(r, px, py, m.x, m.y);
+        s.id = t.id;
+        s.at = performance.now();
+        s.x = seg ? px + (m.x - px) * seg[0] : m.x;
+        s.y = seg ? py + (m.y - py) * seg[0] : m.y;
+        break;
+      }
+    },
+    onRest() {
+      sweep.current.id = "";
+    },
+    onLeave() {
+      const s = sweep.current;
+      const id = s.id;
+      s.id = "";
+      const r = id ? boxOf(id) : undefined;
+      const { px, py } = s;
+      s.px = Number.NaN;
+      s.py = Number.NaN;
+      if (!r || pressed.current || s.speed <= 0 || Number.isNaN(px)) return;
+      const seg = clip(r, px, py, px + s.vx, py + s.vy);
+      if (seg) judge(id, r, px + s.vx * seg[1], py + s.vy * seg[1]);
+    },
+  });
+
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (!(event.altKey && event.code === "KeyT")) return;
@@ -557,10 +756,9 @@ export function SnowToaster({
         {announcement}
       </div>
       <ol
+        ref={pileRef}
         className="pointer-events-auto relative"
         style={{ height: stack }}
-        onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(false)}
         onFocus={(event) => {
           setFocused(true);
           const from = event.relatedTarget as HTMLElement | null;
@@ -575,7 +773,7 @@ export function SnowToaster({
             key={t.id}
             toast={t}
             duration={duration}
-            paused={hovered || focused || pageHidden}
+            paused={landed || focused || pageHidden}
             register={register}
             onHeight={onHeight}
             release={release}

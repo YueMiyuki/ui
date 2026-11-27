@@ -5,7 +5,8 @@
   "demos": [
     { "name": "default", "title": "Definition" },
     { "name": "form", "title": "Form" },
-    { "name": "placements", "title": "Placements" }
+    { "name": "placements", "title": "Placements" },
+    { "name": "landing", "title": "Opens on landing" }
   ],
   "preview": { "layout": "center", "height": 360, "thumb": false, "thumbClick": "button" },
   "props": [
@@ -16,6 +17,12 @@
           "name": "children",
           "type": "ReactNode",
           "description": "A button that opens the popover, then the Popover."
+        },
+        {
+          "name": "openOn",
+          "type": "\"press\" | \"landing\"",
+          "default": "\"press\"",
+          "description": "\"landing\" also opens the popover when the pointer comes to rest on the trigger, and closes it when the pointer leaves the trigger and the panel, allowing room for an overshoot. The popover is then non-modal and takes focus only when it was opened by a press or the keyboard. Press and keyboard still toggle it."
         },
         {
           "name": "isOpen",
@@ -60,7 +67,7 @@
           "name": "isNonModal",
           "type": "boolean",
           "default": "false",
-          "description": "Leave the rest of the page interactive while open."
+          "description": "Leave the rest of the page interactive while open. Always true when the trigger opens on landing."
         },
         {
           "name": "aria-label",

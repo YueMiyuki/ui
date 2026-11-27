@@ -2,7 +2,7 @@
   "name": "Still Water",
   "category": "backgrounds",
   "original": true,
-  "description": "A calm water surface behind your content: the pointer presses ripples into it as it moves, a click drops a stone, and now and then a raindrop lands.",
+  "description": "A calm water surface behind your content: the pointer presses ripples into it as it moves and cuts a wake when it moves fast, a click drops a stone, and now and then a raindrop lands.",
   "preview": { "layout": "fill", "height": 520 },
   "props": [
     {
@@ -43,6 +43,12 @@
           "type": "string",
           "default": "\"var(--brand)\"",
           "description": "Colour of the water. Any CSS colour or token."
+        },
+        {
+          "name": "wake",
+          "type": "boolean",
+          "default": "true",
+          "description": "A fast mouse or pen cuts a V-shaped wake that narrows and grows longer with speed, and drops a ring where it stops. Slow movement and touch still press ripples. Off, every movement presses ripples."
         },
         {
           "name": "className",

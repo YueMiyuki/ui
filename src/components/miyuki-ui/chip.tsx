@@ -199,7 +199,7 @@ export function Chip({
           aria-label={removeLabel ?? (text ? `Remove ${text}` : "Remove")}
           isDisabled={isDisabled}
           onPress={() => setRemoving(true)}
-          className="relative z-10 text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current"
+          className="relative z-10 text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current data-[near]:bg-current/10 data-[near]:text-current"
         />
       )}
     </motion.span>

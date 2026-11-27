@@ -2,7 +2,7 @@
   "name": "Ripple Cursor",
   "category": "cursor",
   "original": true,
-  "description": "A surface that answers the pointer with thin light and dark rings that spread and fade along its path, and a stronger double ring where you click.",
+  "description": "A surface that answers the pointer with thin light and dark rings that spread and fade along its path, a ring where it comes to rest and a stronger double ring where you click, both sized by how fast it arrived.",
   "preview": { "layout": "center", "height": 440 },
   "props": [
     {
@@ -19,6 +19,12 @@
           "type": "number",
           "default": "1",
           "description": "How strongly the rings show. 0 turns the effect off."
+        },
+        {
+          "name": "speed",
+          "type": "boolean",
+          "default": "true",
+          "description": "Size the ring where a mouse or pen comes to rest, and the double ring of a press, by the fastest it moved in the 250 ms before it stopped: a gentle arrival makes a small tight ring, a fast one a wide ring that takes longer to fade. Off, there is no rest ring and every press makes the same ring. A touch press always makes the same ring."
         },
         {
           "name": "children",

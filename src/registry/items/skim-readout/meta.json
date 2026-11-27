@@ -1,0 +1,80 @@
+{
+  "name": "Skim Readout",
+  "category": "overlays",
+  "original": true,
+  "description": "A read-out that keeps up with a hurrying pointer with just a name and a figure, and opens into the full card when the pointer settles on something.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "chart",
+      "title": "Chart"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 480
+  },
+  "props": [
+    {
+      "component": "SkimReadout",
+      "props": [
+        {
+          "name": "cardWidth",
+          "type": "number",
+          "default": "240",
+          "description": "Width of the open card in pixels."
+        },
+        {
+          "name": "defaultTarget",
+          "type": "number",
+          "description": "Index of a target, in document order, whose card is open before any pointer arrives. The card gives way when the pointer enters and comes back a moment after it leaves, or after a tap outside the targets."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Turns the read-out off."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The SkimTarget elements, laid out however you like: a grid, a row of bars, a list."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through. While a mouse or pen travels over the targets, a small ink tag rides 14 pixels from the pointer, flipping at the wrapper's edges, with the brief of the target the pointer is heading for. When the pointer lands on a target the same tag grows into the card and comes to rest beside it; moving off quickly shrinks it back to the tag at once. The read-out never takes the pointer. Under reduced motion it changes size and place without travel."
+        }
+      ]
+    },
+    {
+      "component": "SkimTarget",
+      "props": [
+        {
+          "name": "brief",
+          "type": "{ name: ReactNode; figure: ReactNode }",
+          "description": "What the tag shows while the pointer skims: a name and one figure. It stays as the card's first line."
+        },
+        {
+          "name": "detail",
+          "type": "ReactNode",
+          "description": "The rest of the card, shown under the brief once the pointer settles, on keyboard focus or on a tap. The card is ink, so style its text with primary-foreground."
+        },
+        {
+          "name": "tabIndex",
+          "type": "number",
+          "default": "0",
+          "description": "Targets take keyboard focus, which opens the card beside them; Escape closes it. Pass -1 when the target holds its own link or button, which then opens the card instead."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through. The target carries data-skim=\"aim\" while the tag shows its brief and data-skim=\"open\" while its card is open, for styling."
+        }
+      ]
+    }
+  ]
+}

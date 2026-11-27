@@ -1,0 +1,51 @@
+{
+  "name": "Click Guard",
+  "category": "buttons",
+  "original": true,
+  "description": "A wrapper that keeps a button from taking a click it could not have meant, one that landed because the page moved under the pointer.",
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "ClickGuard",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactElement",
+          "description": "One pressable element, such as a Button or a link. It must pass its ref to its DOM element; the guard adds no element of its own around it."
+        },
+        {
+          "name": "settle",
+          "type": "number",
+          "default": "400",
+          "description": "A pointer click is swallowed when the child appeared, or moved more than 6 pixels under the pointer, less than this many milliseconds earlier: too soon for anyone to have meant it. Movement is followed frame by frame after the page changes, so the wait counts from when the child stopped moving."
+        },
+        {
+          "name": "maxSpeed",
+          "type": "number",
+          "default": "1500",
+          "description": "Pointer speed in pixels a second above which a click is taken as a slip of a hand still on its way somewhere else, and swallowed."
+        },
+        {
+          "name": "onGuard",
+          "type": "(reason: \"appeared\" | \"moved\" | \"fast\") => void",
+          "description": "Called when a click is swallowed, with the reason. The next click always goes through, and keyboard presses are never stopped."
+        },
+        {
+          "name": "message",
+          "type": "string | ((reason) => string)",
+          "default": "a sentence for each reason",
+          "description": "What screen readers hear, politely, when a click is swallowed. The default says the press did not count and why, and asks for another if it was meant."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Lets every click through. While a click is swallowed the child carries data-misclick for 600 milliseconds, which draws a 3 pixel sideways shrug and a hairline ring round it; under reduced motion only the ring."
+        }
+      ]
+    }
+  ]
+}

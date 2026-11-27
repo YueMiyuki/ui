@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { pointerReach } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 type Key = string | number;
@@ -35,6 +36,7 @@ export interface PartingListProps<T extends PartingListItem> extends Omit<Compon
   renderItem: (item: T, state: PartingListRenderState) => ReactNode;
   itemLabel?: (item: T) => string;
   variant?: PartingListVariant;
+  throwable?: boolean;
 }
 
 type Spring = readonly [stiffness: number, damping: number];
@@ -59,6 +61,8 @@ const EDGE = 72;
 const SCROLL = 1100;
 const GIVE = 8;
 const STRETCH = 16;
+const THROW = 200;
+const RECENT = 80;
 
 interface Axis {
   x: number;
@@ -141,6 +145,7 @@ interface Carry {
   scroller: HTMLElement | Window | null;
   rest: number;
   order: string;
+  trail: { t: number; x: number; y: number }[];
 }
 
 interface Press {
@@ -158,6 +163,7 @@ interface Latest {
   list: HTMLOListElement | null;
   reduced: boolean;
   divided: boolean;
+  throwable: boolean;
   label: (id: Key) => string;
   commit: (ids: Key[]) => void;
   setDragging: (id: Key | null) => void;
@@ -321,6 +327,43 @@ function createEngine(latest: RefObject<Latest | null>) {
     scrollBy(sc, d);
   }
 
+  function heading(c: Carry, at: number) {
+    const list = live().list;
+    const self = sims.get(c.id);
+    const recent = c.trail.filter((p) => at - p.t <= RECENT);
+    if (!list || !self || recent.length < 2 || at - recent[recent.length - 1].t > 50) return null;
+    const a = recent[0];
+    const b = recent[recent.length - 1];
+    const dt = (b.t - a.t) / 1000;
+    if (dt <= 0) return null;
+    const r = list.getBoundingClientRect();
+    const k = list.offsetHeight ? r.height / list.offsetHeight : 1;
+    const vx = (b.x - a.x) / k / dt;
+    const vy = (b.y - a.y) / k / dt;
+    const speed = Math.hypot(vx, vy);
+    if (speed <= THROW) return null;
+    const reach = pointerReach(speed);
+    const centre = (c.clientY - r.top) / k - c.grab + self.height / 2 + (vy / speed) * reach;
+    const first = sim(order[0]).top;
+    const others = order.filter((id) => id !== c.id).map(sim);
+    const count = (g: number) => {
+      let top = first;
+      let n = 0;
+      others.forEach((s, j) => {
+        if (centre > top + (j >= g ? c.span : 0) + s.height / 2) n++;
+        top += s.height + gapPx;
+      });
+      return n;
+    };
+    let gap = c.gap;
+    for (let i = 0; i <= others.length; i++) {
+      const next = count(gap);
+      if (next === gap) break;
+      gap = next;
+    }
+    return { gap, vy };
+  }
+
   function step(h: number) {
     const reduced = live().reduced;
     const held = carry?.pointer ? carry.id : null;
@@ -471,11 +514,19 @@ function createEngine(latest: RefObject<Latest | null>) {
     frame.update(tick, true);
   }
 
+  const track = (c: Carry, e: PointerEvent) => {
+    const last = c.trail[c.trail.length - 1];
+    if (e.type === "pointerup" && last && last.x === e.clientX && last.y === e.clientY) return;
+    c.trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+    if (c.trail.length > 12) c.trail.shift();
+  };
+
   const onMove = (e: PointerEvent) => {
     const c = carry;
     if (!c?.pointer || e.pointerId !== c.pointerId) return;
     c.clientX = e.clientX;
     c.clientY = e.clientY;
+    track(c, e);
   };
 
   const onUp = (e: PointerEvent) => {
@@ -486,7 +537,10 @@ function createEngine(latest: RefObject<Latest | null>) {
     };
     window.addEventListener("click", stop, { capture: true, once: true });
     window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 0);
-    drop(true);
+    carry.clientX = e.clientX;
+    carry.clientY = e.clientY;
+    track(carry, e);
+    drop(true, e.timeStamp);
   };
 
   const onCancel = (e: PointerEvent) => {
@@ -574,6 +628,7 @@ function createEngine(latest: RefObject<Latest | null>) {
       scroller: findScroller(list),
       rest: 0,
       order: sig(order),
+      trail: [],
     };
     if (pointer) {
       const r = list.getBoundingClientRect();
@@ -598,17 +653,20 @@ function createEngine(latest: RefObject<Latest | null>) {
     wake();
   }
 
-  function drop(commit: boolean) {
+  function drop(commit: boolean, at?: number) {
     const c = carry;
     if (!c) return;
+    const thrown = commit && c.pointer && at !== undefined && live().throwable ? heading(c, at) : null;
     carry = null;
     unlisten();
     if (!commit) c.gap = c.from;
+    if (thrown) c.gap = thrown.gap;
     const s = sims.get(c.id);
     if (s) {
       plan(c);
       tune(s.y, LAND);
       tune(s.x, LAND);
+      if (thrown && !live().reduced) s.y.v = thrown.vy;
       s.y.to = c.landing;
       s.x.to = 0;
       s.lift.to = 0;
@@ -842,6 +900,7 @@ export function PartingList<T extends PartingListItem>({
   renderItem,
   itemLabel,
   variant = "cards",
+  throwable = true,
   className,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -865,6 +924,7 @@ export function PartingList<T extends PartingListItem>({
       list: list.current,
       reduced,
       divided,
+      throwable,
       label: (id) => {
         const item = items.find((i) => i.id === id);
         return item ? name(item) : String(id);

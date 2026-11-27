@@ -1,7 +1,7 @@
 {
   "name": "Hover Note",
   "category": "cards",
-  "description": "A rich floating card that appears beside a word in running text and follows the pointer, leaning slightly as it moves.",
+  "description": "A rich floating card that appears beside a word in running text once the pointer settles on it, then follows the pointer, leaning slightly as it moves.",
   "preview": { "layout": "center", "height": 460 },
   "props": [
     {
@@ -21,6 +21,12 @@
           "name": "containerClassName",
           "type": "string",
           "description": "Extra classes for the floating card, for example to change its padding or width."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "How much room the pointer gets once it leaves the word. The card holds still while the pointer is off the word, so it can be reached, and stays for an overshoot that comes back, more for a fast pointer than a slow one. 0 closes it the moment the pointer leaves the word and the card."
         },
         { "name": "className", "type": "string", "description": "Extra classes for the inline trigger." }
       ]

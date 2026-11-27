@@ -44,6 +44,7 @@ import {
 } from "@/components/miyuki-ui/floating-sidebar";
 import { IconButton } from "@/components/miyuki-ui/icon-button";
 import { TextField } from "@/components/miyuki-ui/input";
+import { pointerReach } from "@/components/miyuki-ui/pointer-intent";
 import { ProgressBar } from "@/components/miyuki-ui/progress";
 import { Segment, SegmentedControl } from "@/components/miyuki-ui/segmented-control";
 import { cn } from "@/lib/utils";
@@ -371,6 +372,21 @@ interface Gesture {
   touch: boolean;
   started: boolean;
   timer: number;
+  trail: { t: number; x: number; y: number }[];
+  release?: () => void;
+}
+
+interface Flight {
+  id: string;
+  target: { col: ColumnId; index: number };
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  vr: number;
+  last: number;
+  raf: number;
 }
 
 export interface KanbanBoardProps extends ComponentProps<"div"> {
@@ -380,6 +396,7 @@ export interface KanbanBoardProps extends ComponentProps<"div"> {
 
 export function KanbanBoard({ members = defaultMembers, user = defaultUser, className, ...props }: KanbanBoardProps) {
   const lg = useMedia("(min-width: 1024px)");
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const hint = useId();
   const [menu, setMenu] = useState(false);
   const [view, setView] = useState<Key>("board");
@@ -396,6 +413,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState("");
   const gesture = useRef<Gesture | null>(null);
+  const flight = useRef<Flight | null>(null);
   const slotRef = useRef<{ col: ColumnId; index: number } | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -458,7 +476,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
   }
 
   function onCardKey(event: ReactKeyboardEvent<HTMLElement>, id: string) {
-    if (gesture.current?.started) return;
+    if (gesture.current?.started || flight.current) return;
     const on = lifted?.id === id;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
@@ -528,6 +546,75 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
     return { col: best, index };
   }, []);
 
+  const landingSlot = (x: number, y: number, id: string, height: number) => {
+    let best: ColumnId | null = null;
+    let bestGap = Infinity;
+    for (const [col, el] of sections.current) {
+      const r = el.getBoundingClientRect();
+      const gap = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = col;
+      }
+    }
+    if (!best) return null;
+    const list = lists.current.get(best);
+    if (!list) return null;
+    const gap = Number.parseFloat(getComputedStyle(list).rowGap) || 0;
+    const hole = list.querySelector<HTMLElement>("[data-slot]");
+    const shift = hole ? hole.getBoundingClientRect().height + gap : 0;
+    const mids = Array.from(list.querySelectorAll<HTMLElement>("[data-card]"))
+      .filter((el) => el.dataset.card !== id)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        const after = hole !== null && (hole.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+        return r.top + r.height / 2 - (after ? shift : 0);
+      });
+    const count = (at: number) => mids.filter((mid, j) => y > mid + (j >= at ? height + gap : 0)).length;
+    let index = hole && slotRef.current?.col === best ? slotRef.current.index : mids.length;
+    for (let i = 0; i <= mids.length; i++) {
+      const next = count(index);
+      if (next === index) break;
+      index = next;
+    }
+    return { col: best, index };
+  };
+
+  const thrown = (g: Gesture, at: number) => {
+    const recent = g.trail.filter((p) => at - p.t <= 80);
+    if (recent.length < 2 || at - recent[recent.length - 1].t > 50) return null;
+    const a = recent[0];
+    const b = recent[recent.length - 1];
+    const dt = (b.t - a.t) / 1000;
+    if (dt <= 0) return null;
+    const area = board.current;
+    const k = area?.offsetWidth ? area.getBoundingClientRect().width / area.offsetWidth : 1;
+    const vx = (b.x - a.x) / dt;
+    const vy = (b.y - a.y) / dt;
+    const speed = Math.hypot(vx, vy);
+    if (speed / k <= 200) return null;
+    const reach = pointerReach(speed / k) * k;
+    const target = landingSlot(g.x + (vx / speed) * reach, g.y + (vy / speed) * reach, g.id, g.height);
+    return target ? { target, vx, vy } : null;
+  };
+
+  useEffect(
+    () => () => {
+      if (flight.current) cancelAnimationFrame(flight.current.raf);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const el = view === "board" ? board.current : null;
+    if (!el) return;
+    const hold = (event: TouchEvent) => {
+      if (gesture.current?.started && event.cancelable) event.preventDefault();
+    };
+    el.addEventListener("touchmove", hold, { passive: false });
+    return () => el.removeEventListener("touchmove", hold);
+  }, [view]);
+
   useEffect(() => {
     if (!dragging) return;
     let raf = 0;
@@ -572,6 +659,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
   function endGesture() {
     const g = gesture.current;
     if (g) window.clearTimeout(g.timer);
+    g?.release?.();
     gesture.current = null;
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
@@ -594,6 +682,8 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
     if (!g || event.pointerId !== g.pointerId) return;
     g.x = event.clientX;
     g.y = event.clientY;
+    g.trail.push({ t: event.timeStamp, x: g.x, y: g.y });
+    if (g.trail.length > 12) g.trail.shift();
     const moved = Math.hypot(g.x - g.startX, g.y - g.startY);
     if (!g.started) {
       if (g.touch) {
@@ -607,9 +697,84 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
     if (el) el.style.transform = `translate3d(${g.x - g.offsetX}px, ${g.y - g.offsetY}px, 0) rotate(1.5deg)`;
   }
 
-  function finishDrag(commit: boolean) {
+  function land(f: Flight) {
+    flight.current = null;
+    const next = moveTo(order, f.id, f.target);
+    setOrder(next);
+    say(`Dropped ${tasks[f.id].title}. ${where(next, f.id)}.`);
+    slotRef.current = null;
+    setSlot(null);
+    setDragging(null);
+  }
+
+  function fly(g: Gesture, target: { col: ColumnId; index: number }, vx: number, vy: number) {
+    slotRef.current = target;
+    setSlot(target);
+    endGesture();
+    const f: Flight = {
+      id: g.id,
+      target,
+      x: g.x - g.offsetX,
+      y: g.y - g.offsetY,
+      vx,
+      vy,
+      r: 1.5,
+      vr: 0,
+      last: performance.now(),
+      raf: 0,
+    };
+    flight.current = f;
+    const start = f.last;
+    let seen = false;
+    const tick = (now: number) => {
+      const el = overlay.current;
+      const hole = board.current?.querySelector<HTMLElement>("[data-slot]");
+      let t = Math.min(Math.max(now - f.last, 0), 34) / 1000;
+      f.last = now;
+      if (hole && !seen) {
+        seen = true;
+        hole.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      const to = hole?.getBoundingClientRect();
+      while (t > 0) {
+        const h = Math.min(t, 0.004);
+        if (to) {
+          f.vx += (420 * (to.left - f.x) - 34 * f.vx) * h;
+          f.vy += (420 * (to.top - f.y) - 34 * f.vy) * h;
+        } else {
+          f.vx -= 34 * f.vx * h;
+          f.vy -= 34 * f.vy * h;
+        }
+        f.vr += (-420 * f.r - 34 * f.vr) * h;
+        f.x += f.vx * h;
+        f.y += f.vy * h;
+        f.r += f.vr * h;
+        t -= h;
+      }
+      if (el) el.style.transform = `translate3d(${f.x}px, ${f.y}px, 0) rotate(${f.r}deg)`;
+      const done =
+        to &&
+        Math.abs(to.left - f.x) < 0.5 &&
+        Math.abs(to.top - f.y) < 0.5 &&
+        Math.hypot(f.vx, f.vy) < 20 &&
+        Math.abs(f.r) < 0.05;
+      if (done || !el || (!to && now - start > 300)) land(f);
+      else f.raf = requestAnimationFrame(tick);
+    };
+    f.raf = requestAnimationFrame(tick);
+  }
+
+  function finishDrag(commit: boolean, event?: PointerEvent) {
     const g = gesture.current;
-    const target = slotRef.current;
+    let target = slotRef.current;
+    if (g?.started && commit && event) {
+      const t = thrown(g, event.timeStamp);
+      if (t && !reduced) {
+        fly(g, t.target, t.vx, t.vy);
+        return;
+      }
+      if (t) target = t.target;
+    }
     if (g?.started) {
       if (commit && target) {
         const next = moveTo(order, g.id, target);
@@ -627,7 +792,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
 
   function onUp(event: PointerEvent) {
     if (gesture.current && event.pointerId !== gesture.current.pointerId) return;
-    finishDrag(true);
+    finishDrag(true, event);
   }
 
   function onCancel(event: PointerEvent) {
@@ -642,7 +807,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
   }
 
   function onCardPointerDown(event: ReactPointerEvent<HTMLElement>, id: string) {
-    if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    if (!event.isPrimary || event.button !== 0 || gesture.current || flight.current) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const touch = event.pointerType !== "mouse";
     const g: Gesture = {
@@ -659,8 +824,16 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
       touch,
       started: false,
       timer: 0,
+      trail: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
     };
     if (touch) {
+      const el = event.currentTarget;
+      // the card leaves the DOM once lifted, and touch events keep going to it, so block the pan on the card itself
+      const block = (e: TouchEvent) => {
+        if (g.started && e.cancelable) e.preventDefault();
+      };
+      el.addEventListener("touchmove", block, { passive: false });
+      g.release = () => el.removeEventListener("touchmove", block);
       g.timer = window.setTimeout(() => {
         if (gesture.current === g && !g.started) begin(g);
       }, 260);
@@ -837,6 +1010,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
                   0,
                   <li key="slot" aria-hidden="true">
                     <div
+                      data-slot=""
                       className="rounded-xl border-2 border-dashed border-brand/60 bg-brand-soft/50"
                       style={{ height: dragging.height }}
                     />
@@ -878,7 +1052,7 @@ export function KanbanBoard({ members = defaultMembers, user = defaultUser, clas
                       else lists.current.delete(col.id);
                     }}
                     aria-labelledby={`${hint}-${col.id}`}
-                    className="flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2 pb-2 [scrollbar-width:thin]"
+                    className="flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-2 pb-2 [scrollbar-width:thin]"
                   >
                     {items}
                     {adding === col.id && (

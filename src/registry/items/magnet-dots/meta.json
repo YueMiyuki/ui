@@ -1,0 +1,81 @@
+{
+  "name": "Magnet Dots",
+  "category": "backgrounds",
+  "original": true,
+  "description": "A field of dots that leans toward the pointer like filings toward a magnet: near ones crowd in and swell, far ones keep their rows.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "MagnetDots",
+      "props": [
+        {
+          "name": "gap",
+          "type": "number",
+          "default": "22",
+          "description": "Distance between neighbouring dots in pixels."
+        },
+        {
+          "name": "dotSize",
+          "type": "number",
+          "default": "1.5",
+          "description": "Radius of a resting dot in pixels. A pulled dot swells to 2.4 times this."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "default": "160",
+          "description": "Reach of the pull in pixels. Dots are drawn hardest a third of the way out and not at all at the pointer or the edge, so they gather in a ring rather than on one point."
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "default": "0.5",
+          "description": "How far dots travel, from 0 to 1. At 1 the ring is tight and bright."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--foreground)\"",
+          "description": "Colour of the resting dots, drawn faintly."
+        },
+        {
+          "name": "pullColor",
+          "type": "string",
+          "default": "\"var(--brand)\"",
+          "description": "Colour a dot takes as it is pulled. At night pulled dots glow."
+        },
+        {
+          "name": "idle",
+          "type": "boolean",
+          "default": "true",
+          "description": "Whether an unseen magnet wanders slowly while no pointer is over the field. It hands over to the pointer without a jump. When false, the field rests until a pointer arrives."
+        },
+        {
+          "name": "lattice",
+          "type": "\"triangle\" | \"square\"",
+          "default": "\"triangle\"",
+          "description": "How the dots are laid out. On the triangular lattice alternate rows are offset by half the gap, so the ring the dots gather into reads as round; the square grid keeps straight columns."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the root, merged with cn(). Give it a size; the canvas fills it. Each dot follows its place on a spring, so the field trails the pointer and rings out when it leaves. The loop pauses off screen, in a hidden tab and when every dot is at rest. Under reduced motion dots stay in their rows and only brighten near the pointer. Other div props are passed through."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Content rendered above the effect."
+        }
+      ]
+    }
+  ]
+}

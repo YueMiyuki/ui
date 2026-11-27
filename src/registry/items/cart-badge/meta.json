@@ -1,0 +1,58 @@
+{
+  "name": "Cart Badge",
+  "category": "buttons",
+  "original": true,
+  "description": "A basket button with a count: add something and a bead arcs across from the button you pressed, the basket dips to catch it and the count ticks over.",
+  "preview": {
+    "layout": "center",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "CartBadge",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Number of items in the basket. Above 99 the pill reads 99+. While beads are in flight the pill holds back one for each, so the count follows arrivals rather than presses. It rolls one step at a time: each roll lands before the next begins, and additions that arrive meanwhile are rolled to together. A count that goes down rolls the other way with no flight."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Basket\"",
+          "description": "Accessible name for the button; the count is added to it, as in \"Basket, 3 items\". A polite live region announces each addition."
+        },
+        {
+          "name": "className",
+          "type": "string | ((values) => string)",
+          "description": "Extra class names, merged with cn(). The button is a 40 pixel circle. It also accepts every other prop of Button, such as onPress. Under reduced motion nothing flies, the basket does not dip and the count fades to its new value."
+        }
+      ]
+    },
+    {
+      "component": "FlyToCart",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The area that holds both the CartBadge and the buttons that add to it. Beads fly inside this box, positioned in its own layout coordinates, so it needs no portal and works inside a scaled container."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The root is relative and isolated. Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "useFlyToCart",
+      "props": [
+        {
+          "name": "fly",
+          "type": "(from: Element, options?: { image?: string }) => Promise<void>",
+          "description": "Returned by the hook. Launches a 10 pixel water bead, or a 28 pixel round picture when image is given, from the centre of from to the basket on an arc that rises first and shrinks to half size as it arrives (450 milliseconds). Call it in the same handler that raises count. The promise resolves when it lands."
+        }
+      ]
+    }
+  ]
+}
