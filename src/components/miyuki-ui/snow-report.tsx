@@ -342,7 +342,7 @@ export function SnowReport({ report, className, ...props }: SnowReportProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border px-5 py-5 @[34rem]:grid-cols-4 @[34rem]:px-6">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border px-5 py-5 @[34rem]:grid-cols-4 @[34rem]:px-6 [&>:nth-child(-n+2)>p:first-child]:[text-box:trim-start_cap_alphabetic] [&>:nth-child(n+3)>p:nth-child(3)]:[text-box:trim-end_cap_alphabetic] @[34rem]:[&>*>p:first-child]:[text-box:trim-start_cap_alphabetic] @[34rem]:[&>*>p:nth-child(3)]:[text-box:trim-end_cap_alphabetic]">
         <Figure
           label="Base depth"
           sub={report.baseAltitude != null ? `Village, ${whole(report.baseAltitude)} m` : undefined}
@@ -381,6 +381,7 @@ export function SnowReport({ report, className, ...props }: SnowReportProps) {
 
       <div className="grid gap-x-8 gap-y-4 border-t border-border px-5 py-5 @[34rem]:grid-cols-2 @[34rem]:px-6">
         <Meter
+          className="[&>:first-child>*]:[text-box:trim-start_cap_alphabetic]"
           label="Lifts open"
           value={liftsOpen}
           maxValue={report.lifts.total}
@@ -388,6 +389,7 @@ export function SnowReport({ report, className, ...props }: SnowReportProps) {
           thresholds={{ warning: 101, danger: 101 }}
         />
         <Meter
+          className="@[34rem]:[&>:first-child>*]:[text-box:trim-start_cap_alphabetic]"
           label="Runs open"
           value={runsOpen}
           maxValue={report.runs.total}
@@ -398,7 +400,11 @@ export function SnowReport({ report, className, ...props }: SnowReportProps) {
 
       {(report.note != null || report.forecaster != null) && (
         <footer className="border-t border-border bg-muted/50 px-5 py-5 @[34rem]:px-6">
-          {report.note != null && <p className="text-sm leading-6 text-pretty text-foreground">{report.note}</p>}
+          {report.note != null && (
+            <p className="text-sm leading-6 text-pretty text-foreground [text-box:trim-start_cap_alphabetic]">
+              {report.note}
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {report.forecaster != null && (
               <div className="flex min-w-0 items-center gap-2.5">
@@ -419,7 +425,11 @@ export function SnowReport({ report, className, ...props }: SnowReportProps) {
                 </p>
               </div>
             )}
-            {report.next != null && <p className="text-xs leading-4 text-muted-foreground">{report.next}</p>}
+            {report.next != null && (
+              <p className="text-xs leading-4 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {report.next}
+              </p>
+            )}
           </div>
         </footer>
       )}

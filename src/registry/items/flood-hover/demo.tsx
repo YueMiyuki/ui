@@ -18,7 +18,7 @@ export default function FloodHoverDemo() {
             alt={`${place.name}, ${place.region}`}
             className="mx-auto aspect-[4/5] w-full max-w-sm"
           >
-            <p className="text-[13px] font-medium">{place.region}</p>
+            <p className="text-[13px] font-medium [text-box:trim-start_cap_alphabetic]">{place.region}</p>
             <h3 className="mt-0.5 text-xl font-semibold tracking-[-0.01em]">{place.name}</h3>
             <p className="mt-2 text-sm/5 text-pretty">{place.blurb}</p>
             <a

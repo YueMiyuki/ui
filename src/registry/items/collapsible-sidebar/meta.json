@@ -1,7 +1,7 @@
 {
   "name": "Collapsible sidebar",
   "category": "navigation",
-  "description": "A sidebar that rests as a strip of icons and opens to full width while the pointer or keyboard focus is in it.",
+  "description": "A sidebar that rests as a strip of icons and opens to full width while the pointer has settled in it or keyboard focus is inside.",
   "preview": { "layout": "fill", "height": 520 },
   "props": [
     {
@@ -15,13 +15,19 @@
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
-          "description": "Called when hover, focus or the menu button opens or closes it."
+          "description": "Called when the pointer, focus or the menu button opens or closes it."
         },
         {
           "name": "defaultPinned",
           "type": "boolean",
           "default": "false",
           "description": "Start pinned: kept open at full width, taking its space in the layout."
+        },
+        {
+          "name": "openOn",
+          "type": "\"landing\" | \"hover\"",
+          "default": "\"landing\"",
+          "description": "How the pointer opens it. \"landing\" opens it when the pointer comes to rest in the strip or is plainly stopping there, never for a pointer crossing it on the way elsewhere, and closes it when the pointer leaves, with room for an overshoot: go past its edge and come back and it is still open. \"hover\" opens it 60 milliseconds after the pointer enters and closes it 140 milliseconds after it leaves. Keyboard focus opens it in both."
         },
         {
           "name": "backdropBlur",

@@ -59,7 +59,7 @@ const stops = [
 
 export default function StationNavDemo() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pt-12 pb-24 sm:px-8">
+    <div className="mx-auto w-full max-w-4xl px-4 pt-12 pb-24 [text-box:trim-start_cap_alphabetic] sm:px-8">
       <header className="pl-12 sm:pl-[15rem]">
         <p className="text-[13px] text-muted-foreground">Rail notes, February</p>
         <h1 className="mt-2 font-display text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
@@ -70,7 +70,7 @@ export default function StationNavDemo() {
         <aside className="sticky top-6 self-start">
           <StationNav items={stops.map(({ id, label, detail }) => ({ id, label, detail }))} />
         </aside>
-        <article className="space-y-14">
+        <article className="space-y-14 [text-box:trim-end_cap_alphabetic]">
           {stops.map((stop) => (
             <section key={stop.id} id={stop.id} className="scroll-mt-6">
               <h2 className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em]">{stop.title}</h2>

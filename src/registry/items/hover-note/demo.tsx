@@ -16,9 +16,9 @@ export default function HoverNoteDemo() {
       <HoverNote
         content={
           <>
-            <p className="font-medium">Sapporo to Otaru</p>
+            <p className="font-medium [text-box:trim-start_cap_alphabetic]">Sapporo to Otaru</p>
             <p className="text-[13px] text-muted-foreground">Hakodate line, platform 5</p>
-            <ul className="mt-2.5 space-y-0.5 text-[13px] tabular-nums">
+            <ul className="mt-2.5 space-y-0.5 text-[13px] tabular-nums [&>li:last-child>span]:[text-box:trim-end_cap_alphabetic]">
               {departures.map((d) => (
                 <li
                   key={d.time}
@@ -71,7 +71,7 @@ export default function HoverNoteDemo() {
                 <p className="text-[13px] text-muted-foreground">Coast guide, Kitakaze Outfitters</p>
               </div>
             </div>
-            <p className="mt-3 text-[13px] text-muted-foreground">
+            <p className="mt-3 text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
               Has walked the cliff path from Otaru to Shukutsu more than two hundred times, mostly in snow.
             </p>
           </>

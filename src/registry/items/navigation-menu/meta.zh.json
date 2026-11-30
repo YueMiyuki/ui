@@ -1,0 +1,29 @@
+{
+  "source": "4b312cea",
+  "name": "导航菜单",
+  "description": "网站的主导航：链接，以及在下方打开一组链接面板的项；在窄屏上收起为一个“菜单”按钮。",
+  "demos": {
+    "default": "旅行网站"
+  },
+  "props": {
+    "NavigationMenu": {
+      "children": "按顺序排列的 NavigationMenuItem 元素。",
+      "aria-label": "导航地标的无障碍名称。",
+      "menuLabel": "菜单所在元素窄于 640 像素时，收纳各项的按钮的标签。此时各项从这个按钮展开为竖排列表，每个面板都变成可就地展开的一节。",
+      "className": "nav 元素的类名。其他 nav 属性会透传。在页头的一行中给它加上 flex-1，窄屏时“菜单”按钮就会位于末端。"
+    },
+    "NavigationMenuItem": {
+      "label": "该项的文字。",
+      "href": "没有子元素时，该项是指向这个地址的普通链接。",
+      "children": "面板内容，通常是放在你自己的网格中的 NavigationMenuLink 元素。有子元素时，该项是一个带 aria-expanded 的按钮。指针落在它上面或按下时，面板在它下方打开；指针离开该项和面板（会为越过边缘留出余地）、按 Escape 或在外部按下时关闭；已有面板打开时，移到另一项会立即切换到那一项的面板。Enter、Space 或下方向键会打开面板并把焦点移到第一个链接；方向键、Home 和 End 在面板的链接之间移动。能收成一列的网格（例如配合 max-w-full 使用 repeat(auto-fill, minmax(16rem, 1fr))）在面板和窄屏列表中都能放得下。",
+      "className": "列表项的类名。其他 li 属性会透传。"
+    },
+    "NavigationMenuLink": {
+      "href": "链接的地址。选中它会关闭面板。",
+      "title": "链接的名称。",
+      "description": "标题下方一两行弱化的文字。",
+      "icon": "标题前 16 像素的图标。",
+      "className": "额外的类名。其他 a 属性会透传。"
+    }
+  }
+}

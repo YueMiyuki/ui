@@ -8,7 +8,7 @@ const ruled =
 
 const pages = [
   <div key="cover" className="flex size-full flex-col p-7">
-    <p className="text-[13px] text-muted-foreground">Haruto Ishikawa</p>
+    <p className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">Haruto Ishikawa</p>
     <h2 className="mt-2 font-display text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
       Notes from the Kiso road
     </h2>
@@ -21,7 +21,9 @@ const pages = [
     />
   </div>,
   <div key="day-one" className="flex size-full flex-col p-7">
-    <p className="text-[13px] text-muted-foreground tabular-nums">Day one · 7.8 km</p>
+    <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
+      Day one · 7.8 km
+    </p>
     <h3 className="mt-1 text-lg font-semibold tracking-[-0.01em]">Magome to Tsumago</h3>
     <div className={`mt-4 flex-1 text-sm leading-7 text-foreground/85 ${ruled}`}>
       <p>
@@ -32,7 +34,9 @@ const pages = [
     </div>
   </div>,
   <div key="day-three" className="flex size-full flex-col p-7">
-    <p className="text-[13px] text-muted-foreground tabular-nums">Day three · 9.2 km</p>
+    <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
+      Day three · 9.2 km
+    </p>
     <h3 className="mt-1 text-lg font-semibold tracking-[-0.01em]">Over Torii pass to Narai</h3>
     <div className={`mt-4 flex-1 text-sm leading-7 text-foreground/85 ${ruled}`}>
       <p>

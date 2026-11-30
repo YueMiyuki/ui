@@ -37,7 +37,7 @@ const year: MeanderTimelineItem[] = [
 
 export default function MeanderTimelineDemo() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 pt-16 pb-[40vh] sm:px-8">
+    <main className="mx-auto w-full max-w-4xl px-5 pt-16 pb-[40vh] [text-box:trim-start_cap_alphabetic] sm:px-8">
       <header className="max-w-xl">
         <p className="text-sm text-muted-foreground">Field notes, 2025</p>
         <h1 className="mt-1 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">

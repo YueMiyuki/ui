@@ -1,7 +1,7 @@
 {
   "name": "Glass Dock",
   "category": "navigation",
-  "description": "A glass dock of round icons that swell in a wave as the pointer passes over them.",
+  "description": "A glass dock of round icons that swell in a wave around a pointer that slows over them.",
   "preview": { "layout": "center", "height": 300 },
   "props": [
     {
@@ -23,6 +23,12 @@
           "type": "number",
           "default": "140",
           "description": "How far from the pointer, in pixels along the bar, the wave reaches."
+        },
+        {
+          "name": "swell",
+          "type": "\"landing\" | \"always\"",
+          "default": "\"landing\"",
+          "description": "Which pointer makes the icons swell. \"landing\" answers only a pointer slow enough to be choosing: the whole wave under about 250 pixels a second, none above about 900, eased in between, so a quick pass along the dock leaves it flat and shows no labels. \"always\" swells for any pointer over the dock. Keyboard focus swells the focused icon in both."
         },
         {
           "name": "aria-label",

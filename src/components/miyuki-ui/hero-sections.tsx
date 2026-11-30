@@ -170,7 +170,7 @@ export function HeroSimple({
           startOnView={false}
           stagger={0.07}
           duration={0.6}
-          className="mx-auto max-w-[22ch] font-display text-[2.75rem] leading-[1.03] font-semibold tracking-[-0.035em] text-balance @xl:text-6xl @4xl:text-[4.25rem]"
+          className="mx-auto max-w-[22ch] font-display text-[2.75rem] leading-[1.03] font-semibold tracking-[-0.035em] text-balance [text-box:trim-start_cap_alphabetic] @xl:text-6xl @4xl:text-[4.25rem]"
         />
         {description ? (
           <motion.p
@@ -276,7 +276,7 @@ export function HeroSplit({
         <div>
           <motion.h1
             {...fadeUp(0.05)}
-            className="max-w-[16ch] font-display text-[2.75rem] leading-[1.03] font-semibold tracking-[-0.035em] text-balance @xl:text-6xl @5xl:text-[3.75rem]"
+            className="max-w-[16ch] font-display text-[2.75rem] leading-[1.03] font-semibold tracking-[-0.035em] text-balance [text-box:trim-start_cap_alphabetic] @xl:text-6xl @5xl:text-[3.75rem]"
           >
             {title}
           </motion.h1>

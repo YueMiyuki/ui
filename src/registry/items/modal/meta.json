@@ -152,6 +152,12 @@
           "description": "Called on confirm. The dialog then closes; a returned promise shows a spinner until it settles."
         },
         {
+          "name": "guard",
+          "type": "boolean",
+          "default": "true",
+          "description": "Ignores a click on the confirming button that lands within 400 milliseconds of the dialog appearing, or while the pointer is still moving fast. The button gives a small shake and screen readers hear why. Keyboard presses are never blocked."
+        },
+        {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "default": "\"sm\"",

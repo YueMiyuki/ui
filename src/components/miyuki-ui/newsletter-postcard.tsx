@@ -334,14 +334,18 @@ export function NewsletterPostcard({
           <div className="relative flex flex-col p-6 @xl:p-7">
             <h2
               id={titleId}
-              className="min-h-24 pr-28 font-display text-2xl leading-[1.12] font-semibold tracking-[-0.025em] text-balance @xl:min-h-0 @xl:pr-0"
+              className="min-h-24 pr-28 font-display text-2xl leading-[1.12] font-semibold tracking-[-0.025em] text-balance [text-box:trim-start_cap_alphabetic] @xl:min-h-0 @xl:pr-0"
             >
               {title}
             </h2>
             {children ? (
               <div className="mt-4 text-[15px]/7 text-pretty text-muted-foreground [&_p+p]:mt-3">{children}</div>
             ) : null}
-            {signature ? <div className="mt-auto pt-5 text-sm text-foreground/80">{signature}</div> : null}
+            {signature ? (
+              <div className="mt-auto pt-5 text-sm text-foreground/80 [text-box:trim-end_cap_alphabetic]">
+                {signature}
+              </div>
+            ) : null}
           </div>
 
           <div aria-hidden="true" className="relative mx-6 h-px bg-border-strong @xl:mx-0 @xl:my-7 @xl:hidden" />
@@ -382,7 +386,9 @@ export function NewsletterPostcard({
                 autoComplete="email"
                 className="group/field flex flex-col"
               >
-                <Label className="text-[13px] font-medium text-muted-foreground">{emailLabel}</Label>
+                <Label className="text-[13px] font-medium text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                  {emailLabel}
+                </Label>
                 <Input
                   placeholder="name@example.com"
                   className={cn(

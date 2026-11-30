@@ -288,7 +288,7 @@ function SkillRow({
     <div
       data-skill-row={skill.id}
       className={cn(
-        "relative flex items-start gap-4 px-4 py-3.5 transition-colors duration-700 ease-settle",
+        "relative flex items-start gap-4 px-4 pt-3.5 pb-4 transition-colors duration-700 ease-settle",
         "has-[[data-row-link]:hover]:bg-accent/40",
         highlight ? "bg-brand-soft duration-150" : "bg-transparent",
       )}
@@ -303,7 +303,7 @@ function SkillRow({
           {skill.name}
         </button>
         <p className="mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground">{skill.description}</p>
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 text-muted-foreground">
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] leading-5 text-muted-foreground [&>span]:[text-box:trim-end_cap_alphabetic]">
           <span className={cn(skill.scope !== "workspace" && "font-mono text-xs")}>{scopeLabel(skill.scope)}</span>
           <MetaDot />
           <span className="tabular-nums">{usesLabel(skill.uses)}</span>
@@ -455,13 +455,13 @@ export const SkillsList = memo(function SkillsList({
                     {...(reduce ? {} : listMotion)}
                     className="border-b border-border last:border-b-0"
                   >
-                    <div className="flex items-start gap-4 px-4 py-3.5">
+                    <div className="flex items-start gap-4 p-4">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm leading-5 font-medium text-foreground">{skill.name}</p>
                         <p className="mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground">
                           {skill.description}
                         </p>
-                        <p className="mt-2 text-[13px] leading-5 text-muted-foreground">
+                        <p className="mt-2 text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
                           <span className={cn(skill.scope !== "workspace" && "font-mono text-xs")}>
                             {skill.scope === "workspace" ? "For the whole workspace" : `For ${skill.scope}`}
                           </span>
@@ -473,7 +473,7 @@ export const SkillsList = memo(function SkillsList({
                         iconStart={<Plus />}
                         aria-label={`Add ${skill.name}`}
                         onPress={() => add(skill.id)}
-                        className="h-7 shrink-0 rounded-md px-2.5 text-[13px]"
+                        className="h-7 shrink-0 rounded-md ps-2 pe-2.5 text-[13px]"
                       >
                         Add
                       </Button>

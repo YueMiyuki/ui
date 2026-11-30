@@ -3,10 +3,14 @@
 import { ChevronRight, Ellipsis } from "lucide-react";
 import {
   Children,
+  createContext,
   isValidElement,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
+  useContext,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -22,7 +26,69 @@ import {
   type LinkProps,
 } from "react-aria-components";
 import { Dropdown, DropdownItem, DropdownMenu } from "@/components/miyuki-ui/dropdown";
+import { usePointerAim } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
+
+function useAim<T>(
+  ref: RefObject<Element | null>,
+  target: T,
+  onAim: ((target: T) => void) | undefined,
+  onAimEnd: ((target: T) => void) | undefined,
+  disabled: boolean,
+) {
+  const off = disabled || (onAim == null && onAimEnd == null);
+  const state = useRef({ engaged: false, live: false, target });
+  usePointerAim(ref, {
+    disabled: off,
+    onAim() {
+      const s = state.current;
+      s.engaged = true;
+      s.live = true;
+      s.target = target;
+      onAim?.(target);
+    },
+    onAimEnd() {
+      const s = state.current;
+      s.engaged = false;
+      if (!s.live) return;
+      s.live = false;
+      onAimEnd?.(s.target);
+    },
+  });
+  useEffect(() => {
+    const s = state.current;
+    if (Object.is(s.target, target)) return;
+    const was = s.target;
+    s.target = target;
+    if (off || !s.engaged) return;
+    if (s.live) onAimEnd?.(was);
+    s.live = true;
+    onAim?.(target);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    const s = state.current;
+    if (off || !el) {
+      s.engaged = false;
+      s.live = false;
+      return;
+    }
+    const press = () => {
+      s.live = false;
+    };
+    const key = (event: Event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) press();
+    };
+    el.addEventListener("click", press, true);
+    el.addEventListener("keydown", key, true);
+    return () => {
+      el.removeEventListener("click", press, true);
+      el.removeEventListener("keydown", key, true);
+    };
+  }, [ref, off]);
+}
+
+const AimContext = createContext<{ onAim?: (href: string) => void; onAimEnd?: (href: string) => void }>({});
 
 function Separator() {
   return <ChevronRight aria-hidden="true" strokeWidth={2} className="size-3.5 shrink-0 text-muted-foreground/70" />;
@@ -35,27 +101,45 @@ export interface BreadcrumbProps extends Omit<AriaBreadcrumbProps, "children"> {
   ref?: Ref<HTMLLIElement>;
 }
 
+function CrumbLink({
+  href,
+  isCurrent,
+  isDisabled,
+  linkProps,
+  children,
+}: Pick<BreadcrumbProps, "href" | "linkProps" | "children"> & { isCurrent: boolean; isDisabled: boolean }) {
+  const { onAim, onAimEnd } = useContext(AimContext);
+  const own = useRef<HTMLAnchorElement>(null);
+  useAim(own, href ?? "", onAim, onAimEnd, isCurrent || isDisabled || !href);
+  return (
+    <Link
+      {...linkProps}
+      ref={own}
+      href={isCurrent ? undefined : href}
+      className={cn(
+        "-mx-1 truncate rounded-md px-1 py-0.5 text-sm text-muted-foreground outline-none",
+        "transition-[color,box-shadow] duration-150 ease-settle",
+        "data-[hovered]:text-foreground data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-ring",
+        "data-[current]:font-medium data-[current]:text-foreground",
+        "data-[disabled]:cursor-default",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function Breadcrumb({ href, children, linkProps, className, ...props }: BreadcrumbProps) {
   return (
     <AriaBreadcrumb
       {...props}
       className={composeRenderProps(className, (cls) => cn("flex min-w-0 items-center gap-1.5", cls))}
     >
-      {({ isCurrent }) => (
+      {({ isCurrent, isDisabled }) => (
         <>
-          <Link
-            {...linkProps}
-            href={isCurrent ? undefined : href}
-            className={cn(
-              "-mx-1 truncate rounded-md px-1 py-0.5 text-sm text-muted-foreground outline-none",
-              "transition-[color,box-shadow] duration-150 ease-settle",
-              "data-[hovered]:text-foreground data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-ring",
-              "data-[current]:font-medium data-[current]:text-foreground",
-              "data-[disabled]:cursor-default",
-            )}
-          >
+          <CrumbLink href={href} isCurrent={isCurrent} isDisabled={isDisabled} linkProps={linkProps}>
             {children}
-          </Link>
+          </CrumbLink>
           {!isCurrent && <Separator />}
         </>
       )}
@@ -103,6 +187,8 @@ function CollapsedCrumbs({ crumbs }: { crumbs: ReactElement<BreadcrumbProps>[] }
 export interface BreadcrumbsProps extends Omit<AriaBreadcrumbsProps<object>, "children" | "items"> {
   children: ReactNode;
   maxItems?: number;
+  onAim?: (href: string) => void;
+  onAimEnd?: (href: string) => void;
   "aria-label"?: string;
   ref?: Ref<HTMLOListElement>;
 }
@@ -110,6 +196,8 @@ export interface BreadcrumbsProps extends Omit<AriaBreadcrumbsProps<object>, "ch
 export function Breadcrumbs({
   children,
   maxItems = 4,
+  onAim,
+  onAimEnd,
   className,
   "aria-label": ariaLabel = "Breadcrumbs",
   ref,
@@ -134,13 +222,15 @@ export function Breadcrumbs({
 
   return (
     <nav aria-label={ariaLabel} className="min-w-0">
-      <AriaBreadcrumbs
-        {...props}
-        ref={listRef}
-        className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}
-      >
-        {shown}
-      </AriaBreadcrumbs>
+      <AimContext value={{ onAim, onAimEnd }}>
+        <AriaBreadcrumbs
+          {...props}
+          ref={listRef}
+          className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}
+        >
+          {shown}
+        </AriaBreadcrumbs>
+      </AimContext>
     </nav>
   );
 }

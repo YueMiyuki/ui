@@ -977,9 +977,11 @@ export function AgentTeamChat({ user = defaultUser, className, ...props }: Agent
             aria-label={`Edit ${agent.name || "unnamed agent"}`}
             className="hidden w-[372px] shrink-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-sm [scrollbar-width:thin] xl:flex"
           >
-            <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-4">
-              <p className="text-sm font-semibold">Edit agent</p>
-              <span className="text-xs text-muted-foreground">Changes save as you go</span>
+            <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-5">
+              <p className="text-sm font-semibold [text-box:trim-start_cap_alphabetic]">Edit agent</p>
+              <span className="text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                Changes save as you go
+              </span>
             </div>
             {xl ? creator : null}
           </aside>

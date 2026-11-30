@@ -1,0 +1,70 @@
+{
+  "name": "Scroll Area",
+  "category": "layout",
+  "description": "A box that scrolls natively, with thin overlay scrollbars and soft fades on the edges that have more to show.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "horizontal",
+      "title": "Horizontal"
+    },
+    {
+      "name": "both",
+      "title": "Both directions"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "ScrollArea",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\" | \"both\"",
+          "default": "\"vertical\"",
+          "description": "Which directions scroll. With horizontal or both, the content is laid out at its natural width."
+        },
+        {
+          "name": "type",
+          "type": "\"hover\" | \"scroll\" | \"always\"",
+          "default": "\"hover\"",
+          "description": "When the scrollbars show: while the pointer is over the area or it is scrolling, only while it is scrolling, or whenever there is more to scroll."
+        },
+        {
+          "name": "fade",
+          "type": "boolean",
+          "default": "true",
+          "description": "Fades each edge that has more content beyond it, with a mask on the viewport, so it works over any background. Turn it off when the content has sticky headers."
+        },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "A slow drag of a scrollbar thumb moves the content by less, so a long list can be positioned exactly. A number sets the lowest gain (0.3 by default); false keeps every drag one to one."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Scrollable content\"",
+          "description": "Accessible name for the viewport, which takes keyboard focus when it can scroll. aria-labelledby works too."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The content that scrolls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Give the root a height or max-height for it to scroll. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

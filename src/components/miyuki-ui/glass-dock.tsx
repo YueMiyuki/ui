@@ -6,12 +6,14 @@ import {
   type MotionValue,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
 import { type ComponentProps, type FocusEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { MorphIcon, morphIcons } from "@/components/miyuki-ui/path-morph";
+import { usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface GlassDockItem {
@@ -26,11 +28,20 @@ export interface GlassDockProps extends Omit<ComponentProps<"nav">, "children"> 
   items: GlassDockItem[];
   magnification?: number;
   distance?: number;
+  swell?: "landing" | "always";
 }
 
 const BASE = 40;
 const WAVE = { stiffness: 380, damping: 28, mass: 0.6 };
+const PACE = { stiffness: 400, damping: 40 };
 const SETTLE = { type: "spring", stiffness: 420, damping: 34 } as const;
+const CHOOSING = 250;
+const PASSING = 900;
+
+function choosing(speed: number) {
+  const t = Math.min(1, Math.max(0, (speed - CHOOSING) / (PASSING - CHOOSING)));
+  return 1 - t * t * (3 - 2 * t);
+}
 
 const tileStyles = cn(
   "relative grid shrink-0 cursor-default place-items-center rounded-full outline-none select-none",
@@ -43,12 +54,38 @@ export function GlassDock({
   items,
   magnification = 1.8,
   distance = 140,
+  swell = "landing",
   className,
   "aria-label": ariaLabel = "Dock",
   ...props
 }: GlassDockProps) {
   const pointer = useMotionValue(Infinity);
   const reduce = useReducedMotion();
+  const pace = useMotionValue(1);
+  const gain = useSpring(pace, PACE);
+  const [chosen, setChosen] = useState(true);
+  const landing = swell === "landing";
+
+  useEffect(() => {
+    if (landing) return;
+    pace.set(1);
+    gain.jump(1);
+  }, [landing, pace, gain]);
+
+  usePointerMotion({
+    disabled: !landing,
+    onMove: (m) => {
+      const next = choosing(m.speed);
+      pace.set(next);
+      if (next < gain.get()) gain.jump(next);
+    },
+    onRest: () => pace.set(1),
+  });
+
+  useMotionValueEvent(gain, "change", (g) => {
+    if (g >= 0.6) setChosen(true);
+    else if (g <= 0.3) setChosen(false);
+  });
 
   return (
     <nav {...props} aria-label={ariaLabel} className={cn("relative inline-flex", className)}>
@@ -64,6 +101,9 @@ export function GlassDock({
             key={item.title}
             item={item}
             pointer={pointer}
+            gain={gain}
+            chosen={chosen}
+            onKeyboard={() => pace.set(1)}
             peak={reduce ? BASE : BASE * magnification}
             distance={distance}
           />
@@ -77,25 +117,37 @@ export function GlassDock({
 function DockTile({
   item,
   pointer,
+  gain,
+  chosen,
+  onKeyboard,
   peak,
   distance,
 }: {
   item: GlassDockItem;
   pointer: MotionValue<number>;
+  gain: MotionValue<number>;
+  chosen: boolean;
+  onKeyboard: () => void;
   peak: number;
   distance: number;
 }) {
   const ref = useRef<HTMLElement | null>(null);
-  const [label, setLabel] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const label = focused || (hovered && chosen);
   const reduce = useReducedMotion();
   const lift = useMotionValue(0);
 
-  const target = useTransform(pointer, (x) => {
+  const wave = useTransform(pointer, (x) => {
     const box = ref.current?.getBoundingClientRect();
-    if (!box || !Number.isFinite(x)) return BASE;
+    if (!box || !Number.isFinite(x)) return 0;
     const d = Math.min(1, Math.abs(x - (box.left + box.width / 2)) / distance);
-    return BASE + (peak - BASE) * ((1 + Math.cos(Math.PI * d)) / 2);
+    return (1 + Math.cos(Math.PI * d)) / 2;
   });
+  const target = useTransform(
+    [wave, gain],
+    ([w, g]: number[]) => BASE + (peak - BASE) * w * Math.min(1, Math.max(0, g)),
+  );
   const size = useSpring(target, WAVE);
   const glyph = useTransform(size, (s) => Math.round(s * 0.45));
 
@@ -107,17 +159,18 @@ function DockTile({
   const props = {
     "aria-label": item.title,
     "aria-current": item.current ? ("page" as const) : undefined,
-    onPointerEnter: () => setLabel(true),
-    onPointerLeave: () => setLabel(false),
+    onPointerEnter: () => setHovered(true),
+    onPointerLeave: () => setHovered(false),
     onFocus: (event: FocusEvent<HTMLElement>) => {
-      setLabel(true);
+      setFocused(true);
       if (event.currentTarget.matches(":focus-visible")) {
+        onKeyboard();
         const box = event.currentTarget.getBoundingClientRect();
         pointer.set(box.left + box.width / 2);
       }
     },
     onBlur: () => {
-      setLabel(false);
+      setFocused(false);
       pointer.set(Infinity);
     },
     onClick: () => {

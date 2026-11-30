@@ -185,7 +185,7 @@ export function FeatureDeck({
                     <button
                       type="button"
                       onClick={back}
-                      className="absolute top-4 right-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/15 bg-background/70 px-3 text-[13px] font-medium text-foreground shadow-sm outline-none transition-colors duration-150 hover:bg-background/85 focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-3.5"
+                      className="absolute top-4 right-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/15 bg-background/70 ps-2.5 pe-3 text-[13px] font-medium text-foreground shadow-sm outline-none transition-colors duration-150 hover:bg-background/85 focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-3.5"
                     >
                       <LayoutGrid aria-hidden="true" />
                       {backLabel}
@@ -213,14 +213,18 @@ export function FeatureDeck({
                     }}
                   >
                     {form === "grid" ? (
-                      <span className="block p-5 @xl:p-6">
+                      <span className="block p-5 [text-box:trim-both_cap_alphabetic] @xl:p-6">
                         <span className="block font-display text-xl leading-tight font-semibold tracking-[-0.02em] transition-transform duration-300 ease-settle group-hover/face:-translate-y-0.5">
                           {card.title}
                         </span>
-                        <span className="mt-1 line-clamp-2 block text-[13px] text-foreground/80">{card.summary}</span>
+                        <span className="mt-1 -mb-[0.3em] line-clamp-2 block pb-[0.3em] text-[13px] text-foreground/80 [text-box:trim-end_cap_alphabetic]">
+                          {card.summary}
+                        </span>
                       </span>
                     ) : (
-                      <span className="block truncate px-3.5 pb-3 text-[13px] font-medium">{card.title}</span>
+                      <span className="block overflow-x-clip px-3.5 pb-3 text-[13px] font-medium text-ellipsis whitespace-nowrap [text-box:trim-both_cap_alphabetic]">
+                        {card.title}
+                      </span>
                     )}
                   </motion.button>
                 )}

@@ -21,7 +21,7 @@ export default function MoonpathPhasesDemo() {
       className="dark flex size-full flex-col items-start justify-between px-7 py-9 text-foreground sm:px-12 sm:py-12"
     >
       <div>
-        <h2 className="max-w-[9ch] font-display text-4xl leading-[1.05] font-semibold tracking-[-0.025em] sm:max-w-none sm:text-5xl">
+        <h2 className="max-w-[9ch] font-display text-4xl leading-[1.05] font-semibold tracking-[-0.025em] sm:max-w-none sm:text-5xl [text-box:trim-start_cap_alphabetic]">
           Lake Tōya, <span className="tabular-nums">21:00</span>
         </h2>
         <p className="mt-3 text-base text-muted-foreground">{phase.date}.</p>

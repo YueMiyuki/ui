@@ -1,0 +1,69 @@
+{
+  "name": "Landing Cursor",
+  "category": "cursor",
+  "original": true,
+  "description": "A cursor dot that stretches the way it travels and wraps the control it lands on.",
+  "preview": {
+    "layout": "fill",
+    "height": 460
+  },
+  "props": [
+    {
+      "component": "LandingCursor",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The region the cursor works in. While a mouse or pen is over it the dot is drawn in place of the system cursor, and an outline round a control gives a little on the side the pointer is on. A touch, the keyboard and screen readers get the page exactly as it is."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "14",
+          "description": "Diameter of the dot in pixels. While aiming at a control it grows by a fifth."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--foreground)\"",
+          "description": "Colour of the cursor: the dot at 85%, and round a control a fill at 8% with a 1.5 pixel line at 40%."
+        },
+        {
+          "name": "stretch",
+          "type": "number",
+          "default": "1",
+          "description": "How far the dot stretches along its heading as it moves, thinning to keep its area. Its length is size × (1 + min(1.6, stretch × speed / 900)), with speed in pixels a second. 0 keeps it round."
+        },
+        {
+          "name": "selector",
+          "type": "string",
+          "default": "links, buttons, fields, labels that wrap a field, pressable roles and [data-cursor-target]",
+          "description": "CSS selector for what counts as a control. The dot lands on the nearest match under the pointer; an input inside a label counts as its label, so a switch or a checkbox is wrapped with its text."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "default": "4",
+          "description": "Gap in pixels between a wrapped control and the outline. The outline's corner radius is the control's own plus this gap."
+        },
+        {
+          "name": "hideNative",
+          "type": "boolean",
+          "default": "true",
+          "description": "Whether the system cursor is hidden while the dot is drawn. Text fields lose their text cursor too; the caret inside them stays."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Draws nothing and leaves the system cursor alone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The wrapper is relative and isolated so the cursor can sit above its content; it never takes the pointer, and keyboard focus is left to the controls' own focus rings. Under reduced motion the dot does not stretch or lag, and turns into the outline and back with a 120 millisecond fade. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

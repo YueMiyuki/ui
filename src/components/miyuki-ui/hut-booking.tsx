@@ -781,8 +781,8 @@ export function HutBooking({ hut, defaultValue, onConfirm, className, ...props }
           </div>
           <dl className="flex flex-col gap-2.5 border-t border-border pt-4 text-sm">
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">Dates</dt>
-              <dd className="text-right text-foreground tabular-nums">
+              <dt className="text-muted-foreground [text-box:trim-start_cap_alphabetic]">Dates</dt>
+              <dd className="text-right text-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
                 {start && end && nights > 0 ? (
                   <>
                     {short(start)} → {short(end)}
@@ -829,13 +829,13 @@ export function HutBooking({ hut, defaultValue, onConfirm, className, ...props }
             )}
           </div>
           <div className="mt-auto flex items-baseline justify-between gap-3 border-t border-border pt-4">
-            <span className="text-sm font-medium text-foreground">Total</span>
-            <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums">
+            <span className="text-sm font-medium text-foreground [text-box:trim-start_cap_alphabetic]">Total</span>
+            <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
               <Total value={total} format={format} />
               <span className="sr-only">{format(total)}</span>
             </span>
           </div>
-          <p className="text-[13px] leading-5 text-muted-foreground">
+          <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             Pay in cash at the hut.
             {start && nights > 0
               ? ` Free cancellation until ${dateFormat.format(utc(start.subtract({ days: hut.cancelDays ?? 3 })))}.`

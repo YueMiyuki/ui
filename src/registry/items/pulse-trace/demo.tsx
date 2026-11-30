@@ -33,7 +33,7 @@ export default function PulseTraceDemo() {
   return (
     <div className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div>
+        <div className="[text-box:trim-start_cap_alphabetic]">
           <p className="text-sm font-semibold">{current.title}</p>
           <p className="text-[13px] text-muted-foreground">Aiko Tanaka · Hakuba ski tour</p>
         </div>
@@ -53,7 +53,7 @@ export default function PulseTraceDemo() {
       <PulseTrace bpm={current.bpm} width={248} height={64} label={current.title} className="mt-6" />
       <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-border pt-4">
         {current.stats.map((stat) => (
-          <div key={stat.name}>
+          <div key={stat.name} className="[text-box:trim-both_cap_alphabetic]">
             <dt className="text-[13px] text-muted-foreground">{stat.name}</dt>
             <dd className="text-sm font-medium tabular-nums">{stat.value} bpm</dd>
           </div>

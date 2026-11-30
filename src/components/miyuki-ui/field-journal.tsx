@@ -276,14 +276,18 @@ export function FieldJournal({
                 className={cn(
                   "block origin-left font-display font-semibold text-foreground",
                   story
-                    ? "text-[2rem] leading-none tracking-[-0.045em]"
+                    ? "text-[2rem] leading-none tracking-[-0.045em] [text-box:trim-end_cap_alphabetic]"
                     : "text-[clamp(4.25rem,21vw,16.75rem)] leading-[0.8] tracking-[-0.06em]",
                 )}
               >
                 Snowline
               </motion.span>
             </a>
-            {story ? <p className="pb-1 text-[13px] text-muted-foreground">No. 31 · Winter 2027</p> : null}
+            {story ? (
+              <p className="pb-1 text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                No. 31 · Winter 2027
+              </p>
+            ) : null}
           </div>
           {story ? null : (
             <div className="mt-5 border-t-2 border-foreground">
@@ -303,11 +307,11 @@ export function FieldJournal({
         )}
 
         <footer className="mt-20 flex flex-col gap-2 border-t border-border pt-5 text-[13px] text-muted-foreground sm:flex-row sm:justify-between">
-          <p className="max-w-[46ch] text-pretty">
+          <p className="max-w-[46ch] text-pretty [text-box:trim-start_cap_alphabetic]">
             Snowline is written and photographed in the northern prefectures and printed in Matsumoto, four times a
             year.
           </p>
-          <p className="tabular-nums">The spring issue is out on 8 May 2027.</p>
+          <p className="tabular-nums sm:[text-box:trim-start_cap_alphabetic]">The spring issue is out on 8 May 2027.</p>
         </footer>
       </div>
     </div>
@@ -390,7 +394,7 @@ function FrontPage({
             <p className="font-display text-[4.5rem] leading-none font-semibold tracking-[-0.05em] text-foreground tabular-nums sm:text-[5.25rem]">
               −21.4<span className="ms-1 align-top text-[0.42em] tracking-normal text-muted-foreground">°C</span>
             </p>
-            <figcaption className="mt-3 text-[13px] text-muted-foreground tabular-nums">
+            <figcaption className="mt-3 text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
               Niseko station, 6 February, 05:50
             </figcaption>
           </figure>
@@ -441,7 +445,10 @@ function FrontPage({
 
       <section aria-labelledby="snowline-archive" className="mt-16 lg:mt-20">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t-2 border-foreground pt-3">
-          <h2 id="snowline-archive" className="font-display text-2xl font-semibold tracking-[-0.02em]">
+          <h2
+            id="snowline-archive"
+            className="font-display text-2xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+          >
             From the archive
           </h2>
           <p className="text-[13px] text-muted-foreground">
@@ -558,7 +565,7 @@ function Article({
       <div className="mt-14 lg:col-start-2">
         <div className="flex max-w-[36rem] gap-4 border-y border-border py-6">
           <Avatar src={avatars[story.author]} name={story.author} size="lg" />
-          <p className="text-[15px]/6 text-pretty text-muted-foreground">
+          <p className="text-[15px]/6 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             <span className="font-medium text-foreground">{story.author}</span> {BIOS[story.id]}
           </p>
         </div>

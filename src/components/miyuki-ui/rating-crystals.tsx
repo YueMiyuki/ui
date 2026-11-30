@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type Transition, useReducedMotion } from "motion/react";
-import { type ReactNode, type Ref, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import {
   composeRenderProps,
   Label,
@@ -10,6 +10,7 @@ import {
   RadioGroup,
   type RadioGroupProps,
 } from "react-aria-components";
+import { useForgivingTarget } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface RatingCrystalsProps
@@ -21,6 +22,7 @@ export interface RatingCrystalsProps
   size?: number;
   label?: ReactNode;
   readOnly?: boolean;
+  forgiving?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -81,6 +83,24 @@ function hexagon(cx: number, cy: number, r: number) {
 function habitFor(index: number, max: number) {
   if (max <= 1) return HABITS[HABITS.length - 1];
   return HABITS[Math.round((index / (max - 1)) * (HABITS.length - 1))];
+}
+
+function Reach({ className }: { className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useForgivingTarget(ref);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const relay = (event: MouseEvent) => {
+      if (event.detail !== 0 || event.target !== el) return;
+      event.preventDefault();
+      event.stopPropagation();
+      el.closest("label")?.querySelector("input")?.click();
+    };
+    el.addEventListener("click", relay);
+    return () => el.removeEventListener("click", relay);
+  }, []);
+  return <span ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute", className)} />;
 }
 
 function Crystal({
@@ -219,6 +239,7 @@ export function RatingCrystals({
   size = 28,
   label,
   readOnly = false,
+  forgiving = true,
   className,
   ...props
 }: RatingCrystalsProps) {
@@ -235,6 +256,7 @@ export function RatingCrystals({
   const preview = readOnly ? null : hover;
   const reach = preview ?? current;
   const count = Math.max(1, Math.floor(max));
+  const reaching = forgiving && !readOnly && !props.isDisabled;
 
   return (
     <RadioGroup
@@ -270,9 +292,11 @@ export function RatingCrystals({
                     "transition-[transform,box-shadow] duration-150 ease-settle",
                     isPressed && "scale-[0.92]",
                     isFocusVisible && "ring-[3px] ring-ring",
+                    "has-[[data-near]]:outline-1 has-[[data-near]]:outline-solid has-[[data-near]]:outline-brand/50",
                   )
                 }
               >
+                {reaching && <Reach className="inset-1.5" />}
                 <svg
                   viewBox="-12 -12 24 24"
                   width={size}

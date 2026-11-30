@@ -11,8 +11,10 @@ import {
   useSyncExternalStore,
 } from "react";
 import { demoLoaders } from "@/registry/__generated__/demos";
+import { showLoaders } from "@/registry/__generated__/shows";
 import "@/site/art-files";
 import { useDictionary } from "@/site/i18n/context";
+import { PointerShow } from "@/site/pointer-show";
 
 const lazyDemos: Record<string, ComponentType> = Object.fromEntries(
   Object.entries(demoLoaders).map(([key, load]) => [key, lazy(load)]),
@@ -82,10 +84,19 @@ export function DemoMount({
   if (!hydrated) return fallback;
   const id = `${slug}/${demo}`;
   const Demo = lazyDemos[id];
+  const show = showLoaders[id];
   return (
     <DemoBoundary failed={failed}>
       <Suspense fallback={fallback}>
-        {Demo ? <Demo /> : <MissingDemo id={id} />}
+        {!Demo ? (
+          <MissingDemo id={id} />
+        ) : show ? (
+          <PointerShow id={id} load={show}>
+            {(run) => <Demo key={run} />}
+          </PointerShow>
+        ) : (
+          <Demo />
+        )}
         <Ready onReady={onReady} />
       </Suspense>
     </DemoBoundary>

@@ -1,0 +1,27 @@
+{
+  "source": "19f95ecd",
+  "name": "照片上传",
+  "description": "上传单张图片的区域，进度就是图片逐渐到达的过程：先是粗墨点，再是细墨点，最后是彩色。",
+  "demos": {
+    "default": "上传图片",
+    "states": "上传途中"
+  },
+  "props": {
+    "PhotoUpload": {
+      "value": "正在发送的图片（受控）。传入 src，或传入 file 由组件为其创建对象 URL。width 和 height 在完成后显示，省略时从图片中读取。为 null 时显示空的拖放区域。",
+      "progress": "已发送的比例，从 0 到 1。图片会缓动到这一进度，并且不会倒退。",
+      "status": "上传状态。done 会补全图片并显示大小和尺寸；error 会让图片停在已到达的位置，并提供重试按钮。",
+      "speed": "上传速度，单位为字节每秒，与剩余时间一起显示。省略时根据 progress 随时间的变化计算。",
+      "onSelect": "拖放、粘贴或浏览选中的图片通过 accept 和 maxSize 检查后调用，参数为该文件。在这里开始上传并设置 value。",
+      "onRemove": "上传完成或失败后按下关闭按钮时调用。将 value 设为 null，图片会沿来时的路径退场。",
+      "onRetry": "出错后按下重试按钮时调用。",
+      "accept": "接受的类型，以逗号分隔：MIME 类型（如 \"image/png\"）、通配符（如 \"image/*\"）或扩展名（如 \".heic\"）。",
+      "maxSize": "图片的最大字节数。会显示在提示中；更大的文件会被拒绝并显示说明。",
+      "formats": "标题下方提示中列出的格式。",
+      "passes": "图片分几个版本到达，从 1 到 8，最后一个是图片本身。取 5 时依次为粗墨点、细墨点、四级墨色、抖动彩色和图片本身。",
+      "alt": "图片的无障碍名称。默认为文件名。",
+      "labels": "替换任意可见文字或读屏文字：title、dropping、or、browse、limit、progress、sent、left、uploaded、failed、retry、remove、tooLarge 和 notAccepted。其中带数值的几项是函数。",
+      "className": "卡片的额外类名，通过 cn() 合并。其他 div 属性会透传。"
+    }
+  }
+}

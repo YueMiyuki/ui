@@ -76,8 +76,8 @@ const cards = huts.map((hut) => ({
       <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-foreground/15 pt-4">
         {hut.facts.map(([term, value]) => (
           <div key={term}>
-            <dt className="text-xs text-foreground/70">{term}</dt>
-            <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
+            <dt className="text-xs text-foreground/70 [text-box:trim-start_cap_alphabetic]">{term}</dt>
+            <dd className="mt-0.5 text-sm font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">{value}</dd>
           </div>
         ))}
       </dl>

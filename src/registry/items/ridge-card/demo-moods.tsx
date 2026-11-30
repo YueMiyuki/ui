@@ -17,7 +17,7 @@ export default function RidgeCardMoods() {
       {moods.map((m) => (
         <RidgeCard key={m.mood} seed={m.place} mood={m.mood}>
           <p className="text-[13px] text-foreground/85">{m.place}</p>
-          <p className="mt-0.5 text-sm font-medium">{m.line}</p>
+          <p className="mt-0.5 text-sm font-medium [text-box:trim-end_cap_alphabetic]">{m.line}</p>
         </RidgeCard>
       ))}
     </div>

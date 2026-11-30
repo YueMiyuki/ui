@@ -1,0 +1,113 @@
+{
+  "name": "Popconfirm",
+  "category": "overlays",
+  "description": "A small bubble beside the button you just pressed that asks whether you are sure, with Cancel and Confirm.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Cancel a booking"
+    },
+    {
+      "name": "async",
+      "title": "Waiting for the result"
+    },
+    {
+      "name": "placement",
+      "title": "Placement"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 400,
+    "thumb": false,
+    "thumbClick": "button"
+  },
+  "props": [
+    {
+      "component": "Popconfirm",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The trigger: one Button or IconButton. Pressing it opens the bubble."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "The question, such as \"Cancel this booking?\". Names the bubble."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A line or two under the title on what will happen. Describes the bubble."
+        },
+        {
+          "name": "confirmLabel",
+          "type": "ReactNode",
+          "default": "\"Confirm\"",
+          "description": "Label of the confirming button. Say what it does."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "ReactNode",
+          "default": "\"Cancel\"",
+          "description": "Label of the button that closes the bubble without doing anything."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"destructive\"",
+          "default": "\"default\"",
+          "description": "Destructive makes Confirm camellia, shows a warning icon and puts focus on Cancel; otherwise focus goes to Confirm."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void | Promise<void>",
+          "description": "Called on Confirm. The bubble then closes. A returned promise shows a spinner on Confirm and keeps the bubble open until it resolves; if it rejects the bubble stays open."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "description": "Called when the bubble closes without confirming: Cancel, Escape or a press outside."
+        },
+        {
+          "name": "placement",
+          "type": "Placement",
+          "default": "\"top\"",
+          "description": "Where the bubble opens relative to the trigger, such as \"top\", \"right\" or \"bottom start\". It grows out of the trigger and turns to the opposite side when there is no room; a bubble to the left or right opens above instead when neither side has room for it, as on a phone."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Replaces the icon beside the title. Pass null for none."
+        },
+        {
+          "name": "guard",
+          "type": "boolean",
+          "default": "true",
+          "description": "Ignores a click on Confirm that lands within 400 milliseconds of the bubble appearing, or while the pointer is still moving fast. Confirm gives a small shake and screen readers hear why. Keyboard presses are never blocked."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the bubble is open, when you control it yourself."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether it starts open when it controls itself."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the bubble opens or closes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the bubble, such as a width."
+        }
+      ]
+    }
+  ]
+}

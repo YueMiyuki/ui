@@ -1,11 +1,12 @@
 {
-  "source": "40293b07",
+  "source": "6dc5ee1d",
   "name": "标签页",
   "description": "在面板之间切换，用水蓝色下划线或滑到当前标签页的胶囊来指示。",
   "demos": {
     "default": "下划线",
     "pill": "胶囊",
-    "vertical": "垂直"
+    "vertical": "垂直",
+    "preload": "瞄准时预加载"
   },
   "props": {
     "Tabs": {
@@ -14,6 +15,8 @@
       "selectedKey": "当前标签页的 id（受控）。",
       "defaultSelectedKey": "初始显示的标签页的 id（非受控）。默认为第一个标签页。",
       "onSelectionChange": "选择另一个标签页时调用。",
+      "onAim": "指针前往某个标签页时调用，参数为它的 key，通常比到达早 80 到 150 毫秒；该标签页获得键盘焦点时也会调用。可以在这里开始加载它的面板。当前标签页和已禁用的标签页不会触发。触摸不会触发。",
+      "onAimEnd": "指针转向别处或焦点移开、而该标签页没有被选中时调用，参数为同一个 key。",
       "keyboardActivation": "方向键是立即切换面板，还是只移动焦点，直到按下 Enter 或 Space。",
       "className": "额外的类名。也接受 react-aria-components 中 Tabs 的其他所有属性。"
     },

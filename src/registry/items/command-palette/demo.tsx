@@ -11,7 +11,7 @@ export default function CommandPaletteDemo() {
   return (
     <div className="flex flex-col items-center gap-8">
       <DialogTrigger>
-        <Button className="flex h-9 w-64 max-w-full cursor-default items-center gap-2 rounded-lg border border-input bg-card ps-3 pe-1.5 text-sm text-muted-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-150 data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-ring data-[hovered]:border-border-strong">
+        <Button className="flex h-9 w-64 max-w-full cursor-default items-center gap-2 rounded-lg border border-input bg-card ps-2.5 pe-1.5 text-sm text-muted-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-150 data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-ring data-[hovered]:border-border-strong">
           <Search aria-hidden="true" className="size-4 shrink-0" />
           <span className="flex-1 text-start">Search…</span>
           <kbd className="flex h-6 items-center rounded-sm border border-border bg-muted px-1.5 font-mono text-xs text-muted-foreground">

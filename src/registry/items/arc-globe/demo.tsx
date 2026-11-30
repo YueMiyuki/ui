@@ -26,7 +26,7 @@ export default function ArcGlobeDemo() {
   return (
     <div className="relative size-full overflow-hidden">
       <ArcGlobe arcs={arcs} initialRotation={[160, 26]} className="absolute inset-x-0 top-[13%] -bottom-[5%]" />
-      <div className="relative max-w-[26rem] px-6 pt-6 sm:px-8 sm:pt-8">
+      <div className="relative max-w-[26rem] px-6 pt-6 [text-box:trim-both_cap_alphabetic] sm:px-8 sm:pt-8">
         <h2 className="font-display text-3xl leading-[1.08] font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
           Snow reports from 41 countries
         </h2>

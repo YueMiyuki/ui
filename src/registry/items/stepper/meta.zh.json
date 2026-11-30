@@ -1,0 +1,41 @@
+{
+  "source": "542bb7b8",
+  "name": "步骤条",
+  "description": "有开始和结束的流程中的编号步骤，每一步配有一个面板，以及与之联动的“返回”和“继续”按钮。",
+  "demos": {
+    "default": "预订住宿",
+    "vertical": "纵向",
+    "error": "错误"
+  },
+  "props": {
+    "Stepper": {
+      "value": "当前步骤的 id（受控）。",
+      "defaultValue": "非受控时起始步骤的 id，省略时为第一步。它之前的每一步都算已到达。",
+      "onValueChange": "当前步骤改变时调用，参数为新步骤的 id。",
+      "orientation": "步骤横排在面板上方，或竖排在面板旁边。横向步骤条宽度小于 576 像素时，标题移到编号下方；纵向步骤条宽度小于 672 像素时，面板移到列表下方。",
+      "linear": "超过已到达的最远一步的步骤不能选择，也不是按钮。设为 false 时每一步都可以选择。",
+      "children": "Step 元素，然后是 StepperPanel 元素和 StepperActions，都作为直接子元素。各个 Step 组成编号列表；各个面板共用一个框，框的高度跟随当前面板。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "Step": {
+      "id": "标识步骤以及属于它的面板。",
+      "title": "步骤名称，位于编号旁边。",
+      "description": "标题下方的第二行。",
+      "optional": "把步骤标为可选。为 true 时在第二行显示“Optional”，有描述时则显示在标题后；传入节点可替换这个词。",
+      "error": "用 destructive 色为编号加圆环，标题也改用 destructive 色。",
+      "className": "列表项的额外类名，通过 cn() 合并。其他 li 属性会透传。"
+    },
+    "StepperPanel": {
+      "id": "面板所属步骤的 id。只显示当前步骤的面板；其他面板保持挂载并隐藏，其中输入的内容会保留。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "StepperActions": {
+      "onNext": "进入下一步前调用，参数为当前步骤的 id。返回 false 则停留在当前步骤。",
+      "onFinish": "由最后一步的按钮调用。如果返回 promise，按钮在它完成前显示等待状态。结果为 false 或 promise 被拒绝时流程保持打开；其他结果会把每一步标为完成并隐藏按钮。",
+      "backLabel": "返回上一步的按钮的标签。第一步不显示这个按钮。",
+      "nextLabel": "进入下一步的按钮的标签。",
+      "finishLabel": "最后一步的按钮的标签。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    }
+  }
+}

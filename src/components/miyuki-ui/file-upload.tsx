@@ -374,7 +374,7 @@ export function FileUpload({
             >
               <Upload className="size-5" strokeWidth={1.75} />
             </span>
-            <p className="mt-3.5 text-sm text-foreground">
+            <p className="mt-3.5 text-sm text-foreground last:[text-box:trim-end_cap_alphabetic]">
               Drag and drop to upload or{" "}
               <FileTrigger
                 acceptedFileTypes={accept}
@@ -385,7 +385,9 @@ export function FileUpload({
               </FileTrigger>
             </p>
             {(hint != null || limits.length > 0) && (
-              <p className="mt-1 text-[13px] text-muted-foreground">{hint ?? limits.join(", ")}</p>
+              <p className="mt-1 text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {hint ?? limits.join(", ")}
+              </p>
             )}
           </>
         )}

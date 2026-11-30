@@ -110,6 +110,7 @@ export interface TagInputProps
   allowDuplicates?: boolean;
   isDisabled?: boolean;
   isReadOnly?: boolean;
+  forgiving?: boolean;
   "aria-label"?: string;
 }
 
@@ -129,6 +130,7 @@ export function TagInput({
   allowDuplicates = false,
   isDisabled = false,
   isReadOnly = false,
+  forgiving = true,
   "aria-label": ariaLabel,
   className,
   ...props
@@ -462,7 +464,7 @@ export function TagInput({
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
         }}
         className={cn(
-          "flex w-full flex-wrap content-center items-center gap-1.5 rounded-lg border text-sm text-foreground outline-none",
+          "group/tags flex w-full flex-wrap content-center items-center gap-1.5 rounded-lg border text-sm text-foreground outline-none",
           "transition-[border-color,box-shadow,background-color] duration-150 ease-settle",
           isReadOnly ? "bg-muted shadow-none" : "bg-card shadow-xs",
           isInvalid
@@ -507,7 +509,12 @@ export function TagInput({
                       slot="remove"
                       size="sm"
                       aria-label="Remove"
-                      className="text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current"
+                      forgiving={forgiving}
+                      className={cn(
+                        "text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current",
+                        "data-[near]:bg-transparent data-[near]:text-current/70 data-[near]:outline-1 data-[near]:outline-current/60 data-[near]:outline-solid",
+                        "group-has-[[role=row]:hover]/tags:data-[near]:outline-0",
+                      )}
                     />
                   )}
                 </AriaTag>

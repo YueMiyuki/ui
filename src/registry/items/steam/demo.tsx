@@ -18,7 +18,7 @@ export default function SteamDemo() {
         <p className="mt-2 text-sm">
           Open <span className="tabular-nums">06:00–09:30</span> and <span className="tabular-nums">15:00–23:00</span>
         </p>
-        <p className="mt-5 border-t border-border pt-4 text-sm text-pretty">
+        <p className="mt-5 border-t border-border pt-4 text-sm text-pretty [text-box:trim-both_cap_alphabetic]">
           Fed by the spring above the inn and cooled only by the river air. Towels at the front desk.
         </p>
       </article>

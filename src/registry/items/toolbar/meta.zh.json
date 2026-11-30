@@ -1,0 +1,45 @@
+{
+  "source": "2dacb50f",
+  "name": "工具栏",
+  "description": "键盘只占一个停靠点的一排控件，内含可保持按下状态的切换按钮，开启时由水蓝色填满。",
+  "demos": {
+    "default": "文本格式",
+    "vertical": "垂直",
+    "toggle": "切换按钮尺寸"
+  },
+  "props": {
+    "Toolbar": {
+      "orientation": "将控件排成一行或一列。方向键随之改变。",
+      "aria-label": "工具栏的无障碍名称。",
+      "children": "Toggle、ToggleGroup、ToolbarGroup、ToolbarSeparator 以及其他按钮。其中的 Toggle 默认使用小尺寸。",
+      "className": "额外的类名，通过 cn() 合并。也接受 react-aria-components 中 Toolbar 的其他所有属性。"
+    },
+    "ToolbarGroup": {
+      "aria-label": "分组的无障碍名称。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "ToolbarSeparator": {
+      "className": "分隔线的额外类名。分隔线始终与工具栏的方向垂直。"
+    },
+    "Toggle": {
+      "icon": "标签前的图标。没有标签时为方形按钮，需要设置 aria-label。",
+      "children": "标签。",
+      "size": "高度为 32、36 或 44 像素。",
+      "isSelected": "是否开启（受控）。",
+      "defaultSelected": "初始是否开启（非受控）。",
+      "onChange": "开启或关闭时调用。",
+      "id": "在所属 ToggleGroup 的 selectedKeys 中标识该切换按钮。",
+      "isDisabled": "禁用该切换按钮。",
+      "className": "额外的类名，通过 cn() 合并。也接受 react-aria-components 中 ToggleButton 的其他所有属性。"
+    },
+    "ToggleGroup": {
+      "selectionMode": "single 的行为与一组单选按钮相同，multiple 允许任意数量同时开启。",
+      "selectedKeys": "开启的切换按钮的 id（受控）。非受控时使用 defaultSelectedKeys。",
+      "onSelectionChange": "切换按钮开启或关闭时调用。",
+      "disallowEmptySelection": "至少保持一个切换按钮开启。",
+      "size": "组内每个切换按钮的尺寸。",
+      "isDisabled": "禁用组内所有切换按钮。",
+      "aria-label": "分组的无障碍名称。"
+    }
+  }
+}

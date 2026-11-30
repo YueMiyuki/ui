@@ -1,0 +1,42 @@
+{
+  "source": "f606aabb",
+  "name": "列表",
+  "description": "成行展示的条目，每行有图片或图标、名称及其下方的一行说明，末尾是细节或操作，可以选择行。",
+  "demos": {
+    "default": "内嵌，带操作",
+    "selectable": "多选",
+    "sections": "分组的卡片"
+  },
+  "props": {
+    "List": {
+      "variant": "plain 在行与行之间画细线，inset 把所有行放在同一个圆角表面上，cards 让每一行成为独立的卡片。",
+      "selectionMode": "允许选择行。多选时每行带一个复选框。设置了选择或 onAction 时列表是网格列表：方向键在行间移动，输入文字可按标题跳到某一行。两者都没有时它是普通的 ul。",
+      "selectedKeys": "选中行的 id（受控）。非受控时使用 defaultSelectedKeys。",
+      "defaultSelectedKeys": "初始选中行的 id（非受控）。",
+      "onSelectionChange": "选择改变时调用。",
+      "onAction": "用 Enter 激活某一行时调用；没有可选择的行时，按下该行也会调用。",
+      "disabledKeys": "不能被选中或激活的行的 id。",
+      "disallowEmptySelection": "始终保留至少一个选中的行。",
+      "renderEmptyState": "网格列表没有任何行时显示。",
+      "aria-label": "列表的无障碍名称。也可以用 aria-labelledby 指向可见的标题。",
+      "className": "列表的额外类名。id、style 和 aria 属性会传给 react-aria-components 中的 GridList；列表为普通列表时传给 ul。"
+    },
+    "ListItem": {
+      "id": "在选择和 onAction 中标识该行。",
+      "media": "开头 36 像素方框中的图片或图标。图标以 20 像素绘制。",
+      "title": "条目的名称，占一行。",
+      "description": "标题下方关于它的一行说明，字号更小，颜色弱化。",
+      "meta": "末尾的简短细节，例如时间或大小，使用等宽数字。",
+      "actions": "放在细节之后的按钮或菜单。它们仍可通过键盘访问：普通列表中用 Tab，网格列表中用方向键。",
+      "href": "让整行成为链接。",
+      "textValue": "title 不是纯字符串时，用于输入查找和读屏软件的文字。",
+      "isDisabled": "让该行变暗，并且不能被选中或激活。",
+      "className": "该行的额外类名。"
+    },
+    "ListSection": {
+      "title": "显示在该分组各行上方的标题。",
+      "children": "ListItem 元素。",
+      "className": "该分组的额外类名。"
+    }
+  }
+}

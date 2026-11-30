@@ -34,6 +34,16 @@
           "type": "(event: PressEvent) => void",
           "description": "Called when pressed by mouse, touch or keyboard."
         },
+        {
+          "name": "onAim",
+          "type": "() => void",
+          "description": "Called when the pointer heads for the link, usually 80 to 150 milliseconds before it arrives, and when it takes keyboard focus, so its route can start loading before the press. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "() => void",
+          "description": "Called when the pointer turns away, or focus moves on, without a press."
+        },
         { "name": "isDisabled", "type": "boolean", "default": "false", "description": "Disables the link or button." },
         {
           "name": "className",

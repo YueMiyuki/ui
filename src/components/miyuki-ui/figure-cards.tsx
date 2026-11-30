@@ -77,7 +77,14 @@ export function FigureCard({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <p className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-foreground tabular-nums">{value}</p>
+          <p
+            className={cn(
+              "text-[28px] leading-9 font-semibold tracking-[-0.02em] text-foreground tabular-nums",
+              band && "[text-box:trim-end_cap_alphabetic]",
+            )}
+          >
+            {value}
+          </p>
           {!band && delta != null && <DeltaChip value={delta} invert={invertDelta} digits={deltaDigits} />}
         </div>
       </div>

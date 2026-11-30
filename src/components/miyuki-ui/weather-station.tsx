@@ -462,7 +462,7 @@ export function WeatherStation({
                   50 cm on the upper slopes by Sunday midday.
                 </p>
               </div>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 @min-[560px]/main:grid-cols-3 @min-[1040px]/main:grid-cols-2 @min-[1040px]/main:border-t-0 @min-[1040px]/main:border-l @min-[1040px]/main:ps-10 @min-[1040px]/main:pt-0">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 [&>div:nth-child(-n+2)>dt]:[text-box:trim-start_cap_alphabetic] @min-[560px]/main:grid-cols-3 @min-[560px]/main:@max-[1040px]/main:[&>div:nth-child(3)>dt]:[text-box:trim-start_cap_alphabetic] @min-[1040px]/main:grid-cols-2 @min-[1040px]/main:border-t-0 @min-[1040px]/main:border-l @min-[1040px]/main:ps-10 @min-[1040px]/main:pt-0">
                 <Fact label="Wind" sub={`From the ${NOW.from}, gusting ${NOW.gust}`}>
                   <WindArrow bearing={NOW.bearing} />
                   {NOW.wind} <span className="text-sm font-normal text-muted-foreground">km/h</span>
@@ -566,8 +566,10 @@ export function WeatherStation({
 
               <div className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm @min-[1040px]/main:col-span-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] leading-5 text-muted-foreground">Active alerts</h3>
-                  <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">
+                  <h3 className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                    Active alerts
+                  </h3>
+                  <p className="text-[13px] leading-5 text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
                     {alerts.length} for this station
                   </p>
                 </div>
@@ -611,8 +613,12 @@ export function WeatherStation({
           </section>
 
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-5 text-[13px] text-muted-foreground">
-            <p>Readings from 214 stations across the Northern Alps.</p>
-            <p className="tabular-nums">Next update at 08:00</p>
+            <p className="[text-box:trim-start_cap_alphabetic] @min-[30rem]/main:[text-box:trim-both_cap_alphabetic]">
+              Readings from 214 stations across the Northern Alps.
+            </p>
+            <p className="tabular-nums [text-box:trim-end_cap_alphabetic] @min-[30rem]/main:[text-box:trim-both_cap_alphabetic]">
+              Next update at 08:00
+            </p>
           </footer>
         </div>
       </main>

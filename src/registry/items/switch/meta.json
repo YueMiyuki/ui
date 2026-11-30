@@ -38,6 +38,12 @@
           "description": "Shows the state without letting it change."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past the track, in the direction the pointer was travelling, still turns the switch on or off. A click on anything else pressable is never taken. A hairline ring shows round the track while the pointer rests where that would happen. Matters most when there is no label beside it."
+        },
+        {
           "name": "className",
           "type": "string | ((state) => string)",
           "description": "Extra classes for the root. Also accepts every other prop of the react-aria-components SwitchField."

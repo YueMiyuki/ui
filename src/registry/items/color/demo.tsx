@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
+import { ChangeTheWater } from "./accent";
 import { groups, named, pairKey, pairs, shadows } from "./palette";
 import { NamedTile, PairTile, SectionHeading, ShadowTile, Swatch, useCopy, useResolved } from "./parts";
 
 export default function ColorDemo() {
   const ref = useRef<HTMLDivElement>(null);
-  const resolved = useResolved(ref);
+  const [water, setWater] = useState(0);
+  const resolved = useResolved(ref, water);
   const { copied, copy, live } = useCopy();
   const id = useId();
 
@@ -49,6 +51,8 @@ export default function ColorDemo() {
         </div>
       </section>
 
+      <ChangeTheWater id={`${id}-water`} onApply={() => setWater((n) => n + 1)} />
+
       <section aria-labelledby={`${id}-tokens`} className="mt-20">
         <SectionHeading id={`${id}-tokens`} title="Semantic tokens">
           Components use these names, never raw values. Each one is a CSS variable with a Tailwind utility, and opacity
@@ -59,10 +63,15 @@ export default function ColorDemo() {
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={`${id}-${group.id}`} className="border-t border-border pt-5">
               <div className="flex flex-col gap-1 @3xl:flex-row @3xl:items-baseline @3xl:gap-8">
-                <h3 id={`${id}-${group.id}`} className="w-36 shrink-0 text-[15px] font-semibold text-foreground">
+                <h3
+                  id={`${id}-${group.id}`}
+                  className="w-36 shrink-0 text-[15px] font-semibold text-foreground [text-box:trim-start_cap_alphabetic]"
+                >
                   {group.title}
                 </h3>
-                <p className="max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground">{group.blurb}</p>
+                <p className="max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground @3xl:[text-box:trim-start_cap_alphabetic]">
+                  {group.blurb}
+                </p>
               </div>
               <div className="mt-6 space-y-7">
                 {group.rows.map((row, i) => (

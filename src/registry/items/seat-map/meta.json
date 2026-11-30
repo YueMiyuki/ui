@@ -47,6 +47,12 @@
           "description": "Visible heading, which also names the seat grid."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on the floor just past a free seat, in the direction the pointer was travelling, still chooses or removes the seat the pointer crossed, never the one ahead of it. A press on any seat, free or taken, always stays with that seat. A hairline ring shows round the seat while the pointer rests where that would happen."
+        },
+        {
           "name": "className",
           "type": "string",
           "description": "Extra classes for the root. Below 800 pixels wide the carriage turns upright."

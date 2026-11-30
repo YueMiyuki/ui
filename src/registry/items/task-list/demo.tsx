@@ -19,9 +19,11 @@ const packing: TaskListTask[] = [
 
 export default function TaskListDemo() {
   return (
-    <div className="w-full max-w-[400px] rounded-xl border border-border bg-card p-5 shadow-sm">
+    <div className="w-full max-w-[400px] rounded-xl border border-border bg-card p-5 pt-7 shadow-sm">
       <div className="mb-3 flex flex-col gap-0.5 px-2">
-        <h3 className="text-base font-semibold text-foreground">Hakuba Norikura tour</h3>
+        <h3 className="text-base font-semibold text-foreground [text-box:trim-start_cap_alphabetic]">
+          Hakuba Norikura tour
+        </h3>
         <p className="text-[13px] text-muted-foreground">Packing list, leaving Saturday at 05:30</p>
       </div>
       <TaskList aria-label="Packing list" defaultTasks={packing} />

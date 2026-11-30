@@ -151,7 +151,9 @@ export function FooterWaterline({
               </nav>
             ) : null}
             {children ? (
-              <div className="max-w-md text-xs/5 text-pretty text-muted-foreground @2xl:text-right">{children}</div>
+              <div className="max-w-md text-xs/5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic] @2xl:text-right">
+                {children}
+              </div>
             ) : null}
           </div>
         ) : null}

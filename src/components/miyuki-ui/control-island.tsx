@@ -348,7 +348,8 @@ export function ControlIsland({
                         onKeyDown={(event) => onTriggerKey(event, item)}
                         onPointerEnter={() => hoverIn(item.id)}
                         className={cn(
-                          "relative flex h-9 shrink-0 cursor-default items-center gap-1.5 rounded-full px-3 text-sm whitespace-nowrap outline-none select-none",
+                          "relative flex h-9 shrink-0 cursor-default items-center gap-1.5 rounded-full text-sm whitespace-nowrap outline-none select-none",
+                          item.icon != null ? "ps-2.5 pe-3" : "px-3",
                           "transition-[box-shadow] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring",
                           "[&_svg]:size-4 [&_svg]:shrink-0",
                         )}

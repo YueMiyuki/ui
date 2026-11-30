@@ -1,0 +1,184 @@
+{
+  "name": "Menubar",
+  "category": "navigation",
+  "description": "The row of menus across the top of an application, one tab stop for the keyboard, with menus that follow the pointer once one is open.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Editor"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 440,
+    "thumb": false,
+    "thumbClick": "[role=menubar] [role=menuitem]:nth-child(3)"
+  },
+  "props": [
+    {
+      "component": "Menubar",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "MenubarMenu elements, in order."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "MenubarMenu",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "The text of the trigger in the bar."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "MenubarItem, MenubarSection, MenubarSeparator and MenubarSubmenu elements."
+        },
+        {
+          "name": "onAction",
+          "type": "(key: Key) => void",
+          "description": "Called when an item in this menu is chosen."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the trigger. Arrow keys skip it."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "default": "9",
+          "description": "Gap between the trigger and the menu in pixels."
+        },
+        {
+          "name": "popoverClassName",
+          "type": "string",
+          "description": "Classes for the floating surface, e.g. a width."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the trigger, merged with cn(). Other props of DropdownMenu, such as selectionMode and disabledKeys, are passed to the menu."
+        }
+      ]
+    },
+    {
+      "component": "MenubarItem",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The label."
+        },
+        {
+          "name": "id",
+          "type": "Key",
+          "description": "Identifies the item in onAction and selectedKeys."
+        },
+        {
+          "name": "shortcut",
+          "type": "ReactNode",
+          "description": "A key hint at the end of the row, e.g. \"⌘S\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon before the label."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the item. Arrow keys skip it."
+        },
+        {
+          "name": "onAction",
+          "type": "() => void",
+          "description": "Called when the item is chosen. Also accepts every other prop of DropdownItem."
+        }
+      ]
+    },
+    {
+      "component": "MenubarSection",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "A small heading over the group."
+        },
+        {
+          "name": "selectionMode",
+          "type": "\"none\" | \"single\" | \"multiple\"",
+          "description": "Multiple gives checked items with a check, single gives a radio set with a dot."
+        },
+        {
+          "name": "selectedKeys",
+          "type": "Iterable<Key> | \"all\"",
+          "description": "Chosen items in this group (controlled). Use defaultSelectedKeys when uncontrolled."
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "(keys: Selection) => void",
+          "description": "Called when the chosen items in this group change."
+        }
+      ]
+    },
+    {
+      "component": "MenubarSeparator",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the hairline."
+        }
+      ]
+    },
+    {
+      "component": "MenubarSubmenu",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "The item that opens the submenu."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The items of the submenu."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon before the label."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the item that opens it."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "default": "200",
+          "description": "Milliseconds of hover before it opens. The arrow key towards it opens it at once."
+        }
+      ]
+    }
+  ]
+}

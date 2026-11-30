@@ -46,6 +46,12 @@
           "description": "Gives the empty box a camellia outline."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past the box, in the direction the pointer was travelling, still toggles it. A click on anything else pressable is never taken, and a near miss goes to the box the pointer crossed, never the one beside it. A hairline ring shows round the box while the pointer rests where that would happen. Matters most when there is no label beside it."
+        },
+        {
           "name": "className",
           "type": "string | ((state) => string)",
           "description": "Extra classes for the root. Also accepts every other prop of the react-aria-components CheckboxField."
@@ -99,7 +105,7 @@
         {
           "name": "className",
           "type": "string | ((state) => string)",
-          "description": "Extra classes for the card. Accepts the same props as Checkbox."
+          "description": "Extra classes for the card. Accepts the same props as Checkbox, except forgiving: the whole card is the target."
         }
       ]
     }

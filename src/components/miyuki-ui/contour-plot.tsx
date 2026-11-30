@@ -704,8 +704,8 @@ export function ContourPlot({
   const tableCols = Array.from({ length: Math.ceil(cols / tableStep) }, (_, k) => k * tableStep);
 
   const legend = (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <p className="text-[13px] leading-5 text-muted-foreground">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5">
+      <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
         {stats.step
           ? `Lines every ${formatNumber(stats.step, stats.step % 1 ? 1 : 0)}${unit ? ` ${unit}` : ""}, heavier every ${formatNumber(stats.step * indexEvery, stats.step % 1 ? 1 : 0)}`
           : `${stats.list.length} lines, every ${indexEvery}th heavier`}
@@ -717,8 +717,10 @@ export function ContourPlot({
           ))}
         </div>
         <div className="flex justify-between gap-6 text-[11px] leading-none text-muted-foreground tabular-nums">
-          <span>{formatLevel(stats.list[0] ?? stats.min)}</span>
-          <span>{formatLevel(stats.list[stats.list.length - 1] ?? stats.max)}</span>
+          <span className="[text-box:trim-end_cap_alphabetic]">{formatLevel(stats.list[0] ?? stats.min)}</span>
+          <span className="[text-box:trim-end_cap_alphabetic]">
+            {formatLevel(stats.list[stats.list.length - 1] ?? stats.max)}
+          </span>
         </div>
       </div>
     </div>

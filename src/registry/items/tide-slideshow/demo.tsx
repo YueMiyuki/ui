@@ -18,7 +18,7 @@ export default function TideSlideshowDemo() {
   return (
     <TideSlideshow images={images} aria-label="Five mornings in Hokkaido" className="size-full">
       <div className="max-w-lg">
-        <h2 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+        <h2 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance [text-box:trim-start_cap_alphabetic] sm:text-5xl">
           Five mornings in Hokkaido
         </h2>
         <p className="mt-3 text-base text-foreground/80">

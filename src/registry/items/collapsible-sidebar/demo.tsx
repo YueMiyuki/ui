@@ -48,7 +48,9 @@ export default function CollapsibleSidebarDemo() {
 
       <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden p-6">
         <div>
-          <h1 className="text-lg font-semibold tracking-[-0.01em]">{page.label}</h1>
+          <h1 className="text-lg font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
+            {page.label}
+          </h1>
           <p className="text-[13px] text-muted-foreground">Hakuba valley, updated 6 minutes ago</p>
         </div>
         <div className="grid grid-cols-3 gap-4">

@@ -54,13 +54,15 @@ export default function HeroSectionsSimpleDemo() {
             className="size-full object-cover"
           />
           <div className="absolute bottom-5 left-5 hidden w-72 rounded-2xl border border-foreground/10 bg-card/80 p-4 text-left shadow-lg backdrop-blur-md @lg:block">
-            <p className="text-xs text-muted-foreground">Shirouma-dake, 2,932 m</p>
+            <p className="text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">Shirouma-dake, 2,932 m</p>
             <p className="mt-0.5 text-sm font-semibold">Clear above 1,800 m until 14:00</p>
             <dl className="mt-3.5 grid grid-cols-4 gap-2 border-t border-border pt-3">
               {hours.map(([time, temp]) => (
                 <div key={time}>
-                  <dt className="text-[11px] text-muted-foreground tabular-nums">{time}</dt>
-                  <dd className="mt-0.5 text-sm font-medium tabular-nums">{temp}</dd>
+                  <dt className="text-[11px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
+                    {time}
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">{temp}</dd>
                 </div>
               ))}
             </dl>

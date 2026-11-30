@@ -106,9 +106,13 @@ export default function TideSheetDemo() {
             </figcaption>
           </figure>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-3">
-            {details.map(([term, value]) => (
+            {details.map(([term, value], i) => (
               <div key={term} className="flex flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">{term}</dt>
+                <dt
+                  className={`text-xs text-muted-foreground ${i < 2 ? "[text-box:trim-start_cap_alphabetic]" : i < 3 ? "sm:[text-box:trim-start_cap_alphabetic]" : ""}`}
+                >
+                  {term}
+                </dt>
                 <dd className="text-sm font-medium tabular-nums">{value}</dd>
               </div>
             ))}

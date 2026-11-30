@@ -1,0 +1,80 @@
+{
+  "name": "Description List",
+  "category": "display",
+  "description": "Terms and their details in rows, stacked or in a grid, for a summary or a record.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Booking summary"
+    },
+    {
+      "name": "grid",
+      "title": "Grid"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "DescriptionList",
+      "props": [
+        {
+          "name": "layout",
+          "type": "\"rows\" | \"stacked\" | \"grid\"",
+          "default": "\"rows\"",
+          "description": "Rows put the term in a fixed column on the left and stack it above the detail when the list is narrower than 384 pixels. Stacked puts the term above its detail. Grid sets stacked items in columns."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "default": "2",
+          "description": "Columns in the grid layout. Fewer are used when a column would be narrower than 192 pixels."
+        },
+        {
+          "name": "divided",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hairlines between rows. In the grid layout every item sits under its own rule."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "default": "\"md\"",
+          "description": "Text and spacing. Medium sets terms at 13 pixels and details at 14; small sets them at 12 and 13."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the dl, merged with cn(). Set --miyuki-description-list-term to change the width of the term column in rows. Other dl props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "DescriptionItem",
+      "props": [
+        {
+          "name": "term",
+          "type": "ReactNode",
+          "description": "The term, rendered in a dt."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The detail, rendered in a dd. Text, a badge or a control."
+        },
+        {
+          "name": "span",
+          "type": "number | \"full\"",
+          "description": "Columns the item covers in the grid layout, fewer when the grid has fewer. \"full\" covers the whole row."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the item, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

@@ -26,7 +26,9 @@ export default function SteppingStonesDemo() {
     <div className="flex w-full max-w-xl flex-col gap-6">
       <SteppingStones aria-label="Booking" steps={steps} current={step} onStepChange={setStep} />
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <p className="min-h-10 text-sm text-muted-foreground sm:max-w-xs">{notes[step]}</p>
+        <p className="min-h-10 text-sm text-muted-foreground max-sm:[text-box:trim-start_cap_alphabetic] sm:max-w-xs">
+          {notes[step]}
+        </p>
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" isDisabled={step === 0} onPress={() => setStep((s) => Math.max(0, s - 1))}>
             Back

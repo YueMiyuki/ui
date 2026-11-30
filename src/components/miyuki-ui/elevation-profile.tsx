@@ -338,8 +338,10 @@ export function ElevationProfile({
       footer={
         footer ??
         (legend ? (
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <p className="text-[13px] leading-5 text-muted-foreground">Steepness, up or down</p>
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3.5">
+            <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+              Steepness, up or down
+            </p>
             <div aria-hidden="true" className="flex w-44 flex-col gap-1">
               <span
                 className="h-2 rounded-full ring-1 ring-foreground/5 ring-inset"
@@ -348,9 +350,9 @@ export function ElevationProfile({
                 }}
               />
               <span className="flex justify-between text-[11px] leading-none text-muted-foreground tabular-nums">
-                <span>0%</span>
-                <span>{formatNumber((steep * 100) / 2)}%</span>
-                <span>{formatNumber(steep * 100)}%+</span>
+                <span className="[text-box:trim-end_cap_alphabetic]">0%</span>
+                <span className="[text-box:trim-end_cap_alphabetic]">{formatNumber((steep * 100) / 2)}%</span>
+                <span className="[text-box:trim-end_cap_alphabetic]">{formatNumber(steep * 100)}%+</span>
               </span>
             </div>
           </div>

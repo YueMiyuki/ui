@@ -94,7 +94,7 @@ export default function SnapGridThrowDemo() {
             className="flex flex-col justify-between p-3 max-sm:items-center max-sm:justify-center max-sm:p-0"
           >
             <Package aria-hidden="true" className="size-5 text-muted-foreground" />
-            <span className="max-sm:hidden">
+            <span className="[text-box:trim-end_cap_alphabetic] max-sm:hidden">
               <span className="block font-medium text-sm">Parcel</span>
               <span className="block text-muted-foreground text-xs">To Otaru, 2.4 kg</span>
             </span>

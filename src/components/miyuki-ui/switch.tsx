@@ -1,8 +1,9 @@
 "use client";
 
 import { motion, type Transition, useReducedMotion } from "motion/react";
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import { composeRenderProps, SwitchButton, SwitchField, type SwitchFieldProps, Text } from "react-aria-components";
+import { useForgivingTarget } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type SwitchSize = "sm" | "md";
@@ -32,14 +33,33 @@ const sizes = {
 
 const FILL: Transition = { type: "spring", stiffness: 500, damping: 30 };
 
+function Reach({ className }: { className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useForgivingTarget(ref);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const relay = (event: MouseEvent) => {
+      if (event.detail !== 0 || event.target !== el) return;
+      event.preventDefault();
+      event.stopPropagation();
+      el.closest("label")?.querySelector("input")?.click();
+    };
+    el.addEventListener("click", relay);
+    return () => el.removeEventListener("click", relay);
+  }, []);
+  return <span ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute", className)} />;
+}
+
 export interface SwitchProps extends Omit<SwitchFieldProps, "children"> {
   children?: ReactNode;
   description?: ReactNode;
   size?: SwitchSize;
+  forgiving?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Switch({ children, description, size = "md", className, ...props }: SwitchProps) {
+export function Switch({ children, description, size = "md", forgiving = true, className, ...props }: SwitchProps) {
   const reduce = useReducedMotion();
   const s = sizes[size];
 
@@ -56,7 +76,7 @@ export function Switch({ children, description, size = "md", className, ...props
           s.text,
         )}
       >
-        {({ isSelected, isPressed, isHovered, isFocusVisible, isReadOnly }) => {
+        {({ isSelected, isPressed, isHovered, isFocusVisible, isReadOnly, isDisabled }) => {
           const stretched = isPressed && !isReadOnly && !reduce;
           const width = s.thumb + (stretched ? s.stretch : 0);
           const x = isSelected ? s.width - s.inset * 2 - width : 0;
@@ -67,12 +87,14 @@ export function Switch({ children, description, size = "md", className, ...props
                 className={cn(
                   "relative inline-block shrink-0 rounded-full",
                   "transition-[background-color,box-shadow] duration-200 ease-settle",
+                  "has-[[data-near]]:outline-1 has-[[data-near]]:outline-offset-2 has-[[data-near]]:outline-brand/50",
                   s.track,
                   size === "sm" && "mt-px",
                   isSelected ? (isHovered ? "bg-brand/90" : "bg-brand") : isHovered ? "bg-border-strong" : "bg-input",
                   isFocusVisible && "ring-[3px] ring-ring",
                 )}
               >
+                {forgiving && !isDisabled && !isReadOnly && <Reach className="inset-1.5" />}
                 <motion.span
                   className={cn(
                     "absolute rounded-full bg-white shadow-sm",
@@ -91,7 +113,10 @@ export function Switch({ children, description, size = "md", className, ...props
         }}
       </SwitchButton>
       {description != null && (
-        <Text slot="description" className={cn("text-[13px] leading-5 text-muted-foreground", s.indent)}>
+        <Text
+          slot="description"
+          className={cn("text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]", s.indent)}
+        >
           {description}
         </Text>
       )}

@@ -15,6 +15,7 @@ import {
 } from "react";
 import { useLocale } from "react-aria-components";
 import { IconButton } from "@/components/miyuki-ui/icon-button";
+import { useForgivingTarget } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type SeatKind = "window" | "middle" | "aisle";
@@ -40,6 +41,7 @@ export interface SeatMapProps extends Omit<ComponentProps<"div">, "onChange" | "
   towards?: string;
   currency?: string;
   label?: string;
+  forgiving?: boolean;
 }
 
 const SEAT = 30;
@@ -408,6 +410,12 @@ function SeatGlyph({ state, className }: { state: "free" | "taken" | "chosen"; c
   );
 }
 
+function Reach() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useForgivingTarget(ref);
+  return <span ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-1.5" />;
+}
+
 function useControlled<T>(value: T | undefined, fallback: T, onChange?: (next: T) => void) {
   const [inner, setInner] = useState(fallback);
   const current = value !== undefined ? value : inner;
@@ -430,6 +438,7 @@ export function SeatMap({
   towards,
   currency = "JPY",
   label = "Choose seats",
+  forgiving = true,
   className,
   ...props
 }: SeatMapProps) {
@@ -769,6 +778,7 @@ export function SeatMap({
                             "group/seat absolute flex rounded-[7px] outline-none select-none",
                             "transition-transform duration-150 ease-settle",
                             "focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring",
+                            "[&:has([data-near])]:outline-1 [&:has([data-near])]:outline-solid [&:has([data-near])]:outline-offset-1 [&:has([data-near])]:outline-brand/60 [[role=grid]:has([data-seat]:hover)_&]:outline-0",
                             isTaken ? "cursor-not-allowed" : "cursor-default active:scale-[0.94]",
                           )}
                           style={{ left: u, top: plan.y + lane.v, width: DEPTH, height: SEAT }}
@@ -802,6 +812,7 @@ export function SeatMap({
                               />
                             )}
                           </span>
+                          {forgiving && !isTaken && <Reach />}
                         </div>
                       );
                     })}

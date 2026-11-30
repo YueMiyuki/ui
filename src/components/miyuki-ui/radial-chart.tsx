@@ -315,7 +315,7 @@ export function RadialChart({
                   <ChartMarker color={colors[i]} />
                   <span className="truncate">{d.name}</span>
                 </span>
-                <span className="mt-1 block text-[13px] leading-5 font-medium text-foreground tabular-nums">
+                <span className="mt-1 block text-[13px] leading-5 font-medium text-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
                   {format(d.value)}
                 </span>
               </li>

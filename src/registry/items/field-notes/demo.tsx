@@ -12,7 +12,7 @@ export default function FieldNotesDemo() {
     <div className="w-full px-6 pt-14 pb-24 sm:px-8">
       <FieldNotes>
         <header>
-          <p className="text-sm text-muted-foreground">Field notes, 17 February</p>
+          <p className="text-sm text-muted-foreground [text-box:trim-start_cap_alphabetic]">Field notes, 17 February</p>
           <h1 className="mt-2 font-display text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground">
             Over Tokugō Pass in February
           </h1>
@@ -71,7 +71,7 @@ export default function FieldNotesDemo() {
           and nobody said much. We ate standing up, took the photographs everyone takes, and started down before the
           light went.
         </p>
-        <p>
+        <p className="[text-box:trim-end_cap_alphabetic]">
           The descent is a hundred zig-zags through larch to the river. Kamikochi in winter is a village with its doors
           shut:{" "}
           <BrushAnnotation kind="highlight" color="var(--chart-2)">

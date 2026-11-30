@@ -374,7 +374,7 @@ export function RoutePicker({
       <div className="flex flex-col gap-3 border-t border-border pt-4">
         {from && to ? (
           <>
-            <div className="text-base font-semibold tracking-[-0.01em]">
+            <div className="text-base font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
               {from.name} <span className="font-normal text-muted-foreground">to</span> {to.name}
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 @min-[32rem]:grid-cols-4">
@@ -392,7 +392,9 @@ export function RoutePicker({
             </dl>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Fare and journey time appear here.</p>
+          <p className="text-sm text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+            Fare and journey time appear here.
+          </p>
         )}
       </div>
       <p aria-live="polite" className="sr-only">

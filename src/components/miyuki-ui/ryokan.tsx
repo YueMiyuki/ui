@@ -524,7 +524,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                   ["Since", "1911"],
                 ].map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-[13px] text-muted-foreground">{k}</dt>
+                    <dt className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">{k}</dt>
                     <dd className="mt-1 text-lg leading-6 font-semibold tracking-[-0.01em] tabular-nums">{v}</dd>
                   </div>
                 ))}
@@ -532,8 +532,10 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
             </div>
             <div className="flex flex-col">
               <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-                <h3 className="text-base font-semibold">Hours, and how busy it is now</h3>
-                <p className="text-[13px] text-muted-foreground tabular-nums">
+                <h3 className="text-base font-semibold [text-box:trim-end_cap_alphabetic]">
+                  Hours, and how busy it is now
+                </h3>
+                <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
                   {now == null ? "" : `At ${clock(now)}`}
                 </p>
               </div>
@@ -552,7 +554,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                           : "Busy";
                   return (
                     <li key={b.id} className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
+                      <div className="min-w-0 [text-box:trim-start_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
                         <p className="text-lg leading-7 font-semibold tracking-[-0.01em]">
                           {b.name} <span className="text-sm font-normal text-muted-foreground">{b.kind}</span>
                         </p>
@@ -588,7 +590,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                   );
                 })}
                 <li className="flex flex-col gap-1 py-6">
-                  <p className="text-lg leading-7 font-semibold tracking-[-0.01em]">
+                  <p className="text-lg leading-7 font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
                     Shizuku-no-yu{" "}
                     <span className="text-sm font-normal text-muted-foreground">Private, for your party</span>
                   </p>
@@ -608,7 +610,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
               alt="Kawa-no-yu, the open-air bath by the river, at night"
               className="aspect-[4/3] w-full sm:aspect-[21/8]"
             />
-            <figcaption className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-background/80 to-transparent px-5 pt-16 pb-5 text-sm text-foreground sm:px-8 sm:pb-7">
+            <figcaption className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-background/80 to-transparent px-5 pt-16 pb-5 text-sm text-foreground [text-box:trim-both_cap_alphabetic] sm:px-8 sm:pb-8">
               <span className="font-semibold">Kawa-no-yu after dark.</span>{" "}
               <span className="text-foreground/85">
                 The open-air bath stays open until 23:00, lit by lanterns along the river.
@@ -623,7 +625,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
               <div>
                 <h2
                   id={`${uid}-dinner-title`}
-                  className="font-display text-4xl leading-tight font-semibold tracking-[-0.03em] sm:text-5xl"
+                  className="font-display text-4xl leading-tight font-semibold tracking-[-0.03em] sm:text-5xl [text-box:trim-start_cap_alphabetic]"
                 >
                   Dinner
                 </h2>
@@ -638,7 +640,10 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
               </div>
               <ol className="gap-x-12 sm:columns-2">
                 {MENU.map((m) => (
-                  <li key={m.course} className="break-inside-avoid border-t border-border py-4">
+                  <li
+                    key={m.course}
+                    className="break-inside-avoid border-t border-border py-4 [text-box:trim-both_cap_alphabetic]"
+                  >
                     <p className="text-[13px] text-muted-foreground">{m.course}</p>
                     <p className="mt-0.5 text-base leading-6 text-pretty text-foreground">{m.dish}</p>
                   </li>
@@ -678,8 +683,12 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                   ],
                 ].map(([k, v]) => (
                   <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
-                    <dt className="text-sm font-medium">{k}</dt>
-                    <dd className="text-sm leading-6 text-pretty text-muted-foreground">{v}</dd>
+                    <dt className="text-sm font-medium [text-box:trim-start_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+                      {k}
+                    </dt>
+                    <dd className="text-sm leading-6 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+                      {v}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -704,7 +713,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
               <div className="@container/main min-w-0 p-5 sm:p-7">
                 <div className="grid gap-x-10 gap-y-8 @min-[42rem]/main:grid-cols-[auto_minmax(0,1fr)]">
                   <div className="flex flex-col gap-3">
-                    <p className="text-sm font-medium">Nights</p>
+                    <p className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">Nights</p>
                     <Suspense fallback={<CalendarSpace month={OPEN_FROM} className="-ms-1.5 self-start" />}>
                       <RangeCalendar
                         aria-label="Nights at Shizuku"
@@ -727,7 +736,12 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                     </p>
                   </div>
                   <div className="flex min-w-0 flex-col gap-8">
-                    <RadioGroup label="Room" value={roomId} onChange={chooseRoom}>
+                    <RadioGroup
+                      label="Room"
+                      value={roomId}
+                      onChange={chooseRoom}
+                      className="@min-[42rem]/main:[&>span:first-child]:[text-box:trim-start_cap_alphabetic]"
+                    >
                       <div className="grid gap-2.5">
                         {ROOMS.map((r) => (
                           <RadioCard
@@ -765,7 +779,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                         }}
                       />
                     </div>
-                    <p className="-mt-5 text-[13px] leading-5 text-muted-foreground">
+                    <p className="-mt-5 text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
                       The {room.name.toLowerCase()} sleeps {room.guests}. Children pay {yen(childRate(room.rate))} a
                       night.
                     </p>
@@ -786,8 +800,8 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                 </div>
                 <dl className="flex flex-col gap-2.5 border-t border-border pt-4 text-sm">
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">Dates</dt>
-                    <dd className="text-end tabular-nums">
+                    <dt className="text-muted-foreground [text-box:trim-start_cap_alphabetic]">Dates</dt>
+                    <dd className="text-end tabular-nums [text-box:trim-start_cap_alphabetic]">
                       {range && nights > 0 ? (
                         <>
                           {short(range.start)} to {short(range.end)}
@@ -832,8 +846,10 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                   )}
                 </ul>
                 <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
-                  <span className="text-sm font-medium">Total</span>
-                  <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] tabular-nums">{yen(total)}</span>
+                  <span className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">Total</span>
+                  <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] tabular-nums [text-box:trim-start_cap_alphabetic]">
+                    {yen(total)}
+                  </span>
                 </div>
                 <p className="-mt-2 text-[13px] text-muted-foreground">Tax included. Pay at the inn by card or cash.</p>
                 <div className="mt-auto flex flex-col gap-3 border-t border-border pt-4">
@@ -844,10 +860,10 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                     >
                       <p className="flex items-center gap-2 text-sm font-semibold">
                         <Check aria-hidden="true" className="size-4 shrink-0" />
-                        Request sent
+                        <span className="[text-box:trim-both_cap_alphabetic]">Request sent</span>
                       </p>
                       <p className="text-[13px] leading-5 tabular-nums">Reference {sent}</p>
-                      <p className="text-[13px] leading-5">
+                      <p className="text-[13px] leading-5 [text-box:trim-end_cap_alphabetic]">
                         We are holding the {room.name.toLowerCase()} for you. The front desk will confirm to{" "}
                         {email.trim()} within a day.
                       </p>
@@ -856,6 +872,7 @@ export function Ryokan({ images = {}, className, ...props }: RyokanProps) {
                     <>
                       <TextField
                         id={`${uid}-email`}
+                        className="[&>label]:[text-box:trim-start_cap_alphabetic]"
                         label="Email"
                         type="email"
                         autoComplete="email"

@@ -173,17 +173,26 @@ export function ActivityInbox({
                   >
                     {t.icon}
                   </span>
-                  <p className="mt-4 text-sm leading-5 font-medium text-foreground">{empty.title}</p>
+                  <p className="mt-4 text-sm leading-5 font-medium text-foreground last:[text-box:trim-end_cap_alphabetic]">
+                    {empty.title}
+                  </p>
                   {empty.description != null && (
-                    <p className="mt-1 max-w-[260px] text-[13px] leading-5 text-pretty text-muted-foreground">
+                    <p className="mt-1 max-w-[260px] text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
                       {empty.description}
                     </p>
                   )}
                 </div>
               ) : (
-                groups.map((group) => (
+                groups.map((group, i) => (
                   <div key={group} className="pb-1 last:pb-2">
-                    <h3 className="px-5 pt-4 pb-1 text-xs leading-4 font-medium text-muted-foreground">{group}</h3>
+                    <h3
+                      className={cn(
+                        "px-5 pt-4 pb-1 text-xs leading-4 font-medium text-muted-foreground",
+                        i === 0 && "[text-box:trim-start_cap_alphabetic]",
+                      )}
+                    >
+                      {group}
+                    </h3>
                     <ul className="px-2">
                       {list
                         .filter((item) => item.group === group)

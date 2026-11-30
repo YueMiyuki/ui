@@ -471,8 +471,10 @@ export function PrecipRadar({
       footer={
         footer ??
         (legend ? (
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <p className="text-[13px] leading-5 text-muted-foreground">Precipitation, mm/h</p>
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3.5">
+            <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+              Precipitation, mm/h
+            </p>
             <div aria-hidden="true" className="flex gap-0.5">
               {LEVELS.map((l, k) => (
                 <div key={k} className="flex w-11 flex-col gap-1" title={l.name}>
@@ -486,7 +488,7 @@ export function PrecipRadar({
                       background: `color-mix(in oklab, ${LEVEL_COLORS[k]} ${[38, 62, 80, 94][k]}%, var(--card))`,
                     }}
                   />
-                  <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+                  <span className="text-[11px] leading-none text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
                     {formatNumber(l.at, l.at < 1 ? 1 : 0)}
                     {k === LEVELS.length - 1 ? "+" : ""}
                   </span>

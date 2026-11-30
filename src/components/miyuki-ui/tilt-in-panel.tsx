@@ -23,7 +23,10 @@ export function TiltInPanel({ title, children, className, ...props }: TiltInPane
       className={cn("relative flex flex-col items-center overflow-x-clip px-4 pt-14 pb-16 sm:px-6 sm:pt-20", className)}
     >
       {title ? (
-        <motion.div style={reduced ? undefined : { y }} className="relative z-10 w-full max-w-3xl text-center">
+        <motion.div
+          style={reduced ? undefined : { y }}
+          className="relative z-10 w-full max-w-3xl text-center [text-box:trim-start_cap_alphabetic]"
+        >
           {title}
         </motion.div>
       ) : null}

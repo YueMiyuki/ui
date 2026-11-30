@@ -1,0 +1,84 @@
+{
+  "name": "Agent Task List",
+  "category": "ai",
+  "description": "The list of tasks an agent is working through, showing what is done, running, waiting for your approval or failed.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "states",
+      "title": "Every state"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 560,
+    "settle": 3200
+  },
+  "props": [
+    {
+      "component": "AgentTasks",
+      "props": [
+        {
+          "name": "tasks",
+          "type": "{ id: string; title: ReactNode; status: \"pending\" | \"running\" | \"done\" | \"approval\" | \"failed\" | \"skipped\"; detail?: ReactNode }[]",
+          "description": "The tasks in order. The status mark morphs from one state to the next: an empty square, a dashed square that turns, a filled square with a check, a pause, an exclamation mark or a skip sign. The running row sits on accent with a band of light passing over its title, a done title is struck through and dimmed, and approval and failed rows sit on a warning or camellia tint. The detail is set under the title."
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "description": "Replaces the count in the header."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "default": "true",
+          "description": "Whether the tasks are shown at first (uncontrolled)."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "description": "Whether the tasks are shown (controlled)."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "description": "Called when the chevron in the header is pressed."
+        },
+        {
+          "name": "onApprove",
+          "type": "(id: string) => void",
+          "description": "Called with the task's id when Approve is pressed. A task waiting for approval shows Approve only when this is given."
+        },
+        {
+          "name": "onDeny",
+          "type": "(id: string) => void",
+          "description": "Called with the task's id when Deny is pressed. A task waiting for approval shows Deny only when this is given."
+        },
+        {
+          "name": "onRetry",
+          "type": "(id: string) => void",
+          "description": "Called with the task's id when Try again is pressed on a failed task. Shown only when given."
+        },
+        {
+          "name": "onSkip",
+          "type": "(id: string) => void",
+          "description": "Called with the task's id when Skip is pressed on a failed task. Shown only when given."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<AgentTasksLabels>",
+          "default": "English",
+          "description": "Words to use in place of the defaults: approve, deny, retry, skip, show, hide, list (the list's accessible name), status (a word for each state, read after each title and announced when it changes), count(done, total) for \"1 of 4 done\" and skipped(count) for \"1 skipped\"."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the card, merged with cn(). Rows grow and shrink on the settle spring as details and buttons come and go, each button names its task for screen readers, and status changes are announced politely. Under reduced motion the dashes and the band of light stand still. Other section props are passed through."
+        }
+      ]
+    }
+  ]
+}

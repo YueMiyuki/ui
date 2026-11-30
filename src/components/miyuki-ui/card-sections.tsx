@@ -113,7 +113,7 @@ export function InstrumentsCard({
           </motion.div>
         )}
       </div>
-      <div className="px-6 pt-5 pb-6">
+      <div className="p-6 [text-box:trim-both_cap_alphabetic]">
         <h3 className="font-display text-xl leading-tight font-semibold tracking-[-0.02em]">{title}</h3>
         {description ? <p className="mt-2 text-sm/6 text-pretty text-muted-foreground">{description}</p> : null}
       </div>
@@ -157,7 +157,7 @@ function InstrumentDial({
         {instrument.icon}
       </motion.span>
       <motion.span
-        className="text-xs font-medium"
+        className="text-xs font-medium [text-box:trim-end_cap_alphabetic]"
         style={
           {
             "--miyuki-card-sections-hit": hit,
@@ -289,7 +289,7 @@ export function OverlayCard({
           backgroundImage: `linear-gradient(to top, ${INK_FADE} / 0.55), ${INK_FADE} / 0.3) 40%, ${INK_FADE} / 0) 70%)`,
         }}
       />
-      <div className="dark absolute inset-x-0 bottom-0 p-6 text-foreground">
+      <div className="dark absolute inset-x-0 bottom-0 p-6 text-foreground [text-box:trim-end_cap_alphabetic]">
         {meta ? (
           <p
             className={cn(

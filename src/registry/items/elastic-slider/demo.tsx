@@ -9,7 +9,7 @@ export default function ElasticSliderDemo() {
   const hours = Math.max(1, Math.round(9 - (fan / 100) * 4 - (heat / 100) * 3));
 
   return (
-    <div className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-sm">
+    <div className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-sm [text-box:trim-both_cap_alphabetic]">
       <p className="text-sm font-medium">Drying room</p>
       <p className="mt-0.5 text-[13px] text-muted-foreground">Boots and gloves from the afternoon tour</p>
       <div className="mt-5 flex flex-col gap-5">

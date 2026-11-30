@@ -18,7 +18,7 @@ function Figure({
   return image ? (
     <div className="relative size-full">
       <img src={image} alt="" className="absolute inset-0 size-full object-cover" />
-      <div className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-[oklch(0.17_0.03_250/0.8)] to-transparent p-6 pt-24 text-foreground">
+      <div className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-[oklch(0.17_0.03_250/0.8)] to-transparent p-6 pt-24 text-foreground [text-box:trim-both_cap_alphabetic]">
         <Value value={value} caption={caption} />
       </div>
     </div>
@@ -34,7 +34,7 @@ function Figure({
         alt=""
         className="absolute inset-0 hidden size-full object-cover dark:block"
       />
-      <div className="absolute inset-x-0 bottom-0 p-6">
+      <div className="absolute inset-x-0 bottom-0 p-6 [text-box:trim-both_cap_alphabetic]">
         <Value value={value} caption={caption} />
       </div>
     </div>

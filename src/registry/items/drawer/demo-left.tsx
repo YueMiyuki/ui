@@ -40,7 +40,7 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void }
         onNavigate();
       }}
       className={cn(
-        "flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm text-foreground outline-none select-none",
+        "flex h-9 items-center gap-3 rounded-lg ps-2 pe-2.5 text-sm text-foreground outline-none select-none",
         "transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring",
         item.current ? "bg-brand-soft font-medium" : "hover:bg-accent",
       )}

@@ -417,7 +417,7 @@ export function TeaShop({ image, className, ...props }: TeaShopProps) {
             onPress={openCart}
             aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
             iconStart={<ShoppingBag />}
-            className="px-2.5 sm:px-3.5"
+            className="ps-2 pe-2.5 sm:ps-3 sm:pe-3.5"
           >
             <span className="hidden sm:inline">Cart</span>
             <motion.span
@@ -529,7 +529,7 @@ export function TeaShop({ image, className, ...props }: TeaShopProps) {
                 </ul>
               ) : (
                 <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl bg-muted px-6 py-14 text-center">
-                  <p className="font-medium">No teas match those filters</p>
+                  <p className="font-medium [text-box:trim-start_cap_alphabetic]">No teas match those filters</p>
                   <p className="max-w-sm text-sm text-muted-foreground">
                     Try a different harvest or price, or clear the filters to see all twelve.
                   </p>
@@ -552,8 +552,12 @@ export function TeaShop({ image, className, ...props }: TeaShopProps) {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-8 text-[13px] text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <p>Yukimi Tea · 3-8 Ōmachi, Murakami, Niigata</p>
-          <p>Free shipping in Japan on orders over {yen(FREE_SHIPPING)}</p>
+          <p className="[text-box:trim-start_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            Yukimi Tea · 3-8 Ōmachi, Murakami, Niigata
+          </p>
+          <p className="[text-box:trim-end_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            Free shipping in Japan on orders over {yen(FREE_SHIPPING)}
+          </p>
         </div>
       </footer>
 
@@ -724,7 +728,7 @@ function Hero({
             How to brew it
           </Button>
         </div>
-        <p className="mt-5 text-[13px] text-muted-foreground tabular-nums">
+        <p className="mt-5 text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
           {tea.grams} g · 70 °C · 60 seconds · 640 bags this year
         </p>
       </div>
@@ -926,7 +930,7 @@ function ProductView({
               value={qty}
               onChange={(v) => setQty(Number.isNaN(v) ? 1 : v)}
               size="lg"
-              className="w-32 shrink-0"
+              className="w-32 shrink-0 [&>label]:[text-box:trim-start_cap_alphabetic]"
             />
             <Button size="lg" onPress={() => onAdd(qty)} className="min-w-0 flex-1">
               Add to cart · {yen(tea.price * qty)}
@@ -998,10 +1002,13 @@ function BrewingGuide({ tea }: { tea: Tea }) {
       className="mt-10 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="tea-shop-brew" className="font-display text-xl font-semibold tracking-[-0.02em]">
+        <h2
+          id="tea-shop-brew"
+          className="font-display text-xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+        >
           How to brew it
         </h2>
-        <p className="text-[13px] text-muted-foreground tabular-nums">
+        <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
           Ours: {tea.temp} °C, {steep(tea.seconds)}
         </p>
       </div>
@@ -1160,9 +1167,9 @@ function CartView({
         )}
       </DrawerBody>
       {cart.length > 0 ? (
-        <DrawerFooter className="flex-col items-stretch gap-0 border-t border-border">
+        <DrawerFooter className="flex-col items-stretch gap-0 border-t border-border pt-5">
           <div className="mb-4 flex flex-col gap-2">
-            <p className="text-[13px] text-muted-foreground tabular-nums">
+            <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
               {toFree > 0 ? `Add ${yen(toFree)} more for free shipping` : "Your order ships free"}
             </p>
             <span className="relative h-1.5 overflow-hidden rounded-full bg-muted ring-1 ring-inset ring-border">
@@ -1192,7 +1199,9 @@ function CartView({
           <Button size="lg" isPending={paying} onPress={onPay} className="mt-4 w-full">
             Pay {yen(total)}
           </Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">Charged to the card ending {CARD}</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+            Charged to the card ending {CARD}
+          </p>
         </DrawerFooter>
       ) : null}
     </>

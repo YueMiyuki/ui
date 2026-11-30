@@ -5,7 +5,8 @@
   "demos": [
     { "name": "default", "title": "Underline" },
     { "name": "pill", "title": "Pill" },
-    { "name": "vertical", "title": "Vertical" }
+    { "name": "vertical", "title": "Vertical" },
+    { "name": "preload", "title": "Preload on aim" }
   ],
   "preview": { "layout": "center", "height": 260 },
   "props": [
@@ -34,6 +35,16 @@
           "name": "onSelectionChange",
           "type": "(key: Key) => void",
           "description": "Called when another tab is chosen."
+        },
+        {
+          "name": "onAim",
+          "type": "(key: Key) => void",
+          "description": "Called with a tab's key when the pointer heads for it, usually 80 to 150 milliseconds before it arrives, and when the tab takes keyboard focus. Start loading its panel here. Not called for the current tab or a disabled one. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "(key: Key) => void",
+          "description": "Called with the same key when the pointer turns away, or focus moves on, without the tab being chosen."
         },
         {
           "name": "keyboardActivation",

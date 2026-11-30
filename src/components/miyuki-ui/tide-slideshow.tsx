@@ -7,6 +7,8 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,16 +17,19 @@ import {
 } from "react";
 import { IconButton } from "@/components/miyuki-ui/icon-button";
 import { MorphIcon, morphIcons } from "@/components/miyuki-ui/path-morph";
+import { usePointerLanding, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type TideSlideshowImage = string | { src: string; alt?: string };
 export type TideSlideshowDirection = "up" | "left" | "right";
+export type TideSlideshowPause = "landing" | "hover" | "none";
 
 export interface TideSlideshowProps extends Omit<ComponentProps<"section">, "children"> {
   images: TideSlideshowImage[];
   children?: ReactNode;
   autoplay?: boolean;
   interval?: number;
+  pauseOn?: TideSlideshowPause;
   direction?: TideSlideshowDirection;
   overlay?: boolean;
   contentClassName?: string;
@@ -46,6 +51,32 @@ interface Wash {
 
 const WASH_MS = 1150;
 const QUICK_MS = 760;
+
+function useLanded(ref: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [landed, setLanded] = useState(false);
+  const over = () => !!ref.current?.matches(":hover");
+  usePointerLanding(ref, {
+    disabled: !enabled,
+    onLand: () => setLanded(true),
+    onLeave: () => {
+      if (!over()) setLanded(false);
+    },
+  });
+  usePointerMotion({
+    disabled: !enabled,
+    onRest: () => {
+      if (over()) setLanded(true);
+    },
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const leave = () => setLanded(false);
+    el.addEventListener("pointerleave", leave);
+    return () => el.removeEventListener("pointerleave", leave);
+  }, [ref, enabled]);
+  return enabled && landed;
+}
 
 const fmt = (v: number) => (Math.round(v * 10000) / 10000).toString();
 
@@ -91,6 +122,7 @@ export function TideSlideshow({
   children,
   autoplay = true,
   interval = 5000,
+  pauseOn = "landing",
   direction = "up",
   overlay = true,
   contentClassName,
@@ -100,10 +132,20 @@ export function TideSlideshow({
   onKeyDown,
   onPointerDown,
   onPointerUp,
+  ref,
   "aria-label": ariaLabel = "Slideshow",
   ...props
 }: TideSlideshowProps) {
   const reduced = useReducedMotion() ?? false;
+  const root = useRef<HTMLElement | null>(null);
+  const setRoot = useCallback(
+    (el: HTMLElement | null) => {
+      root.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
   const clipId = `miyuki-tide-slideshow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const clip = useRef<SVGPathElement>(null);
   const foam = useRef<SVGPathElement>(null);
@@ -116,6 +158,7 @@ export function TideSlideshow({
   const count = images.length;
   const target = wash?.to ?? current;
   const running = autoplay && !reduced && !stopped && count > 1;
+  const landed = useLanded(root, running && pauseOn === "landing");
 
   const slides = images.map((image) => (typeof image === "string" ? { src: image, alt: "" } : { alt: "", ...image }));
   const slideLabel = labels?.slide ?? ((i: number, n: number) => `${i + 1} of ${n}`);
@@ -184,9 +227,11 @@ export function TideSlideshow({
   return (
     <section
       {...props}
+      ref={setRoot}
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       data-stopped={!running || undefined}
+      data-landed={landed || undefined}
       onKeyDown={handleKeyDown}
       onPointerDown={(e) => {
         onPointerDown?.(e);
@@ -319,7 +364,9 @@ export function TideSlideshow({
                         className={cn(
                           "absolute inset-0 origin-left rounded-full bg-brand",
                           "animate-[miyuki-tide-slideshow-fill_var(--miyuki-tide-slideshow-interval)_linear_forwards]",
-                          "group-hover/slider:[animation-play-state:paused] group-focus-within/slider:[animation-play-state:paused]",
+                          pauseOn === "hover" && "group-hover/slider:[animation-play-state:paused]",
+                          pauseOn === "landing" && "group-data-[landed]/slider:[animation-play-state:paused]",
+                          "group-focus-within/slider:[animation-play-state:paused]",
                         )}
                         style={{ "--miyuki-tide-slideshow-interval": `${interval}ms` } as CSSProperties}
                         onAnimationEnd={() => go(target + 1, false)}

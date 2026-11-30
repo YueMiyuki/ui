@@ -15,7 +15,7 @@ const shortcuts = [
 
 export default function KbdDemo() {
   return (
-    <section className="w-full max-w-sm rounded-xl border border-border bg-card px-5 pt-4 pb-2 shadow-sm">
+    <section className="w-full max-w-sm rounded-xl border border-border bg-card px-5 pt-5 pb-2 shadow-sm [text-box:trim-start_cap_alphabetic]">
       <h3 className="text-sm font-medium text-foreground">Keyboard shortcuts</h3>
       <ul className="mt-2 divide-y divide-border">
         {shortcuts.map((shortcut) => (

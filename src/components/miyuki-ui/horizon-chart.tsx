@@ -190,8 +190,8 @@ export function HorizonChart({
     ...Array.from({ length: folds }, (_, k) => ({ color: shade(k, 0), low: k * band })),
   ];
   const legend = (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <p className="text-[13px] leading-5 text-muted-foreground">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4.5">
+      <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
         Each shade is {fmtStep(band)}; below in red, above in blue
       </p>
       <div aria-hidden="true" className="flex flex-col gap-1">
@@ -208,7 +208,7 @@ export function HorizonChart({
             />
           ))}
         </div>
-        <div className="relative h-3 text-[11px] leading-none text-muted-foreground tabular-nums">
+        <div className="relative h-2.5 text-[11px] leading-none text-muted-foreground tabular-nums">
           {Array.from({ length: folds * 2 + 1 }, (_, k) => k - folds)
             .filter((k) => folds <= 4 || k % Math.ceil(folds / 3) === 0 || Math.abs(k) === folds)
             .map((k) => (

@@ -40,7 +40,7 @@ function Review({ quote }: { quote: Quote }) {
   const person = people.find((p) => p.name === quote.name);
   return (
     <figure className="flex w-80 flex-col justify-between gap-5 rounded-xl border border-border bg-card p-5 shadow-sm">
-      <blockquote className="text-sm/6 text-pretty">{quote.text}</blockquote>
+      <blockquote className="text-sm/6 text-pretty [text-box:trim-start_cap_alphabetic]">{quote.text}</blockquote>
       <figcaption className="flex items-center gap-3">
         {person ? <img src={person.avatar} alt="" className="size-8 rounded-full" /> : null}
         <span className="min-w-0 leading-tight">

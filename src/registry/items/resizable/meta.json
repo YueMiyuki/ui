@@ -1,0 +1,134 @@
+{
+  "name": "Resizable",
+  "category": "layout",
+  "description": "Panels side by side or stacked, with handles you drag, flick or move from the keyboard to share out the space.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "vertical",
+      "title": "Vertical"
+    },
+    {
+      "name": "nested",
+      "title": "Nested groups"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "ResizableGroup",
+      "props": [
+        {
+          "name": "direction",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "Panels side by side, or stacked from top to bottom."
+        },
+        {
+          "name": "onLayout",
+          "type": "(sizes: number[]) => void",
+          "description": "Called with every panel's size, in per cent and in order, when a drag, flick or key press has settled."
+        },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "A slow drag moves the handle by less than the pointer, so a size can be set exactly. A number sets the lowest gain (0.3 by default); false keeps every drag one to one."
+        },
+        {
+          "name": "flick",
+          "type": "boolean",
+          "default": "true",
+          "description": "Releasing a handle while it still moves faster than 900 pixels per second toward a collapsible panel collapses it, and a flick away from a collapsed panel restores it. The panel travels there on a spring that carries the release speed."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "ResizablePanel and ResizableHandle elements, alternating, as direct children."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The group fills its container. Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "ResizablePanel",
+      "props": [
+        {
+          "name": "defaultSize",
+          "type": "number",
+          "description": "Starting size in per cent of the group. Panels without one share what is left equally."
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "default": "10",
+          "description": "Smallest size in per cent. When a panel reaches it, the next panel along gives instead."
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "default": "100",
+          "description": "Largest size in per cent."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the panel collapses when dragged well past its minimum size, flicked, or toggled with Enter on a neighbouring handle."
+        },
+        {
+          "name": "collapsedSize",
+          "type": "number",
+          "default": "0",
+          "description": "Size in per cent when collapsed. At 0 the panel's content is inert."
+        },
+        {
+          "name": "onCollapse",
+          "type": "() => void",
+          "description": "Called when the panel collapses."
+        },
+        {
+          "name": "onExpand",
+          "type": "() => void",
+          "description": "Called when the panel opens again from collapsed."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The panel clips its content. Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "ResizableHandle",
+      "props": [
+        {
+          "name": "withGrip",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows the grip pill at rest as well as under the pointer, so the handle is easy to find."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Resize\"",
+          "description": "Accessible name for the separator. Arrow keys move it 2% (10% with Shift), Home and End go to the limits, Enter collapses or restores a collapsible neighbour, and a double press resets both neighbours to their default sizes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

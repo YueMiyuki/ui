@@ -28,8 +28,8 @@ function Card({ trip, look }: { trip: (typeof trips)[number]; look: typeof plain
         look.card,
       )}
     >
-      <span className="text-sm font-medium">{trip.name}</span>
-      <span className="mt-0.5 text-[13px] text-muted-foreground">{trip.line}</span>
+      <span className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">{trip.name}</span>
+      <span className="mt-0.5 text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">{trip.line}</span>
       <span
         className={cn(
           "mt-3 translate-y-1 text-xs font-medium text-brand-strong opacity-0 transition-[translate,opacity] duration-200 ease-in-out motion-reduce:translate-y-0",

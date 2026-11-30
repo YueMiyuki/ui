@@ -11,7 +11,7 @@ export default function ShakeRevealDemo() {
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <ShakeReveal className="w-full">
         <div className="rounded-2xl border border-border bg-card shadow-sm">
-          <div className="px-5 pt-5 pb-4">
+          <div className="px-5 pt-5 pb-4 [text-box:trim-start_cap_alphabetic]">
             <h3 className="text-base font-semibold text-foreground">Station alerts</h3>
             <p className="mt-1 text-[13px] text-muted-foreground">
               What the Hakuba weather station tells you, and when.

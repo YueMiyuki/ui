@@ -53,7 +53,9 @@ export default function EdgeGlintDemo() {
           <Icon className="size-5 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
           <div className="mt-6">
             <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted-foreground">{text}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+              {text}
+            </p>
           </div>
         </article>
       ))}

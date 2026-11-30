@@ -38,8 +38,10 @@ export default function IconTogglesDemo() {
           className="h-[150px] w-full object-cover"
         />
         <div className="flex flex-col gap-1.5 p-5">
-          <h3 className="text-[15px] font-semibold text-foreground">Kurobishi ridge, north face</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <h3 className="text-[15px] font-semibold text-foreground [text-box:trim-start_cap_alphabetic]">
+            Kurobishi ridge, north face
+          </h3>
+          <p className="text-sm leading-relaxed text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             Firm crust above 1,800 m with 14 cm of new snow on the lee slopes. The upper traverse is open; take the
             lower trail back if the wind picks up after noon.
           </p>

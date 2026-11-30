@@ -1,7 +1,8 @@
 {
   "name": "Number Field",
   "category": "inputs",
-  "description": "A numeric field with stepper buttons, number formatting and limits.",
+  "description": "A numeric field with stepper buttons, a label you can drag to scrub the value, number formatting and limits.",
+  "demos": [{ "name": "default", "title": "Default" }, { "name": "scrub", "title": "Scrub" }],
   "preview": { "layout": "center", "height": 220 },
   "props": [
     {
@@ -50,7 +51,7 @@
         {
           "name": "onChange",
           "type": "(value: number) => void",
-          "description": "Called when the value is committed: on step, blur or Enter."
+          "description": "Called when the value is committed: on step, scrub, blur or Enter."
         },
         { "name": "placeholder", "type": "string", "description": "Hint shown while the field is empty." },
         {
@@ -65,6 +66,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Hides the steppers and shows the value on a muted fill."
+        },
+        {
+          "name": "scrub",
+          "type": "boolean",
+          "default": "true",
+          "description": "Lets a mouse or pen drag the label sideways to change the value: below 120 px/s every 8 pixels is one step, above 600 px/s every 8 pixels is ten, smooth in between. Shift multiplies by ten, Alt divides by ten, and the value stays within minValue and maxValue. A press without a drag focuses the field; touch is left alone."
         },
         { "name": "fieldClassName", "type": "string", "description": "Extra classes for the outlined box." },
         {

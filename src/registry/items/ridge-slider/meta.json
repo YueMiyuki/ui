@@ -50,6 +50,12 @@
           "description": "Altitude in metres at height 1."
         },
         {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control while dragging: a slow drag moves the value by a fraction of the pointer's travel and a quick one moves it one to one, with fine ticks along the foot of the ridge while it is engaged. A number sets the lowest gain; false turns it off."
+        },
+        {
           "name": "isDisabled",
           "type": "boolean",
           "default": "false",

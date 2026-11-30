@@ -46,7 +46,7 @@ export default function TiltInPanelDemo() {
 
       <section className="mx-auto grid max-w-5xl gap-8 px-6 pb-24 sm:grid-cols-3">
         {days.map(([title, text]) => (
-          <div key={title}>
+          <div key={title} className="last:[text-box:trim-end_cap_alphabetic] sm:[text-box:trim-end_cap_alphabetic]">
             <h2 className="text-sm font-semibold">{title}</h2>
             <p className="mt-1.5 text-sm/6 text-muted-foreground">{text}</p>
           </div>

@@ -71,7 +71,7 @@ export default function CardLinkedDemo() {
                 </ToggleButton>
               </CardAction>
             </CardHeader>
-            <CardFooter className="mt-auto text-xs text-muted-foreground">
+            <CardFooter className="mt-auto text-xs text-muted-foreground *:[text-box:trim-end_cap_alphabetic]">
               <time>{article.date}</time>
               <span aria-hidden="true">·</span>
               <span>{article.minutes} min read</span>

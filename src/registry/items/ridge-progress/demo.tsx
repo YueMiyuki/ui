@@ -40,7 +40,7 @@ export default function RidgeProgressDemo() {
   return (
     <>
       <RidgeProgress seed="yotei" />
-      <article className="mx-auto w-full max-w-2xl px-5 pt-16 pb-24 sm:px-8">
+      <article className="mx-auto w-full max-w-2xl px-5 pt-16 pb-24 [text-box:trim-both_cap_alphabetic] sm:px-8">
         <p className="text-[13px] text-muted-foreground">Route notes · Mount Yōtei</p>
         <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
           Yōtei in a day, by the Makkari trail

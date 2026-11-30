@@ -79,15 +79,15 @@ const items = huts.map((hut) => ({
   content: (
     <>
       <p className="text-sm/6 text-muted-foreground">{hut.about}</p>
-      <dl className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-muted px-4 py-3.5">
+      <dl className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-muted p-4">
         {[
           ["Altitude", hut.altitude],
           ["Beds", hut.beds],
           ["Open", hut.open],
         ].map(([term, value]) => (
           <div key={term} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{term}</dt>
-            <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
+            <dt className="text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">{term}</dt>
+            <dd className="mt-0.5 text-sm font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">{value}</dd>
           </div>
         ))}
       </dl>

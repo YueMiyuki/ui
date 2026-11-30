@@ -1,0 +1,172 @@
+{
+  "name": "Toolbar",
+  "category": "buttons",
+  "description": "A row of controls that is one stop for the keyboard, with toggle buttons that stay pressed and fill with water when on.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Text formatting"
+    },
+    {
+      "name": "vertical",
+      "title": "Vertical"
+    },
+    {
+      "name": "toggle",
+      "title": "Toggle sizes"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 380
+  },
+  "props": [
+    {
+      "component": "Toolbar",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "Lays the controls out in a row or a column. The arrow keys follow it."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the toolbar."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Toggles, ToggleGroups, ToolbarGroups, ToolbarSeparators and any other buttons. Toggles inside default to the small size."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Also accepts every other prop of the react-aria-components Toolbar."
+        }
+      ]
+    },
+    {
+      "component": "ToolbarGroup",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the group."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "ToolbarSeparator",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the line, which always runs across the toolbar."
+        }
+      ]
+    },
+    {
+      "component": "Toggle",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Icon before the label. Without a label the toggle is a square and needs an aria-label."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The label."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\", or \"sm\" in a Toolbar",
+          "description": "Height 32, 36 or 44 pixels."
+        },
+        {
+          "name": "isSelected",
+          "type": "boolean",
+          "description": "Whether the toggle is on (controlled)."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the toggle starts on (uncontrolled)."
+        },
+        {
+          "name": "onChange",
+          "type": "(isSelected: boolean) => void",
+          "description": "Called when the toggle turns on or off."
+        },
+        {
+          "name": "id",
+          "type": "Key",
+          "description": "Identifies the toggle in its ToggleGroup's selectedKeys."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the toggle."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra class names, merged with cn(). Also accepts every other prop of the react-aria-components ToggleButton."
+        }
+      ]
+    },
+    {
+      "component": "ToggleGroup",
+      "props": [
+        {
+          "name": "selectionMode",
+          "type": "\"single\" | \"multiple\"",
+          "default": "\"single\"",
+          "description": "Single works like a set of radio buttons, multiple lets any number be on."
+        },
+        {
+          "name": "selectedKeys",
+          "type": "Iterable<Key>",
+          "description": "The ids of the toggles that are on (controlled). Use defaultSelectedKeys when uncontrolled."
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "(keys: Set<Key>) => void",
+          "description": "Called when toggles turn on or off."
+        },
+        {
+          "name": "disallowEmptySelection",
+          "type": "boolean",
+          "default": "false",
+          "description": "Keeps at least one toggle on."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "description": "Size for every toggle in the group."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables every toggle in the group."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the group."
+        }
+      ]
+    }
+  ]
+}

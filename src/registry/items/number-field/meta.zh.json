@@ -1,9 +1,10 @@
 {
-  "source": "4d5850ab",
+  "source": "0db0f956",
   "name": "数字输入框",
-  "description": "带步进按钮、数字格式化和取值范围限制的数字输入框。",
+  "description": "带步进按钮、可拖动标签调节数值、支持数字格式化和取值范围限制的数字输入框。",
   "demos": {
-    "default": "默认"
+    "default": "默认",
+    "scrub": "拖动调节"
   },
   "props": {
     "NumberField": {
@@ -17,11 +18,12 @@
       "formatOptions": "值的显示方式：货币、百分比、单位、小数位数。",
       "value": "值（受控）。",
       "defaultValue": "初始值（非受控）。",
-      "onChange": "值被提交时调用：步进、失去焦点或按下 Enter 时。",
+      "onChange": "值被提交时调用：步进、拖动调节、失去焦点或按下 Enter 时。",
       "placeholder": "输入框为空时显示的提示。",
       "isInvalid": "显示山茶红边框和错误信息。",
       "isDisabled": "禁用输入框。",
       "isReadOnly": "隐藏步进按钮，并以弱化的填充色显示值。",
+      "scrub": "允许用鼠标或触控笔左右拖动标签来改变值：速度低于 120 px/s 时每 8 像素为一个步长，高于 600 px/s 时每 8 像素为十个步长，两者之间平滑过渡。按住 Shift 时乘以十，按住 Alt 时除以十，值始终保持在 minValue 和 maxValue 之间。按下而不拖动会聚焦输入框；触摸操作不受影响。",
       "fieldClassName": "带边框外框的额外类名。",
       "className": "根元素的额外类名。也接受 react-aria-components 中 NumberField 的其他所有属性。"
     }

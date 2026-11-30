@@ -123,17 +123,32 @@ function Row({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 py-5 first:pt-0",
+        "group/row flex flex-col gap-3 py-5 first:pt-0",
         !wide && "@xl:flex-row @xl:items-start @xl:justify-between @xl:gap-8",
       )}
     >
       <div className={cn("min-w-0", !wide && "@xl:max-w-[20rem]")}>
         <p className="flex flex-wrap items-center gap-x-2 text-sm leading-5 font-medium text-foreground">
-          {title}
+          <span
+            className={
+              wide
+                ? "group-not-first/row:[text-box:trim-start_cap_alphabetic]"
+                : "@max-xl:group-not-first/row:[text-box:trim-start_cap_alphabetic]"
+            }
+          >
+            {title}
+          </span>
           <SavedNote show={Boolean(saved)} />
         </p>
         {description != null && (
-          <p className="mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground">{description}</p>
+          <p
+            className={cn(
+              "mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground",
+              !wide && "@xl:[text-box:trim-end_cap_alphabetic]",
+            )}
+          >
+            {description}
+          </p>
         )}
       </div>
       <div className={cn("min-w-0", !wide && "@xl:w-64 @xl:shrink-0")}>{children}</div>
@@ -352,7 +367,7 @@ function SectionContent({ section }: { section: SettingsSectionId }) {
             onEffort={(e) => change("defaultEffort", e, "model")}
             placement="bottom start"
             showEffort
-            triggerClassName="h-9 w-full justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-xs data-[hovered]:border-border-strong data-[hovered]:bg-card"
+            triggerClassName="h-9 w-full justify-between rounded-lg border border-input bg-card ps-3 pe-2.5 text-sm text-foreground shadow-xs data-[hovered]:border-border-strong data-[hovered]:bg-card"
           />
         </Row>
       </div>
@@ -392,7 +407,7 @@ function SectionContent({ section }: { section: SettingsSectionId }) {
               onChange={(v) => change("compactAt", Array.isArray(v) ? v[0] : v)}
               formatOptions={{ style: "unit", unit: "percent" }}
             />
-            <div className="mt-1 flex justify-between text-xs text-muted-foreground tabular-nums">
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground tabular-nums [&>span]:[text-box:trim-end_cap_alphabetic]">
               <span>70%</span>
               <span>95%</span>
             </div>
@@ -599,7 +614,7 @@ export const SettingsPage = memo(function SettingsPage({
                       aria-current={current ? "page" : undefined}
                       onClick={() => onSection(s.id)}
                       className={cn(
-                        "relative flex h-8 w-full cursor-default items-center gap-2.5 rounded-lg px-2.5 text-start text-sm font-medium outline-none select-none",
+                        "relative flex h-8 w-full cursor-default items-center gap-2.5 rounded-lg ps-2 pe-2.5 text-start text-sm font-medium outline-none select-none",
                         "transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring",
                         current ? "text-brand-strong" : "text-foreground hover:bg-accent/60",
                       )}

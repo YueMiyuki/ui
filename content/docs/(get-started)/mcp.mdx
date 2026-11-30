@@ -1,0 +1,73 @@
+---
+title: MCP server
+description: Let a coding agent browse the catalogue and install components through the shadcn MCP server.
+---
+
+The shadcn CLI includes a Model Context Protocol server. Connect your coding agent to it, and the agent can browse the miyuki-ui catalogue, search it and install components for you.
+
+It runs on your machine and reads the registries in your `components.json`, so there is nothing to sign up for.
+
+## Add the registry
+
+The server only sees the registries your project lists. If `@miyuki-ui` is not in `components.json` yet, add it:
+
+<RegistryAdd />
+
+[Using the shadcn CLI](/docs/shadcn-cli) shows the entry this writes.
+
+## Connect your agent
+
+Run this in your project and choose your client when asked:
+
+```npm
+npx shadcn@latest mcp init
+```
+
+Or name the client:
+
+```npm
+npx shadcn@latest mcp init --client claude
+```
+
+The command adds `shadcn` to your dev dependencies and writes the server entry to the file your client reads.
+
+| Client | `--client` | File |
+| --- | --- | --- |
+| Claude Code | `claude` | `.mcp.json` |
+| Cursor | `cursor` | `.cursor/mcp.json` |
+| VS Code | `vscode` | `.vscode/mcp.json` |
+| OpenCode | `opencode` | `opencode.json` |
+| Codex | `codex` | None. It prints the lines to add to `~/.codex/config.toml`. |
+
+Restart the client and it is ready. Some clients ask you to approve or switch on a new server first.
+
+### By hand
+
+For any other client, register a server that runs `npx shadcn@latest mcp` in your project folder. Most clients take an entry like this:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+```
+
+## What the agent can do
+
+- List the registries in your project.
+- List every item in `@miyuki-ui`, with its description.
+- Search the catalogue by name or description.
+- Look up an item's type and the packages it needs.
+- Give the command that installs a component, and run it.
+
+It does not return prop tables or examples. Those are on each component's page. Once a component is installed, its source is in `components/miyuki-ui/` for the agent to read.
+
+## Try it
+
+- Show me the components in the miyuki-ui registry.
+- Find a date picker in @miyuki-ui and add it to this project.
+- Add the button and northern-lights components from @miyuki-ui, then use the button in the header.

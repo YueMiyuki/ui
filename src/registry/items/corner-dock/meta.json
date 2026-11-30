@@ -1,0 +1,81 @@
+{
+  "name": "Corner Dock",
+  "category": "layout",
+  "original": true,
+  "description": "A floating panel you throw toward a corner: it flies the way it was heading and docks there.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "handle",
+      "title": "Drag handle"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 460
+  },
+  "props": [
+    {
+      "component": "CornerDock",
+      "props": [
+        {
+          "name": "corner",
+          "type": "\"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"",
+          "description": "The corner it is docked in, when controlled."
+        },
+        {
+          "name": "defaultCorner",
+          "type": "\"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"",
+          "default": "\"bottom-right\"",
+          "description": "The corner to start in when uncontrolled."
+        },
+        {
+          "name": "onCornerChange",
+          "type": "(corner: CornerDockCorner) => void",
+          "description": "Called with the new corner when a throw, a drag or an arrow key docks the panel somewhere else."
+        },
+        {
+          "name": "corners",
+          "type": "CornerDockCorner[]",
+          "default": "[\"top-left\", \"top-right\", \"bottom-left\", \"bottom-right\"]",
+          "description": "The corners it may dock in. A corner outside the list moves to the nearest one inside it."
+        },
+        {
+          "name": "inset",
+          "type": "number",
+          "default": "16",
+          "description": "Distance in pixels between the panel and the edges of the area."
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "description": "A CSS selector for the part of the panel that takes the drag, such as its header. Without it the whole panel drags. Buttons, links and fields inside the part that drags stay pressable."
+        },
+        {
+          "name": "throwable",
+          "type": "boolean",
+          "default": "true",
+          "description": "The panel lands in the corner nearest the point it would coast to: where it was let go plus its speed times 0.18 seconds, measured from the drag itself. Off, speed is ignored and it lands in the corner nearest where it was let go."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Accessible name for the panel. It is read as a movable panel; the arrow keys dock it in the next corner that way, and where it lands is announced."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). The panel is absolutely positioned in its nearest positioned ancestor, worked out from its corner and inset so it stays docked when the area changes size, and carries data-corner. While it is dragged it leans with its sideways speed, and dashed outlines of its size show each allowed corner, the one it would land in drawn in water. Under reduced motion it does not lean and moves with a 150ms fade. Other div props are passed through."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Content of the panel."
+        }
+      ]
+    }
+  ]
+}

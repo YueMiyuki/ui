@@ -1,0 +1,60 @@
+{
+  "name": "Halftone Wave",
+  "category": "layout",
+  "description": "A wrapper whose content changes behind a wave of halftone dots that spreads from where you pressed.",
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "HalftoneWave",
+      "props": [
+        {
+          "name": "swapKey",
+          "type": "Key",
+          "description": "Identifies the content being shown. Changing it plays the wave and replaces the children; the old children stay mounted, inert and hidden from assistive technology, until the wave has passed."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The current content. Updates that keep the same swapKey show straight away."
+        },
+        {
+          "name": "origin",
+          "type": "\"press\" | { x: number; y: number }",
+          "default": "\"press\"",
+          "description": "Where the wave starts. \"press\" uses the last place pressed inside the wrapper, or the centre of the focused element when the change came from the keyboard, and the wrapper's centre when there was no press. A point is in the wrapper's own pixels from its top left corner."
+        },
+        {
+          "name": "colors",
+          "type": "string[]",
+          "default": "[\"var(--brand)\", \"var(--chart-2)\", \"var(--chart-3)\"]",
+          "description": "Colours of the wave's dots, from the leading edge to the tail. Any CSS colour or variable."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "900",
+          "description": "Milliseconds the front takes to pass the farthest corner."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "default": "6",
+          "description": "Distance between dots in pixels."
+        },
+        {
+          "name": "onDone",
+          "type": "() => void",
+          "description": "Called when a wave has played to the end and the old children are gone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the wrapper, which can be the surface itself. Its height follows the new content on a spring. Other div props are passed through. With reduced motion the content cross-fades in 150ms instead."
+        }
+      ]
+    }
+  ]
+}

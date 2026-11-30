@@ -29,7 +29,7 @@ export default function PageDotsTowns() {
   return (
     <div className="flex w-full max-w-[380px] flex-col gap-5 rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex min-h-[64px] flex-col gap-1" aria-live="polite">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">
           Post town {index + 1} of {towns.length}
         </span>
         <span className="text-base font-semibold text-foreground">{town.name}</span>

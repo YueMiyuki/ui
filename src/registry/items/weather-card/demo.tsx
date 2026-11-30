@@ -34,7 +34,7 @@ export default function WeatherCardDemo() {
   return (
     <div className="flex w-full max-w-[24rem] flex-col items-center gap-5">
       <WeatherCard condition={condition} night={night} className="w-full">
-        <p className="text-sm font-medium">Hakuba</p>
+        <p className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">Hakuba</p>
         <p className="mt-1 font-display text-7xl leading-none font-semibold tracking-[-0.04em] tabular-nums">
           {now.temp}
         </p>

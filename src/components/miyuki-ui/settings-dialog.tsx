@@ -157,7 +157,7 @@ function Row({ label, description, icon, children }: RowProps) {
             {icon}
           </span>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 [text-box:trim-both_cap_alphabetic]">
           <p id={`${id}-label`} className="text-sm leading-5 font-medium text-foreground">
             {label}
           </p>
@@ -212,7 +212,7 @@ function PlanCard({ plan, onUpgrade }: { plan: SettingsPlan; onUpgrade?: () => v
         />
       )}
       <div className="relative p-5">
-        <p className="text-[13px] leading-5 text-muted-foreground">Current plan</p>
+        <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">Current plan</p>
         <p className="mt-0.5 font-display text-xl leading-7 font-semibold tracking-[-0.01em] text-foreground">
           {plan.name}
         </p>
@@ -515,7 +515,9 @@ export function SettingsDialog({
         className="min-h-0 flex-1 gap-0"
       >
         <div className="flex w-14 shrink-0 flex-col border-e border-border bg-muted/50 p-2 sm:w-52 sm:p-3">
-          <ModalTitle className="px-2.5 pt-2.5 pb-4 text-base leading-6 max-sm:sr-only">Settings</ModalTitle>
+          <ModalTitle className="px-2.5 pt-2.5 pb-4 text-base leading-6 max-sm:sr-only sm:[text-box:trim-start_cap_alphabetic]">
+            Settings
+          </ModalTitle>
           <TabList aria-label="Sections" className="w-full self-stretch rounded-none bg-transparent p-0">
             {sections.map((s) => (
               <Tab key={s.id} id={s.id} className="h-9 justify-start px-2.5 max-sm:justify-center max-sm:px-0">
@@ -528,7 +530,9 @@ export function SettingsDialog({
         {sections.map((s) => (
           <TabPanel key={s.id} id={s.id} className="flex min-h-0 flex-col rounded-none">
             <div className="shrink-0 px-6 pt-6 pe-14 pb-2 max-sm:px-5">
-              <h3 className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground">{s.label}</h3>
+              <h3 className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground [text-box:trim-start_cap_alphabetic]">
+                {s.label}
+              </h3>
               <p className="text-sm leading-[22px] text-muted-foreground">{s.description}</p>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-3 pb-6 max-sm:px-5">

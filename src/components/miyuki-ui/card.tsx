@@ -44,20 +44,22 @@ const spacing: Record<CardSize, { root: string; x: string; media: string; footer
     x: "px-4",
     media: "first:-mt-4 last:-mb-4 not-last:mb-1",
     footer: "-mb-1 pt-3",
-    badge: "end-4 top-4",
+    badge: "end-4 top-4 group-has-[>[data-slot=card-header]:first-child]/card:top-3",
   },
   md: {
     root: "gap-4 py-6",
     x: "px-6",
     media: "first:-mt-6 last:-mb-6 not-last:mb-2",
     footer: "-mb-2 pt-4",
-    badge: "end-6 top-6",
+    badge: "end-6 top-6 group-has-[>[data-slot=card-header]:first-child]/card:top-5",
   },
 };
 
 const base = cn(
   "group/card relative flex flex-col overflow-clip rounded-xl border text-card-foreground",
   "transition-[border-color,box-shadow,background-color] duration-200 ease-settle",
+  "[&>[data-slot=card-header]:first-child:not(:has([data-slot=card-action]))>:first-child]:[text-box:trim-start_cap_alphabetic]",
+  "[&>[data-slot=card-content]:is(:last-child,:has(+[data-slot=card-check]:last-child))]:[text-box:trim-end_cap_alphabetic]",
 );
 
 const linkedFocus =

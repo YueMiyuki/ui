@@ -1,7 +1,16 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
-import { createContext, type ReactElement, type ReactNode, type Ref, useContext } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import {
   Collection,
   composeRenderProps,
@@ -22,6 +31,7 @@ import {
   SubmenuTrigger,
   Text,
 } from "react-aria-components";
+import { usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type DropdownItemTone = "default" | "destructive" | "warning";
@@ -104,11 +114,95 @@ export function Dropdown(props: MenuTriggerProps) {
 
 const SubmenuContext = createContext(false);
 const IndicatorContext = createContext<DropdownIndicator | null>(null);
+const AimContext = createContext(true);
+
+function useMenuAim(ref: RefObject<HTMLElement | null>, enabled: boolean) {
+  const held = useRef(false);
+  const miss = useRef(0);
+  const timer = useRef(0);
+
+  const release = (x: number, y: number, wake: boolean) => {
+    window.clearTimeout(timer.current);
+    miss.current = 0;
+    const menu = ref.current;
+    if (!held.current || !menu) return;
+    held.current = false;
+    menu.removeAttribute("data-aim-hold");
+    if (!wake) return;
+    const r = menu.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    document.elementFromPoint(x, y)?.dispatchEvent(
+      new PointerEvent("pointerover", {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        pointerType: "mouse",
+      }),
+    );
+  };
+
+  usePointerMotion({
+    disabled: !enabled,
+    onMove({ x, y, vx, vy, speed }) {
+      window.clearTimeout(timer.current);
+      const menu = ref.current;
+      if (!menu) return;
+      const id = menu.querySelector('[role="menuitem"][aria-expanded="true"]')?.getAttribute("aria-controls");
+      const list = id ? document.getElementById(id) : null;
+      const sub = list?.closest('[data-trigger="SubmenuTrigger"]') ?? list;
+      if (!sub) return release(x, y, true);
+      const m = menu.getBoundingClientRect();
+      if (x < m.left || x > m.right || y < m.top || y > m.bottom) return release(x, y, false);
+      const s = sub.getBoundingClientRect();
+      const after = s.left + s.width / 2 > m.left + m.width / 2;
+      const gap = after ? s.left - x : x - s.right;
+      const toward = after ? vx : -vx;
+      let heading = false;
+      if (speed > 30 && gap > 0 && toward > 0) {
+        const at = y + (vy * gap) / toward;
+        heading = at > s.top - 16 && at < s.bottom + 16;
+      }
+      if (heading) {
+        miss.current = 0;
+        if (held.current) return;
+        held.current = true;
+        menu.setAttribute("data-aim-hold", "");
+      } else if (held.current && ++miss.current > 2) release(x, y, true);
+    },
+    onRest({ x, y }) {
+      if (!held.current) return;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => release(x, y, true), 180);
+    },
+    onLeave() {
+      release(0, 0, false);
+    },
+  });
+
+  useEffect(() => {
+    if (!enabled) return;
+    const swallow = (event: MouseEvent) => {
+      if (!held.current) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      release(event.clientX, event.clientY, true);
+    };
+    window.addEventListener("pointerdown", swallow, true);
+    window.addEventListener("mousedown", swallow, true);
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener("pointerdown", swallow, true);
+      window.removeEventListener("mousedown", swallow, true);
+    };
+  }, [enabled]);
+}
 
 export interface DropdownMenuProps<T>
   extends MenuProps<T>,
     Pick<PopoverProps, "placement" | "offset" | "crossOffset" | "shouldFlip" | "isNonModal"> {
   indicator?: DropdownIndicator;
+  aim?: boolean;
   popoverClassName?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -120,11 +214,22 @@ export function DropdownMenu<T extends object>({
   shouldFlip,
   isNonModal,
   indicator,
+  aim,
   popoverClassName,
   className,
+  ref,
   ...props
 }: DropdownMenuProps<T>) {
   const isSubmenu = useContext(SubmenuContext);
+  const inherited = useContext(AimContext);
+  const aiming = aim ?? inherited;
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useMenuAim(menuRef, aiming);
+  const setRef = (node: HTMLDivElement | null) => {
+    menuRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+  };
   return (
     <>
       <style href="miyuki-dropdown" precedence="miyuki">
@@ -155,12 +260,21 @@ export function DropdownMenu<T extends object>({
         }
       >
         <IndicatorContext value={indicator ?? null}>
-          <Menu
-            {...props}
-            className={composeRenderProps(className, (cls) =>
-              cn("min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none", cls),
-            )}
-          />
+          <AimContext value={aiming}>
+            <Menu
+              {...props}
+              ref={setRef}
+              className={composeRenderProps(className, (cls) =>
+                cn(
+                  "min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none",
+                  aiming
+                    ? "data-[aim-hold]:pointer-events-none! [&:not([data-aim-hold])]:pointer-events-auto!"
+                    : "pointer-events-auto!",
+                  cls,
+                ),
+              )}
+            />
+          </AimContext>
         </IndicatorContext>
       </Popover>
     </>

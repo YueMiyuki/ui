@@ -79,7 +79,7 @@ export interface AccordionItemProps extends Omit<DisclosureProps, "children"> {
 export function AccordionItem({ title, children, headingLevel = 3, className, ...props }: AccordionItemProps) {
   const variant = useContext(VariantContext);
   const separated = variant === "separated";
-  const inset = separated ? "px-4" : "-mx-2 px-2";
+  const inset = separated ? "ps-4 pe-3.5" : "-mx-2 ps-2 pe-1.5";
 
   return (
     <Disclosure
@@ -126,7 +126,7 @@ export function AccordionItem({ title, children, headingLevel = 3, className, ..
               "group-data-[expanded]/item:translate-y-0 group-data-[expanded]/item:opacity-100",
               "group-data-[expanded]/item:delay-[60ms] group-data-[expanded]/item:duration-[240ms] group-data-[expanded]/item:ease-settle",
               "motion-reduce:translate-y-0",
-              separated ? "px-4" : "pe-8",
+              separated ? "px-4 [text-box:trim-end_cap_alphabetic]" : "pe-8",
             )}
           >
             {children}

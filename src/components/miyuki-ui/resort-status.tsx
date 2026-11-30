@@ -483,11 +483,15 @@ function Panel({
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2
           id={`miyuki-resort-status-${title.toLowerCase()}`}
-          className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground"
+          className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground [text-box:trim-start_cap_alphabetic]"
         >
           {title}
         </h2>
-        {meta != null && <div className="text-[13px] leading-5 text-muted-foreground tabular-nums">{meta}</div>}
+        {meta != null && (
+          <div className="text-[13px] leading-5 text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
+            {meta}
+          </div>
+        )}
       </div>
       {children}
     </section>
@@ -600,7 +604,9 @@ export function ResortStatus({
 
           <aside className="flex min-w-0 flex-col gap-6 rounded-2xl bg-muted/70 p-5 sm:p-6 @min-[640px]/main:grid @min-[640px]/main:grid-cols-3 @min-[640px]/main:gap-8 @min-[1000px]/main:col-span-4 @min-[1000px]/main:flex @min-[1000px]/main:gap-6 dark:bg-muted/50 dark:ring-1 dark:ring-border dark:ring-inset">
             <div>
-              <h2 className="text-[13px] leading-5 text-muted-foreground">Hours today</h2>
+              <h2 className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                Hours today
+              </h2>
               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
                 <dt className="text-foreground">Lifts</dt>
                 <dd className="text-end font-medium text-foreground tabular-nums">08:30 – 16:30</dd>
@@ -614,7 +620,9 @@ export function ResortStatus({
               </p>
             </div>
             <div className="border-t border-border pt-5 @min-[640px]/main:border-t-0 @min-[640px]/main:border-s @min-[640px]/main:ps-8 @min-[640px]/main:pt-0 @min-[1000px]/main:border-s-0 @min-[1000px]/main:border-t @min-[1000px]/main:ps-0 @min-[1000px]/main:pt-5">
-              <h2 className="text-[13px] leading-5 text-muted-foreground">Parking</h2>
+              <h2 className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                Parking
+              </h2>
               <div className="mt-3 flex flex-col gap-3">
                 {PARKING.map((p) => (
                   <Meter
@@ -628,7 +636,9 @@ export function ResortStatus({
               </div>
             </div>
             <div className="border-t border-border pt-5 @min-[640px]/main:border-t-0 @min-[640px]/main:border-s @min-[640px]/main:ps-8 @min-[640px]/main:pt-0 @min-[1000px]/main:border-s-0 @min-[1000px]/main:border-t @min-[1000px]/main:ps-0 @min-[1000px]/main:pt-5">
-              <h2 className="text-[13px] leading-5 text-muted-foreground">Shuttle from Hakuba station</h2>
+              <h2 className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                Shuttle from Hakuba station
+              </h2>
               <div className="mt-2 flex items-start gap-3">
                 <Bus aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <p className="text-sm leading-6 text-foreground">
@@ -636,7 +646,7 @@ export function ResortStatus({
                   <span className="tabular-nums">09:40</span> and <span className="tabular-nums">10:00</span>.
                 </p>
               </div>
-              <p className="mt-2 text-[13px] leading-5 text-muted-foreground">
+              <p className="mt-2 text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
                 Chains are required on route 31 above the Ōami junction.
               </p>
             </div>
@@ -857,11 +867,11 @@ export function ResortStatus({
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h2
               id="miyuki-resort-status-passes"
-              className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground"
+              className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground [text-box:trim-start_cap_alphabetic]"
             >
               Lift passes
             </h2>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground sm:[text-box:trim-start_cap_alphabetic]">
               Adult and child, 6 to 12. Under 6 ride free; seniors over 65 pay the child price.
             </p>
           </div>

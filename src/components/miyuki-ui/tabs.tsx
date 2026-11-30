@@ -5,10 +5,12 @@ import {
   createContext,
   type ReactNode,
   type Ref,
+  type RefObject,
   useContext,
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -22,8 +24,10 @@ import {
   Tabs as AriaTabs,
   type TabsProps as AriaTabsProps,
   composeRenderProps,
+  type Key,
   TabListStateContext,
 } from "react-aria-components";
+import { usePointerAim } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type TabsVariant = "underline" | "pill";
@@ -38,18 +42,93 @@ const keyframes = `
 @property --miyuki-tabs-fade-right { syntax: "<length>"; inherits: false; initial-value: 0px; }
 `;
 
-const Context = createContext<{ variant: TabsVariant; orientation: Orientation; indicator: string }>({
+const Context = createContext<{
+  variant: TabsVariant;
+  orientation: Orientation;
+  indicator: string;
+  onAim?: (key: Key) => void;
+  onAimEnd?: (key: Key) => void;
+}>({
   variant: "underline",
   orientation: "horizontal",
   indicator: "tabs-indicator",
 });
 
+function useAim<T>(
+  ref: RefObject<Element | null>,
+  target: T,
+  onAim: ((target: T) => void) | undefined,
+  onAimEnd: ((target: T) => void) | undefined,
+  disabled: boolean,
+) {
+  const off = disabled || (onAim == null && onAimEnd == null);
+  const state = useRef({ engaged: false, live: false, target });
+  usePointerAim(ref, {
+    disabled: off,
+    onAim() {
+      const s = state.current;
+      s.engaged = true;
+      s.live = true;
+      s.target = target;
+      onAim?.(target);
+    },
+    onAimEnd() {
+      const s = state.current;
+      s.engaged = false;
+      if (!s.live) return;
+      s.live = false;
+      onAimEnd?.(s.target);
+    },
+  });
+  useEffect(() => {
+    const s = state.current;
+    if (Object.is(s.target, target)) return;
+    const was = s.target;
+    s.target = target;
+    if (off || !s.engaged) return;
+    if (s.live) onAimEnd?.(was);
+    s.live = true;
+    onAim?.(target);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    const s = state.current;
+    if (off || !el) {
+      s.engaged = false;
+      s.live = false;
+      return;
+    }
+    const press = () => {
+      s.live = false;
+    };
+    const key = (event: Event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) press();
+    };
+    el.addEventListener("click", press, true);
+    el.addEventListener("keydown", key, true);
+    return () => {
+      el.removeEventListener("click", press, true);
+      el.removeEventListener("keydown", key, true);
+    };
+  }, [ref, off]);
+}
+
 export interface TabsProps extends AriaTabsProps {
   variant?: TabsVariant;
+  onAim?: (key: Key) => void;
+  onAimEnd?: (key: Key) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Tabs({ variant = "underline", orientation = "horizontal", className, children, ...props }: TabsProps) {
+export function Tabs({
+  variant = "underline",
+  orientation = "horizontal",
+  onAim,
+  onAimEnd,
+  className,
+  children,
+  ...props
+}: TabsProps) {
   const id = useId();
   return (
     <AriaTabs
@@ -64,7 +143,7 @@ export function Tabs({ variant = "underline", orientation = "horizontal", classN
           <style href="miyuki-tabs" precedence="miyuki">
             {keyframes}
           </style>
-          <Context value={{ variant, orientation, indicator: `${id}-indicator` }}>{content}</Context>
+          <Context value={{ variant, orientation, indicator: `${id}-indicator`, onAim, onAimEnd }}>{content}</Context>
         </LayoutGroup>
       ))}
     </AriaTabs>
@@ -165,9 +244,69 @@ export interface TabProps extends Omit<AriaTabProps, "children"> {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Tab({ count, className, children, ...props }: TabProps) {
-  const { variant, orientation, indicator } = useContext(Context);
+function TabBody({
+  id,
+  isSelected,
+  isDisabled,
+  count,
+  children,
+}: {
+  id: Key | undefined;
+  isSelected: boolean;
+  isDisabled: boolean;
+  count?: ReactNode;
+  children?: ReactNode;
+}) {
+  const { variant, orientation, indicator, onAim, onAimEnd } = useContext(Context);
   const reduce = useReducedMotion();
+  const vertical = orientation === "vertical";
+  const label = useRef<HTMLSpanElement>(null);
+  const tab = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    tab.current = label.current?.parentElement ?? null;
+  }, []);
+  useAim(tab, id as Key, onAim, onAimEnd, isSelected || isDisabled || id == null);
+
+  return (
+    <>
+      {isSelected &&
+        (variant === "underline" ? (
+          <motion.span
+            layoutId={indicator}
+            aria-hidden="true"
+            className={cn("absolute bg-brand", vertical ? "inset-y-1.5 -end-px w-0.5" : "inset-x-0 bottom-0 h-0.5")}
+            style={{ borderRadius: 1 }}
+            transition={reduce ? { duration: 0 } : SETTLE}
+          />
+        ) : (
+          <motion.span
+            layoutId={indicator}
+            aria-hidden="true"
+            className="absolute inset-0 bg-card shadow-sm dark:bg-accent"
+            style={{ borderRadius: 8 }}
+            transition={reduce ? { duration: 0 } : SETTLE}
+          />
+        ))}
+      <span ref={label} className="relative z-10 inline-flex min-w-0 items-center gap-2">
+        {children}
+        {count != null && (
+          <span
+            className={cn(
+              "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums",
+              "bg-foreground/[0.06] text-muted-foreground transition-colors duration-150",
+              "group-data-[selected]/tab:text-foreground",
+            )}
+          >
+            {count}
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+export function Tab({ count, className, children, ...props }: TabProps) {
+  const { variant, orientation } = useContext(Context);
   const vertical = orientation === "vertical";
   const underline = variant === "underline";
 
@@ -195,41 +334,10 @@ export function Tab({ count, className, children, ...props }: TabProps) {
         ),
       )}
     >
-      {({ isSelected }) => (
-        <>
-          {isSelected &&
-            (underline ? (
-              <motion.span
-                layoutId={indicator}
-                aria-hidden="true"
-                className={cn("absolute bg-brand", vertical ? "inset-y-1.5 -end-px w-0.5" : "inset-x-0 bottom-0 h-0.5")}
-                style={{ borderRadius: 1 }}
-                transition={reduce ? { duration: 0 } : SETTLE}
-              />
-            ) : (
-              <motion.span
-                layoutId={indicator}
-                aria-hidden="true"
-                className="absolute inset-0 bg-card shadow-sm dark:bg-accent"
-                style={{ borderRadius: 8 }}
-                transition={reduce ? { duration: 0 } : SETTLE}
-              />
-            ))}
-          <span className="relative z-10 inline-flex min-w-0 items-center gap-2">
-            {children}
-            {count != null && (
-              <span
-                className={cn(
-                  "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums",
-                  "bg-foreground/[0.06] text-muted-foreground transition-colors duration-150",
-                  "group-data-[selected]/tab:text-foreground",
-                )}
-              >
-                {count}
-              </span>
-            )}
-          </span>
-        </>
+      {({ isSelected, isDisabled }) => (
+        <TabBody id={props.id} isSelected={isSelected} isDisabled={isDisabled} count={count}>
+          {children}
+        </TabBody>
       )}
     </AriaTab>
   );

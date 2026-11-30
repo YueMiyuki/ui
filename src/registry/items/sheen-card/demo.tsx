@@ -21,7 +21,7 @@ export default function SheenCardDemo() {
               className="absolute inset-0 size-full object-cover"
             />
             <div className="dark absolute inset-0 flex flex-col justify-end text-foreground">
-              <div className="bg-linear-to-t from-[oklch(0.17_0.03_250/0.9)] via-[oklch(0.17_0.03_250/0.72)] via-55% to-transparent px-5 pt-24 pb-5">
+              <div className="bg-linear-to-t from-[oklch(0.17_0.03_250/0.9)] via-[oklch(0.17_0.03_250/0.72)] via-55% to-transparent px-5 pt-24 pb-5 [text-box:trim-both_cap_alphabetic]">
                 <p className="text-[13px] text-foreground/85">{pass.place}</p>
                 <h3 className="mt-0.5 font-display text-2xl leading-tight font-semibold tracking-[-0.01em] text-balance">
                   <a href={`#${pass.id}`} className="outline-none after:absolute after:inset-0">

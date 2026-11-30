@@ -44,7 +44,7 @@ async function Preview({ params }: { params: PageProps<"/preview/[slug]/[demo]">
     <main
       data-preview={`${slug}/${demo}`}
       className={cn(
-        "min-h-dvh bg-background text-foreground",
+        "relative min-h-dvh bg-background text-foreground",
         fill ? "grid grid-cols-1" : "flex items-center justify-center p-6 sm:p-10",
       )}
     >

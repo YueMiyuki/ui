@@ -32,7 +32,7 @@ export default function HidingBannerDemo() {
         </div>
       </header>
 
-      <article className="mx-auto max-w-2xl px-6 pt-12 pb-24">
+      <article className="mx-auto max-w-2xl px-6 pt-12 pb-24 [text-box:trim-both_cap_alphabetic]">
         <p className="text-[13px] text-muted-foreground">Field notes, January</p>
         <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
           A winter week on the Otaru canal

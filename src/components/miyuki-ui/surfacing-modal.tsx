@@ -111,7 +111,7 @@ export function SurfacingModalContent({ className, ...props }: SurfacingModalCon
     <div
       {...props}
       className={cn(
-        "flex min-h-0 flex-auto flex-col gap-5 overflow-y-auto overscroll-contain px-6 pt-6 pb-2 text-sm leading-6 text-foreground",
+        "flex min-h-0 flex-auto flex-col gap-5 overflow-y-auto overscroll-contain px-6 pt-6 pb-2 text-sm leading-6 text-foreground [&>*:first-child]:[text-box:trim-start_cap_alphabetic]",
         className,
       )}
     />

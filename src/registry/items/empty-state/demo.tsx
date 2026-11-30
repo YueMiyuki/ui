@@ -55,7 +55,7 @@ export default function EmptyStateDemo() {
       ) : (
         <ul className="divide-y divide-border">
           {shown.map((trail) => (
-            <li key={trail.name} className="px-4 py-3">
+            <li key={trail.name} className="p-4 [text-box:trim-both_cap_alphabetic]">
               <p className="text-sm font-medium text-foreground">{trail.name}</p>
               <p className="mt-0.5 text-[13px] text-muted-foreground">{trail.detail}</p>
             </li>

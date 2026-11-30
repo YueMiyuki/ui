@@ -307,7 +307,7 @@ export function ReceiptCard({
               }}
             >
               <div
-                className="relative bg-(--miyuki-receipt-card-paper) px-5 pt-5 pb-[calc(20px+7px)] text-[13px] leading-5 text-(--miyuki-receipt-card-ink)"
+                className="relative bg-(--miyuki-receipt-card-paper) px-5 pt-[calc(20px+7.5px)] pb-[calc(20px+7px)] text-[13px] leading-5 text-(--miyuki-receipt-card-ink) [text-box:trim-both_cap_alphabetic]"
                 style={SERRATION}
               >
                 <div

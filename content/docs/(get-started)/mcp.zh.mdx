@@ -1,0 +1,73 @@
+---
+title: MCP 服务器
+description: 通过 shadcn MCP 服务器，让编程智能体浏览组件目录并安装组件。
+---
+
+shadcn CLI 自带一个 Model Context Protocol 服务器。把你的编程智能体连接到它，智能体就能浏览 miyuki-ui 的组件目录、在其中搜索，并替你安装组件。
+
+它运行在你的电脑上，读取 `components.json` 中的注册表，所以无需注册任何账号。
+
+## 添加注册表 [#add-the-registry]
+
+服务器只能看到你的项目列出的注册表。如果 `components.json` 中还没有 `@miyuki-ui`，先添加它：
+
+<RegistryAdd />
+
+[使用 shadcn CLI](/zh/docs/shadcn-cli) 展示了这条命令写入的条目。
+
+## 连接你的智能体 [#connect-your-agent]
+
+在项目中运行这条命令，并在提示时选择你的客户端：
+
+```npm
+npx shadcn@latest mcp init
+```
+
+或者直接指定客户端：
+
+```npm
+npx shadcn@latest mcp init --client claude
+```
+
+这条命令会把 `shadcn` 添加到开发依赖中，并把服务器条目写入客户端读取的文件。
+
+| 客户端 | `--client` | 文件 |
+| --- | --- | --- |
+| Claude Code | `claude` | `.mcp.json` |
+| Cursor | `cursor` | `.cursor/mcp.json` |
+| VS Code | `vscode` | `.vscode/mcp.json` |
+| OpenCode | `opencode` | `opencode.json` |
+| Codex | `codex` | 不写入文件。它会打印需要添加到 `~/.codex/config.toml` 的内容。 |
+
+重启客户端即可使用。有些客户端会先请你批准或开启新的服务器。
+
+### 手动配置 [#by-hand]
+
+对于其他客户端，注册一个在项目文件夹中运行 `npx shadcn@latest mcp` 的服务器。大多数客户端接受这样的条目：
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+```
+
+## 智能体能做什么 [#what-the-agent-can-do]
+
+- 列出项目中的注册表。
+- 列出 `@miyuki-ui` 中的所有条目及其描述。
+- 按名称或描述搜索组件目录。
+- 查看某个条目的类型和它需要的软件包。
+- 给出安装组件的命令，并运行它。
+
+它不会返回属性表和示例。这些内容在每个组件的页面上。组件安装后，源码位于 `components/miyuki-ui/`，智能体可以直接阅读。
+
+## 试一试 [#try-it]
+
+- 列出 miyuki-ui 注册表中的组件。
+- 在 @miyuki-ui 中找一个日期选择器，并添加到这个项目中。
+- 添加 @miyuki-ui 的 button 和 northern-lights 组件，然后在页头使用这个按钮。

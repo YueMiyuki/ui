@@ -215,7 +215,10 @@ export function TimetablePicker({
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span id={`${id}-label`} className="text-base leading-6 font-semibold tracking-[-0.01em]">
+          <span
+            id={`${id}-label`}
+            className="text-base leading-6 font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]"
+          >
             {label}
           </span>
           {description != null && <span className="text-[13px] text-muted-foreground">{description}</span>}
@@ -352,27 +355,31 @@ export function TimetablePicker({
         Arrow keys move between departures. Enter chooses one.
       </span>
 
-      <div className="border-t border-border bg-muted/60 px-5 py-4" aria-live="polite">
+      <div className="border-t border-border bg-muted/60 p-5" aria-live="polite">
         {chosen ? (
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted-foreground">
-              <span className="me-0.5 flex items-center gap-1.5 font-medium text-foreground">
+              <span className="me-0.5 flex items-center gap-1.5 self-start font-medium text-foreground">
                 {chosen.kind === "local" ? (
                   <span aria-hidden="true" className="size-2 rounded-full ring-1 ring-border-strong ring-inset" />
                 ) : (
                   <KindMark kind={chosen.kind} className={markColor[chosen.kind]} />
                 )}
-                {labels[chosen.kind]}
+                <span className="[text-box:trim-both_cap_alphabetic]">{labels[chosen.kind]}</span>
               </span>
-              {chosen.to && <span>for {chosen.to}</span>}
-              {chosen.platform && <span>· Platform {chosen.platform}</span>}
+              {chosen.to && <span className="[text-box:trim-start_cap_alphabetic]">for {chosen.to}</span>}
+              {chosen.platform && (
+                <span className="[text-box:trim-start_cap_alphabetic]">· Platform {chosen.platform}</span>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <div className="flex flex-col">
                 <span className="font-display text-2xl leading-none font-semibold tracking-[-0.03em] tabular-nums">
                   {chosen.time}
                 </span>
-                {from && <span className="mt-1 text-xs text-muted-foreground">{from}</span>}
+                {from && (
+                  <span className="mt-1 text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">{from}</span>
+                )}
               </div>
               <div className="flex min-w-12 flex-1 flex-col items-center gap-1 self-start pt-1.5">
                 <span className="text-xs text-muted-foreground tabular-nums">{formatDuration(duration)}</span>
@@ -385,12 +392,14 @@ export function TimetablePicker({
                 <span className="font-display text-2xl leading-none font-semibold tracking-[-0.03em] tabular-nums">
                   {chosen.arrives}
                 </span>
-                {to && <span className="mt-1 text-xs text-muted-foreground">{to}</span>}
+                {to && (
+                  <span className="mt-1 text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">{to}</span>
+                )}
               </div>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground [text-box:trim-both_cap_alphabetic]">
             {next && wait != null ? (
               <>
                 Next departure <span className="font-medium text-foreground tabular-nums">{next.time}</span>,{" "}

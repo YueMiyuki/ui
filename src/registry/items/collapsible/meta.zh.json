@@ -1,0 +1,38 @@
+{
+  "source": "687a54be",
+  "name": "折叠区",
+  "description": "可在原位展开的单个分区，以及按需显示余下部分的文字段落。",
+  "demos": {
+    "default": "票价明细",
+    "card": "卡片",
+    "show-more": "显示更多"
+  },
+  "props": {
+    "Collapsible": {
+      "variant": "plain 是用于列表和分区的无边框行；card 让该分区成为一张卡片。",
+      "defaultOpen": "初始是否展开（非受控）。",
+      "open": "是否展开（受控）。",
+      "onOpenChange": "分区展开或收起时调用。",
+      "disabled": "禁用触发按钮。",
+      "className": "额外的类名，通过 cn() 合并。也接受 react-aria-components 中 Disclosure 的其他所有属性。"
+    },
+    "CollapsibleTrigger": {
+      "children": "该行的标签。",
+      "meta": "行尾、折叠箭头之前的简短数值，例如价格或时间。",
+      "headingLevel": "用该级别的标题包裹触发按钮。该行不是分区标题时请省略。",
+      "className": "按钮的额外类名。也接受 react-aria-components 中 Button 的其他所有属性。"
+    },
+    "CollapsibleContent": {
+      "children": "内容。面板沿 settle 缓动展开到内容的高度，同时内容淡入并移动 4 像素就位；收起更快。",
+      "className": "内容外层留白容器的额外类名。也接受 react-aria-components 中 DisclosurePanel 的其他所有属性。"
+    },
+    "ShowMore": {
+      "lines": "收起时显示的行数，按其中第一个块的行高计算。",
+      "moreLabel": "文字被截断时按钮的标签。",
+      "lessLabel": "文字展开时按钮的标签。",
+      "defaultOpen": "文字初始是否展开。",
+      "children": "文字内容。已能在给定行数内放下时，不显示渐隐和按钮。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    }
+  }
+}

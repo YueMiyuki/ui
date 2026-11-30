@@ -9,8 +9,8 @@
       "props": [
         {
           "name": "items",
-          "type": "{ name: string; href: string; icon?: ReactNode; current?: boolean }[]",
-          "description": "The links. The current one gets aria-current=\"page\" and a water dot. Below 640 pixels, items with an icon show only the icon and keep the name for screen readers."
+          "type": "{ name: string; href: string; key?: string; icon?: ReactNode; current?: boolean }[]",
+          "description": "The links. The current one gets aria-current=\"page\" and a water dot. Below 640 pixels, items with an icon show only the icon and keep the name for screen readers. key names an item in onAim and onAimEnd; without it the href is used."
         },
         {
           "name": "action",
@@ -22,6 +22,16 @@
           "type": "number",
           "default": "80",
           "description": "Scroll distance in pixels before scrolling down hides the bar. Above it the bar always shows."
+        },
+        {
+          "name": "onAim",
+          "type": "(key: string) => void",
+          "description": "Called with an item's key when the pointer heads for its link, usually 80 to 150 milliseconds before it arrives, and when the link takes keyboard focus, so the page can start loading before the press. Not called for the current item. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "(key: string) => void",
+          "description": "Called with the same key when the pointer turns away, or focus moves on, without the link being pressed."
         },
         {
           "name": "aria-label",

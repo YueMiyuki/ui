@@ -1,7 +1,18 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { type CSSProperties, type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Children,
+  type CSSProperties,
+  Fragment,
+  isValidElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -52,6 +63,27 @@ const sizes: Record<EffectButtonSize, string> = {
   md: "h-9 px-3.5",
   lg: "h-11 px-5",
 };
+
+const iconPad: Record<EffectButtonSize, { start: string; end: string }> = {
+  sm: { start: "ps-2.5", end: "pe-2.5" },
+  md: { start: "ps-3", end: "pe-3" },
+  lg: { start: "ps-4.5", end: "pe-4.5" },
+};
+
+function iconSide(node: ReactNode) {
+  const parts = Children.toArray(node).flatMap((part) =>
+    isValidElement<{ children?: ReactNode }>(part) && part.type === Fragment
+      ? Children.toArray(part.props.children)
+      : [part],
+  );
+  if (parts.length < 2) return null;
+  const text = (part: unknown) => typeof part === "string" || typeof part === "number";
+  const first = text(parts[0]);
+  const last = text(parts[parts.length - 1]);
+  if (!first && last) return "start";
+  if (first && !last) return "end";
+  return null;
+}
 
 const base = cn(
   "group/effect relative isolate inline-flex shrink-0 cursor-default items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap select-none outline-none",
@@ -200,6 +232,7 @@ export function EffectButton({
   }, []);
 
   const label = children;
+  const side = effect === "underline" || effect === "reveal" || effect === "swap" ? null : iconSide(children);
 
   return (
     <AriaButton
@@ -208,7 +241,9 @@ export function EffectButton({
         if (effect === "ripple") spread(event);
         onPressStart?.(event);
       }}
-      className={composeRenderProps(className, (cls) => cn(base, sizes[size], looks[effect], cls))}
+      className={composeRenderProps(className, (cls) =>
+        cn(base, sizes[size], side && iconPad[size][side], looks[effect], cls),
+      )}
     >
       <style href="miyuki-button-collection" precedence="miyuki">
         {keyframes}

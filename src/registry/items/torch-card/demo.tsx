@@ -14,7 +14,9 @@ const included = [
 export default function TorchCardDemo() {
   return (
     <TorchCard className="w-full max-w-sm">
-      <h3 className="text-lg font-semibold tracking-[-0.01em]">What a hut booking includes</h3>
+      <h3 className="text-lg font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
+        What a hut booking includes
+      </h3>
       <p className="mt-1 text-sm text-muted-foreground">Every hut on the Hakuba ridge, December to April.</p>
       <ul className="mt-6 space-y-3.5 text-sm">
         {included.map((item) => (

@@ -29,7 +29,7 @@ export default function DrawerBottomDemo() {
               variant="ghost"
               slot="close"
               iconStart={<Icon className="text-muted-foreground" />}
-              className="h-11 w-full justify-start gap-3 px-3 font-normal"
+              className="h-11 w-full justify-start gap-3 ps-2.5 pe-3 font-normal"
             >
               {label}
             </Button>

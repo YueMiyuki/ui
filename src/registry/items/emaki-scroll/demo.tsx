@@ -44,7 +44,7 @@ const views = [
 export default function EmakiScrollDemo() {
   return (
     <div>
-      <header className="mx-auto w-full max-w-3xl px-6 pt-12 pb-2">
+      <header className="mx-auto w-full max-w-3xl px-6 pt-12 pb-2 [text-box:trim-start_cap_alphabetic]">
         <h2
           id="emaki-scroll-demo-title"
           className="font-display text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-4xl"
@@ -67,7 +67,7 @@ export default function EmakiScrollDemo() {
         ))}
       </EmakiScroll>
 
-      <section className="mx-auto w-full max-w-2xl px-6 pt-8 pb-24">
+      <section className="mx-auto w-full max-w-2xl px-6 pt-8 pb-24 [text-box:trim-both_cap_alphabetic]">
         <h3 className="text-base font-semibold">Walking it yourself</h3>
         <p className="mt-2 text-sm/6 text-muted-foreground">
           The route runs from late April to the first heavy snow in November. Bags travel ahead of you between inns each

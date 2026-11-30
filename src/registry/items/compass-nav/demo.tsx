@@ -65,7 +65,7 @@ export default function CompassNavDemo() {
         ref={notes}
         className="h-72 w-full min-w-0 overflow-y-auto rounded-xl border border-border bg-card shadow-sm"
       >
-        <div className="space-y-6 px-5 pt-5 pb-40">
+        <div className="space-y-6 px-5 pt-5 pb-40 [text-box:trim-start_cap_alphabetic]">
           {routes.map((r) => (
             <section key={r.id} id={r.id} className="scroll-mt-5">
               <h3 className="font-display text-lg leading-tight font-semibold tracking-[-0.01em]">{r.label}</h3>

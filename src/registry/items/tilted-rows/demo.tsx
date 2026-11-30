@@ -43,9 +43,9 @@ export default function TiltedRowsDemo() {
         }
       />
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-8 text-sm text-muted-foreground sm:px-10">
-          <span>2,416 photographs from 38 valleys</span>
-          <span>Mateo Álvarez, photographer</span>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-4.5 px-6 py-8 text-sm text-muted-foreground sm:px-10">
+          <span className="[text-box:trim-both_cap_alphabetic]">2,416 photographs from 38 valleys</span>
+          <span className="[text-box:trim-both_cap_alphabetic]">Mateo Álvarez, photographer</span>
         </div>
       </footer>
     </div>

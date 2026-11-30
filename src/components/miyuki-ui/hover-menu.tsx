@@ -487,7 +487,8 @@ export function HoverMenuTrigger({
         (to === "first" ? list[0] : list[list.length - 1])?.focus();
       }}
       className={cn(
-        "inline-flex h-9 cursor-default items-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-foreground/80 outline-none select-none",
+        "inline-flex h-9 cursor-default items-center gap-1.5 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 outline-none select-none",
+        chevron ? "ps-3 pe-2.5" : "px-3",
         "transition-[color,background-color,box-shadow] duration-150 hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
         className,
@@ -731,7 +732,7 @@ function List({ name, labelledBy, children, ...props }: ComponentProps<"div"> & 
 }
 
 const row = cn(
-  "flex w-full cursor-default items-start gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm outline-none select-none",
+  "flex w-full cursor-default items-start gap-2.5 rounded-md py-1.5 text-left text-sm outline-none select-none",
   "transition-colors duration-100 hover:bg-accent focus-visible:bg-accent aria-disabled:pointer-events-none aria-disabled:opacity-50",
 );
 
@@ -816,7 +817,12 @@ export function HoverMenuItem({
       if (disabled) return event.preventDefault();
       onAction?.();
     },
-    className: cn(row, tone === "destructive" ? "text-destructive" : "text-foreground", className),
+    className: cn(
+      row,
+      icon != null ? "ps-2 pe-2.5" : "px-2.5",
+      tone === "destructive" ? "text-destructive" : "text-foreground",
+      className,
+    ),
   } as const;
   const body = (
     <>
@@ -911,7 +917,7 @@ export function HoverMenuSubTrigger({
         const list = items(ctx.panels.get(sub.id) ?? null);
         list[0]?.focus();
       }}
-      className={cn(row, "text-foreground aria-expanded:bg-accent", className)}
+      className={cn(row, icon != null ? "ps-2 pe-2.5" : "px-2.5", "text-foreground aria-expanded:bg-accent", className)}
     >
       <Face icon={icon} description={description} tone="default">
         {children}

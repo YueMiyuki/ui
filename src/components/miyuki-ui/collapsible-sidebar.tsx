@@ -14,10 +14,12 @@ import {
   useState,
 } from "react";
 import { MorphIcon, morphIcons } from "@/components/miyuki-ui/path-morph";
+import { useForgivingEdge, usePointerLanding, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 const SETTLE = { type: "spring", stiffness: 420, damping: 34 } as const;
 const WIDE = "(min-width: 768px)";
+const FULL = 280;
 
 const SidebarContext = createContext<{ close: () => void }>({ close: () => {} });
 
@@ -31,6 +33,7 @@ export interface SidebarProps extends Omit<ComponentProps<"aside">, "children"> 
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultPinned?: boolean;
+  openOn?: "landing" | "hover";
   logo?: ReactNode;
   name?: ReactNode;
   backdropBlur?: boolean;
@@ -41,6 +44,7 @@ export function Sidebar({
   open,
   onOpenChange,
   defaultPinned = false,
+  openOn = "landing",
   backdropBlur = false,
   logo,
   name,
@@ -70,6 +74,36 @@ export function Sidebar({
     timer.current = window.setTimeout(() => setOpen(next), ms);
   };
   const wide = () => window.matchMedia(WIDE).matches;
+  const landing = openOn === "landing";
+  const keepsFocus = () =>
+    !!panel.current?.contains(document.activeElement) && !!document.activeElement?.matches(":focus-visible");
+
+  const edge = useForgivingEdge({
+    active: landing && isOpen,
+    bodies: () => {
+      const box = panel.current?.getBoundingClientRect();
+      if (!box) return [];
+      return [{ left: box.left, top: box.top, bottom: box.bottom, right: Math.max(box.right, box.left + FULL) }];
+    },
+    onLeave: () => {
+      if (!wide() || keepsFocus()) return;
+      setOpen(false);
+    },
+  });
+
+  const land = () => {
+    if (!wide() || isOpen) return;
+    edge.arm(true);
+    setOpen(true);
+  };
+
+  usePointerLanding(panel, { disabled: !landing, onLand: land });
+  usePointerMotion({
+    disabled: !landing || isOpen,
+    onRest: () => {
+      if (panel.current?.matches(":hover")) land();
+    },
+  });
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -140,11 +174,10 @@ export function Sidebar({
       <div
         ref={panel}
         id={panelId}
-        onPointerEnter={(event) => event.pointerType === "mouse" && wide() && later(true, 60)}
+        onPointerEnter={(event) => !landing && event.pointerType === "mouse" && wide() && later(true, 60)}
         onPointerLeave={(event) => {
-          if (event.pointerType !== "mouse" || !wide()) return;
-          if (panel.current?.contains(document.activeElement) && document.activeElement?.matches(":focus-visible"))
-            return;
+          if (landing || event.pointerType !== "mouse" || !wide()) return;
+          if (keepsFocus()) return;
           later(false, 140);
         }}
         onFocus={(event: FocusEvent<HTMLDivElement>) => {

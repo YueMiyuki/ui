@@ -2,7 +2,7 @@
 
 import { CircleAlert } from "lucide-react";
 import { motion, type Transition, useReducedMotion } from "motion/react";
-import { createContext, type ReactNode, type Ref, useContext } from "react";
+import { createContext, type ReactNode, type Ref, useContext, useEffect, useRef } from "react";
 import {
   CheckboxGroup as AriaCheckboxGroup,
   type CheckboxGroupProps as AriaCheckboxGroupProps,
@@ -15,6 +15,7 @@ import {
   Text,
   type ValidationResult,
 } from "react-aria-components";
+import { useForgivingTarget } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type CheckboxSize = "sm" | "md";
@@ -42,6 +43,24 @@ const DRAW: Transition = { duration: 0.14, ease: [0.33, 0, 0.2, 1], delay: DRAW_
 const OFF: Transition = { duration: 0.1, ease: "easeOut" };
 const FADE: Transition = { duration: 0.12, ease: "easeOut" };
 
+function Reach({ className }: { className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useForgivingTarget(ref);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const relay = (event: MouseEvent) => {
+      if (event.detail !== 0 || event.target !== el) return;
+      event.preventDefault();
+      event.stopPropagation();
+      el.closest("label")?.querySelector("input")?.click();
+    };
+    el.addEventListener("click", relay);
+    return () => el.removeEventListener("click", relay);
+  }, []);
+  return <span ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute", className)} />;
+}
+
 interface IndicatorProps {
   size: CheckboxSize;
   isSelected: boolean;
@@ -50,6 +69,7 @@ interface IndicatorProps {
   isFocusVisible?: boolean;
   isInvalid?: boolean;
   isPressed?: boolean;
+  forgiving?: boolean;
   className?: string;
 }
 
@@ -61,6 +81,7 @@ function CheckboxIndicator({
   isFocusVisible,
   isInvalid,
   isPressed,
+  forgiving = false,
   className,
 }: IndicatorProps) {
   const reduce = useReducedMotion();
@@ -101,6 +122,7 @@ function CheckboxIndicator({
       className={cn(
         "relative inline-block shrink-0 rounded-sm border bg-card shadow-xs",
         "transition-[border-color,box-shadow,scale] duration-200 ease-settle",
+        "has-[[data-near]]:outline-1 has-[[data-near]]:outline-offset-2 has-[[data-near]]:outline-brand/50",
         g.box,
         isInvalid && !on ? "border-destructive" : isHovered && !on ? "border-border-strong" : "border-input",
         isFocusVisible && "ring-[3px] ring-ring",
@@ -108,6 +130,7 @@ function CheckboxIndicator({
         className,
       )}
     >
+      {forgiving && <Reach className="inset-[5px]" />}
       <span className="absolute -inset-px overflow-hidden rounded-sm">
         <motion.span className="absolute inset-0 origin-bottom bg-brand" initial={false} animate={water} />
       </span>
@@ -142,10 +165,11 @@ export interface CheckboxProps extends Omit<CheckboxFieldProps, "children"> {
   children?: ReactNode;
   description?: ReactNode;
   size?: CheckboxSize;
+  forgiving?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Checkbox({ children, description, size, className, ...props }: CheckboxProps) {
+export function Checkbox({ children, description, size, forgiving = true, className, ...props }: CheckboxProps) {
   const groupSize = useContext(SizeContext);
   const s = size ?? groupSize ?? "md";
   return (
@@ -170,6 +194,7 @@ export function Checkbox({ children, description, size, className, ...props }: C
               isFocusVisible={state.isFocusVisible}
               isInvalid={state.isInvalid}
               isPressed={state.isPressed}
+              forgiving={forgiving && !state.isDisabled && !state.isReadOnly}
               className="mt-px"
             />
             {children != null && <span>{children}</span>}
@@ -179,7 +204,10 @@ export function Checkbox({ children, description, size, className, ...props }: C
       {description != null && (
         <Text
           slot="description"
-          className={cn("text-[13px] leading-5 text-muted-foreground", s === "md" ? "ps-7" : "ps-6")}
+          className={cn(
+            "text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]",
+            s === "md" ? "ps-7" : "ps-6",
+          )}
         >
           {description}
         </Text>
@@ -275,12 +303,16 @@ export function CheckboxCard({ children, description, size, className, ...props 
                 "w-fit text-sm leading-5 font-medium text-foreground outline-none select-none",
                 "before:absolute before:inset-0 before:rounded-xl before:content-['']",
                 "data-[disabled]:cursor-not-allowed",
+                description == null && "[text-box:trim-end_cap_alphabetic]",
               )}
             >
               {children}
             </CheckboxButton>
             {description != null && (
-              <Text slot="description" className="text-[13px] leading-5 text-muted-foreground">
+              <Text
+                slot="description"
+                className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]"
+              >
                 {description}
               </Text>
             )}

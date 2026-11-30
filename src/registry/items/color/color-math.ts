@@ -113,3 +113,53 @@ export function contrast(x: Oklab, y: Oklab) {
   const [hi, lo] = [luminance(x), luminance(y)].sort((m, n) => n - m);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+export interface Lch {
+  l: number;
+  c: number;
+  h: number;
+}
+
+export const lab = ({ l, c, h }: Lch, alpha = 1): Oklab => {
+  const r = (h * Math.PI) / 180;
+  return { l, a: c * Math.cos(r), b: c * Math.sin(r), alpha };
+};
+
+function linear({ l, a, b }: Oklab) {
+  return mul(LMS_TO_SRGB, mul(OKLAB_TO_LMS, [l, a, b]).map((x) => x ** 3) as Vec);
+}
+
+const inside = (color: Lch) => linear(lab(color)).every((x) => x > -1e-4 && x < 1 + 1e-4);
+
+export function inGamut({ l, c, h }: Lch): Lch {
+  if (inside({ l, c, h })) return { l, c, h };
+  let lo = 0;
+  let hi = c;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (inside({ l, c: mid, h })) lo = mid;
+    else hi = mid;
+  }
+  return { l, c: lo, h };
+}
+
+export function fromHex(hex: string): Lch {
+  const n = Number.parseInt(hex.replace("#", "").slice(0, 6), 16);
+  const [l, a, b] = fromSrgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  const c = Math.hypot(a, b);
+  return { l, c: c < 0.002 ? 0 : c, h: c < 0.002 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+}
+
+export function toHex(color: Lch) {
+  const gamma = (x: number) => {
+    const v = Math.min(1, Math.max(0, x));
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  };
+  return `#${linear(lab(color))
+    .map((x) =>
+      Math.round(gamma(x) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`.toUpperCase();
+}

@@ -2,6 +2,7 @@
   "name": "Testimonial Stack",
   "category": "media",
   "description": "A pile of portraits beside a quotation; stepping through brings the next portrait to the top.",
+  "demos": [{ "name": "default", "title": "Default" }, { "name": "autoplay", "title": "Autoplay" }],
   "preview": { "layout": "center", "height": 560 },
   "props": [
     {
@@ -16,13 +17,19 @@
           "name": "autoplay",
           "type": "boolean",
           "default": "false",
-          "description": "Step to the next testimonial by itself. It holds while hovered or focused and stays off under reduced motion."
+          "description": "Step to the next testimonial by itself. It holds while the pointer rests on it (see pauseOn) or focus is inside it, and stays off under reduced motion."
         },
         {
           "name": "interval",
           "type": "number",
           "default": "5000",
           "description": "Milliseconds between steps when autoplay is on."
+        },
+        {
+          "name": "pauseOn",
+          "type": "\"landing\" | \"hover\" | \"none\"",
+          "default": "\"landing\"",
+          "description": "What the pointer must do to hold autoplay. \"landing\" holds it while the pointer has come to rest on the testimonials, not while a pointer passes over them on the way elsewhere. \"hover\" holds it whenever the pointer is over them. \"none\" leaves it to focus, which holds it in every mode."
         },
         {
           "name": "aria-label",

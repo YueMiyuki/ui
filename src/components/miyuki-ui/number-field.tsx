@@ -1,7 +1,15 @@
 "use client";
 
 import { CircleAlert, Minus, Plus } from "lucide-react";
-import { type MouseEvent, type ReactNode, type Ref, useRef } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+  type RefObject,
+  useRef,
+  useState,
+} from "react";
 import {
   NumberField as AriaNumberField,
   type NumberFieldProps as AriaNumberFieldProps,
@@ -11,6 +19,7 @@ import {
   Group,
   Input,
   Label,
+  type NumberFieldRenderProps,
   Text,
   type ValidationResult,
 } from "react-aria-components";
@@ -21,6 +30,160 @@ export type NumberFieldSize = "sm" | "md" | "lg";
 const heights: Record<NumberFieldSize, string> = { sm: "h-8", md: "h-9", lg: "h-11" };
 const padStart: Record<NumberFieldSize, string> = { sm: "ps-2.5", md: "ps-3", lg: "ps-3.5" };
 const stepWidth: Record<NumberFieldSize, string> = { sm: "w-7", md: "w-8", lg: "w-10" };
+const PACE = 80;
+const NOTCH = 8;
+const SLOW = 120;
+const FAST = 600;
+
+function decimals(n: number) {
+  const text = String(n);
+  const e = text.indexOf("e-");
+  if (e >= 0) return Number(text.slice(e + 2));
+  const dot = text.indexOf(".");
+  return dot < 0 ? 0 : text.length - dot - 1;
+}
+
+function snap(value: number, step: number, min?: number, max?: number) {
+  const lo = min == null || Number.isNaN(min) ? -Infinity : min;
+  const hi = max == null || Number.isNaN(max) ? Infinity : max;
+  const origin = Number.isFinite(lo) ? lo : 0;
+  const digits = Math.max(decimals(step), Number.isFinite(lo) ? decimals(lo) : 0);
+  let next = Number((origin + Math.round((value - origin) / step) * step).toFixed(digits));
+  if (next > hi) next = Number((origin + Math.floor((hi - origin) / step) * step).toFixed(digits));
+  if (next < lo) next = Number((origin + Math.ceil((lo - origin) / step) * step).toFixed(digits));
+  return Math.min(hi, Math.max(lo, next));
+}
+
+function notches(speed: number) {
+  const t = Math.min(1, Math.max(0, (speed - SLOW) / (FAST - SLOW)));
+  return 1 + 9 * t * t * (3 - 2 * t);
+}
+
+interface Scrub {
+  id: number;
+  x: number;
+  t: number;
+  log: number[];
+  travel: number;
+  acc: number;
+  value: number;
+  live: boolean;
+}
+
+function useScrub({
+  state,
+  step,
+  input,
+  enabled,
+  onScrub,
+}: {
+  state: NumberFieldRenderProps["state"];
+  step: number;
+  input: RefObject<HTMLInputElement | null>;
+  enabled: boolean;
+  onScrub: (on: boolean) => void;
+}) {
+  const scrub = useRef<Scrub | null>(null);
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLLabelElement>) => {
+    if (!enabled || event.pointerType === "touch" || event.button !== 0 || scrub.current) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    scrub.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      t: event.timeStamp,
+      log: [],
+      travel: 0,
+      acc: 0,
+      value: state.numberValue,
+      live: false,
+    };
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLLabelElement>) => {
+    const s = scrub.current;
+    if (!s || s.id !== event.pointerId) return;
+    const el = event.currentTarget;
+    const k = el.getBoundingClientRect().width / Math.max(1, el.offsetWidth) || 1;
+    const dx = (event.clientX - s.x) / k;
+    s.x = event.clientX;
+    if (!dx) return;
+    const span = Math.min(Math.max(event.timeStamp - s.t, 0), 20);
+    s.t = event.timeStamp;
+    s.log.push(event.timeStamp, Math.abs(dx), span);
+    while (s.log.length > 3 && s.log[0] < event.timeStamp - PACE) s.log.splice(0, 3);
+    let dist = 0;
+    let time = 0;
+    for (let i = 0; i < s.log.length; i += 3) {
+      dist += s.log[i + 1];
+      time += s.log[i + 2];
+    }
+    if (!s.live) {
+      s.travel += Math.abs(dx);
+      if (s.travel < 3) return;
+      s.live = true;
+      if (Number.isNaN(s.value)) s.value = snap(0, step, state.minValue, state.maxValue);
+      input.current?.focus({ preventScroll: true });
+      onScrub(true);
+    }
+    const speed = time > 0 ? (dist * 1000) / time : 0;
+    const boost = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
+    s.acc += (dx / NOTCH) * notches(speed) * boost;
+    const n = Math.trunc(s.acc);
+    if (!n) return;
+    s.acc -= n;
+    const next = snap(s.value + n * step, step, state.minValue, state.maxValue);
+    if (next === s.value) {
+      s.acc = 0;
+      return;
+    }
+    s.value = next;
+    state.setNumberValue(next);
+  };
+
+  const end = (event: ReactPointerEvent<HTMLLabelElement>) => {
+    const s = scrub.current;
+    if (!s || s.id !== event.pointerId) return;
+    scrub.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    if (s.live) {
+      state.commitValidation();
+      onScrub(false);
+    } else if (event.type === "pointerup") input.current?.focus();
+  };
+
+  return enabled
+    ? { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end }
+    : {};
+}
+
+function ScrubLabel({
+  state,
+  step,
+  input,
+  enabled,
+  onScrub,
+  children,
+}: {
+  state: NumberFieldRenderProps["state"];
+  step: number;
+  input: RefObject<HTMLInputElement | null>;
+  enabled: boolean;
+  onScrub: (on: boolean) => void;
+  children: ReactNode;
+}) {
+  const handlers = useScrub({ state, step, input, enabled, onScrub });
+  return (
+    <Label
+      {...handlers}
+      className={cn("w-fit text-sm font-medium text-foreground", enabled && "cursor-ew-resize select-none")}
+    >
+      {children}
+    </Label>
+  );
+}
 
 function fieldBox({
   isHovered,
@@ -55,6 +218,7 @@ export interface NumberFieldProps extends Omit<AriaNumberFieldProps, "children">
   errorMessage?: ReactNode | ((validation: ValidationResult) => ReactNode);
   placeholder?: string;
   size?: NumberFieldSize;
+  scrub?: boolean;
   fieldClassName?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -65,12 +229,15 @@ export function NumberField({
   errorMessage,
   placeholder,
   size = "md",
+  scrub = true,
   className,
   fieldClassName,
   isReadOnly = false,
   ...props
 }: NumberFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [scrubbing, setScrubbing] = useState(false);
+  const step = props.step ?? (props.formatOptions?.style === "percent" ? 0.01 : 1);
 
   function focusInput(event: MouseEvent) {
     if (event.target === inputRef.current || (event.target as Element).closest("button")) return;
@@ -97,16 +264,26 @@ export function NumberField({
         cn("group/field flex flex-col gap-1.5 data-[disabled]:opacity-50", cls),
       )}
     >
-      {({ isInvalid }) => (
+      {({ isInvalid, isDisabled, state }) => (
         <>
-          {label != null && <Label className="w-fit text-sm font-medium text-foreground">{label}</Label>}
+          {label != null && (
+            <ScrubLabel
+              state={state}
+              step={step > 0 ? step : 1}
+              input={inputRef}
+              enabled={scrub && !isDisabled && !isReadOnly}
+              onScrub={setScrubbing}
+            >
+              {label}
+            </ScrubLabel>
+          )}
           <Group
             onMouseDown={focusInput}
             className={(state) =>
               cn(
                 fieldBox({
                   isHovered: state.isHovered,
-                  isFocused: state.isFocusWithin,
+                  isFocused: state.isFocusWithin || scrubbing,
                   isInvalid: state.isInvalid,
                   isReadOnly,
                 }),

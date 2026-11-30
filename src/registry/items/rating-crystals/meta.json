@@ -49,6 +49,12 @@
           "description": "Shows the rating without letting it change; no hover preview."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past a crystal, in the direction the pointer was travelling, still chooses the crystal the pointer crossed, never the one beside it. A hairline ring shows round that crystal while the pointer rests where that would happen."
+        },
+        {
           "name": "className",
           "type": "string | ((state) => string)",
           "description": "Classes for the group. Other react-aria-components RadioGroup props, such as isDisabled and name, are passed through."

@@ -59,12 +59,14 @@ export default function PullCordDemo() {
             strokeLinecap="round"
           />
         </svg>
-        <div className="relative flex items-end justify-between gap-3 px-5 pt-1 pb-4">
-          <div>
+        <div className="relative flex items-end justify-between gap-3 px-5 pt-1 pb-5">
+          <div className="[text-box:trim-end_cap_alphabetic]">
             <p className="text-sm font-medium">Reading lamp</p>
             <p className="text-[13px] text-muted-foreground">Kiso hut, room 4</p>
           </div>
-          <p className="text-[13px] text-muted-foreground tabular-nums">{on ? "On, 2,700 K" : "Off"}</p>
+          <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
+            {on ? "On, 2,700 K" : "Off"}
+          </p>
         </div>
       </div>
       <PullCord pulled={on} onPull={setOn} length={110} label="Reading lamp" />

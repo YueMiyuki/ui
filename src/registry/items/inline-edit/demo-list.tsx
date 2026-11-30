@@ -26,7 +26,7 @@ export default function InlineEditListDemo() {
       </div>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card shadow-sm">
         {routes.map((route) => (
-          <li key={route.id} className="flex flex-col gap-1 px-4 py-3">
+          <li key={route.id} className="flex flex-col gap-1 px-4 pt-3 pb-4">
             <InlineEdit
               label={`name of ${route.name}`}
               placeholder="Name this route"
@@ -36,7 +36,7 @@ export default function InlineEditListDemo() {
               onSave={() => rename(Boolean(route.locked))}
               className="text-sm font-medium text-foreground"
             />
-            <span className="text-[13px] text-muted-foreground">{route.detail}</span>
+            <span className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">{route.detail}</span>
           </li>
         ))}
       </ul>

@@ -88,6 +88,7 @@ export interface ContextMenuProps extends Omit<ComponentProps<"div">, "children"
   onOpenChange?: (isOpen: boolean) => void;
   isDisabled?: boolean;
   disabledKeys?: Iterable<Key>;
+  aim?: boolean;
   menuClassName?: string;
 }
 
@@ -99,6 +100,7 @@ export function ContextMenu({
   onOpenChange,
   isDisabled = false,
   disabledKeys,
+  aim,
   menuClassName,
   className,
   onContextMenu,
@@ -248,6 +250,7 @@ export function ContextMenu({
               onAction={onAction}
               onClose={close}
               disabledKeys={disabledKeys}
+              aim={aim}
               offset={2}
               popoverClassName={menuClassName}
             >

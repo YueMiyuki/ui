@@ -287,10 +287,15 @@ export function Observatory({ className, ...props }: ObservatoryProps) {
             className="flex flex-col overflow-clip rounded-2xl border border-border bg-card/60 p-5 sm:p-6 lg:col-span-5"
           >
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="observatory-sun" className="font-display text-xl font-semibold tracking-[-0.02em]">
+              <h2
+                id="observatory-sun"
+                className="font-display text-xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+              >
                 The sun today
               </h2>
-              <p className="text-[13px] text-muted-foreground">Drag it to any hour</p>
+              <p className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                Drag it to any hour
+              </p>
             </div>
             <SunArc
               className="mt-6"
@@ -302,13 +307,13 @@ export function Observatory({ className, ...props }: ObservatoryProps) {
               height={180}
             />
             <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-border pt-4 text-sm">
-              <div>
+              <div className="[text-box:trim-both_cap_alphabetic]">
                 <dt className="text-[13px] text-muted-foreground">Fully dark</dt>
                 <dd className="mt-0.5 font-medium tabular-nums">
                   {clock(DARK_FROM)} to {clock(DARK_TO)}
                 </dd>
               </div>
-              <div>
+              <div className="[text-box:trim-both_cap_alphabetic]">
                 <dt className="text-[13px] text-muted-foreground">Twilight after sunset</dt>
                 <dd className="mt-0.5 font-medium tabular-nums">1 h 33 min</dd>
               </div>
@@ -341,8 +346,12 @@ export function Observatory({ className, ...props }: ObservatoryProps) {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-8 text-[13px] text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <p>Hoshimi Observatory · 41 Tsukiura, Tōyako, Hokkaido</p>
-          <p>Open nights Friday and Saturday, 19:00 to 23:00</p>
+          <p className="[text-box:trim-start_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            Hoshimi Observatory · 41 Tsukiura, Tōyako, Hokkaido
+          </p>
+          <p className="[text-box:trim-end_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            Open nights Friday and Saturday, 19:00 to 23:00
+          </p>
         </div>
       </footer>
     </div>
@@ -379,7 +388,7 @@ function Sky() {
         <FallingStars minDelay={3500} maxDelay={9000} />
       </div>
 
-      <div className="px-6 pt-8 sm:px-10 sm:pt-10 lg:px-12 lg:pt-12">
+      <div className="px-6 pt-8 [text-box:trim-start_cap_alphabetic] sm:px-10 sm:pt-10 lg:px-12 lg:pt-12">
         <p className="text-[13px] text-muted-foreground tabular-nums">Tonight · Friday 26 February</p>
         <h1
           id="observatory-tonight-title"
@@ -425,7 +434,14 @@ function Sky() {
             <dd className="mt-1 font-display text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums sm:text-[2rem]">
               {r.value}
             </dd>
-            <dd className="mt-2 text-[13px] text-muted-foreground">{r.note}</dd>
+            <dd
+              className={cn(
+                "mt-2 text-[13px] text-muted-foreground",
+                i >= 2 ? "[text-box:trim-end_cap_alphabetic]" : "lg:[text-box:trim-end_cap_alphabetic]",
+              )}
+            >
+              {r.note}
+            </dd>
           </div>
         ))}
       </dl>
@@ -442,7 +458,10 @@ function Hours() {
       className="mt-6 rounded-2xl border border-border bg-card/60 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <h2 id="observatory-hours" className="font-display text-xl font-semibold tracking-[-0.02em]">
+        <h2
+          id="observatory-hours"
+          className="font-display text-xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+        >
           Hour by hour
         </h2>
         <p className="text-[13px] text-muted-foreground tabular-nums">
@@ -564,10 +583,13 @@ function MoonCard({ day, onDay }: { day: string; onDay: (day: string) => void })
       className="rounded-2xl border border-border bg-card/60 p-5 sm:p-6 lg:col-span-7"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="observatory-moon-title" className="font-display text-xl font-semibold tracking-[-0.02em]">
+        <h2
+          id="observatory-moon-title"
+          className="font-display text-xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+        >
           The moon
         </h2>
-        <p className="text-[13px] text-muted-foreground">Choose a night below</p>
+        <p className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">Choose a night below</p>
       </div>
       <div className="mt-6 grid items-center gap-x-10 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)]">
         <MoonPhase date={day} size={184} className="mx-auto sm:mx-0 sm:ms-2" />
@@ -579,14 +601,14 @@ function MoonCard({ day, onDay }: { day: string; onDay: (day: string) => void })
           </p>
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-4 text-sm">
             <div>
-              <dt className="text-[13px] text-muted-foreground">Moonrise</dt>
+              <dt className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">Moonrise</dt>
               <dd className="mt-0.5 font-medium tabular-nums">
                 {clock(moon.rise)}
                 {moon.rise >= 1440 ? <span className="font-normal text-muted-foreground"> next day</span> : null}
               </dd>
             </div>
             <div>
-              <dt className="text-[13px] text-muted-foreground">Moonset</dt>
+              <dt className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">Moonset</dt>
               <dd className="mt-0.5 font-medium tabular-nums">
                 {clock(moon.set)}
                 {moon.set >= 1440 ? <span className="font-normal text-muted-foreground"> next day</span> : null}
@@ -641,7 +663,10 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
     >
       <div className="grid gap-x-10 @xl:grid-cols-2">
         <div>
-          <h2 id="observatory-book-title" className="font-display text-xl font-semibold tracking-[-0.02em]">
+          <h2
+            id="observatory-book-title"
+            className="font-display text-xl font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic]"
+          >
             Book an open night
           </h2>
           <p className="mt-1 text-[13px] text-muted-foreground">
@@ -680,7 +705,7 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
               style={{ transform: `scaleX(${(CAPACITY - left) / CAPACITY})` }}
             />
           </span>
-          <p className="mt-4 hidden text-[13px]/5 text-pretty text-muted-foreground @xl:block">
+          <p className="mt-4 hidden text-[13px]/5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic] @xl:block">
             Click an open night in the calendar to book it. Telescope sessions start every half hour; groups of more
             than eight, please write to us.
           </p>
@@ -693,7 +718,7 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
             >
               <p className="flex items-center gap-2 text-sm font-medium text-success-strong">
                 <CircleCheck aria-hidden="true" className="size-4" />
-                Booked
+                <span className="[text-box:trim-both_cap_alphabetic]">Booked</span>
               </p>
               <p className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em]">
                 {when} at {taken.arrival}
@@ -722,6 +747,7 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
               <div className="mt-6 grid grid-cols-2 gap-4 @xl:mt-0">
                 <Suspense fallback={<div aria-hidden="true" className="h-[62px]" />}>
                   <TimeField
+                    className="@xl:[&>:first-child]:[text-box:trim-start_cap_alphabetic]"
                     label="Arrival"
                     value={arrival}
                     onChange={setArrival}
@@ -732,6 +758,7 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
                   />
                 </Suspense>
                 <NumberField
+                  className="@xl:[&>:first-child]:[text-box:trim-start_cap_alphabetic]"
                   label="People"
                   minValue={1}
                   maxValue={Math.min(8, left)}
@@ -743,10 +770,10 @@ function Booking({ night, onNight }: { night: string; onNight: (night: string) =
                 Telescope sessions start every half hour. Groups of more than eight, please write to us.
               </p>
               <div className="mt-5 flex items-baseline justify-between border-t border-border pt-4">
-                <span className="text-sm text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
                   {Math.min(people, left)} × {yen(PRICE)}
                 </span>
-                <span className="font-display text-xl font-semibold tracking-[-0.02em] tabular-nums">
+                <span className="font-display text-xl font-semibold tracking-[-0.02em] tabular-nums [text-box:trim-start_cap_alphabetic]">
                   {yen(Math.min(people, left) * PRICE)}
                 </span>
               </div>
@@ -802,7 +829,9 @@ function Notice() {
         Past the gate, red light only: white torches and phone screens undo twenty minutes of everyone&apos;s dark
         adaptation.
       </p>
-      <p className="mt-4 text-xs text-muted-foreground tabular-nums">Updated Friday 26 February, 14:10</p>
+      <p className="mt-4 text-xs text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
+        Updated Friday 26 February, 14:10
+      </p>
     </aside>
   );
 }

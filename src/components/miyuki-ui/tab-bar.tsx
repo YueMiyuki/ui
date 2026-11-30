@@ -46,6 +46,7 @@ const TabBarContext = createContext<TabBarContextValue | null>(null);
 
 const REST = 56;
 const PAD = 18;
+const END = 20;
 const ICON = 20;
 const GAP = 8;
 const HEIGHT = 44;
@@ -173,7 +174,7 @@ export function TabBar({
     const measure = () => {
       e.labelW = e.labels.map((label) => label.offsetWidth);
       e.gap = e.labels.map((label) => parseFloat(getComputedStyle(label).marginInlineStart) || GAP);
-      e.tw = e.els.map((_, i) => (i === e.index ? PAD + ICON + e.gap[i] + e.labelW[i] + PAD : REST));
+      e.tw = e.els.map((_, i) => (i === e.index ? PAD + ICON + e.gap[i] + e.labelW[i] + END : REST));
     };
 
     const starts = (widths: number[]) => {
@@ -447,7 +448,7 @@ export function TabBarItem({ value, icon, label, badge, href, className, onClick
       "group/tab relative flex h-11 shrink-0 cursor-pointer items-center overflow-clip rounded-full ps-[18px] outline-none select-none",
       "[--miyuki-tab-bar-rest:var(--muted-foreground)] hover:[--miyuki-tab-bar-rest:var(--foreground)]",
       "focus-visible:ring-[3px] focus-visible:ring-ring [-webkit-tap-highlight-color:transparent]",
-      current ? "pe-[18px] text-brand-foreground" : "w-14 text-[var(--miyuki-tab-bar-rest)]",
+      current ? "pe-5 text-brand-foreground" : "w-14 text-[var(--miyuki-tab-bar-rest)]",
       current && ctx && !ctx.ready && "bg-brand",
       className,
     ),

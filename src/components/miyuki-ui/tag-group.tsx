@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type Transition, useReducedMotion } from "motion/react";
-import { type ReactNode, type Ref, useRef } from "react";
+import { createContext, type ReactNode, type Ref, useContext, useRef } from "react";
 import {
   Tag as AriaTag,
   TagGroup as AriaTagGroup,
@@ -16,6 +16,8 @@ import {
 import { Avatar } from "@/components/miyuki-ui/avatar";
 import { CloseButton } from "@/components/miyuki-ui/close-button";
 import { cn } from "@/lib/utils";
+
+const ForgivingContext = createContext(true);
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "destructive";
 
@@ -78,6 +80,7 @@ export interface TagGroupProps<T extends object> extends Omit<AriaTagGroupProps,
   items?: Iterable<T>;
   children?: ReactNode | ((item: T) => ReactNode);
   renderEmptyState?: () => ReactNode;
+  forgiving?: boolean;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -90,11 +93,13 @@ export function TagGroup<T extends object>({
   children,
   renderEmptyState,
   onRemove,
+  forgiving = true,
   className,
   ...props
 }: TagGroupProps<T>) {
   const reduce = useReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
+  const reaching = forgiving && onRemove != null;
 
   function handleRemove(keys: Set<Key>) {
     const list = listRef.current;
@@ -134,14 +139,19 @@ export function TagGroup<T extends object>({
       className={cn("flex flex-col gap-1.5", className)}
     >
       {label != null && <Label className="w-fit text-sm font-medium text-foreground">{label}</Label>}
-      <TagList
-        ref={listRef}
-        items={items}
-        renderEmptyState={renderEmptyState}
-        className="flex min-h-7 flex-wrap gap-2 outline-none data-[empty]:items-center data-[empty]:text-[13px] data-[empty]:text-muted-foreground"
-      >
-        {children}
-      </TagList>
+      <ForgivingContext value={forgiving}>
+        <TagList
+          ref={listRef}
+          items={items}
+          renderEmptyState={renderEmptyState}
+          className={cn(
+            "group/tags flex min-h-7 flex-wrap gap-2 outline-none data-[empty]:items-center data-[empty]:text-[13px] data-[empty]:text-muted-foreground",
+            reaching && "pointer-events-none data-[empty]:pointer-events-auto",
+          )}
+        >
+          {children}
+        </TagList>
+      </ForgivingContext>
       {description != null && (
         <Text slot="description" className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
           {description}
@@ -165,6 +175,7 @@ export interface TagProps extends Omit<AriaTagProps, "children"> {
 }
 
 export function Tag({ children, icon, avatar, tone = "neutral", textValue, className, ...props }: TagProps) {
+  const forgiving = useContext(ForgivingContext);
   const text = textValue ?? (typeof children === "string" ? children : undefined);
   const hasAvatar = avatar != null;
   const hasIcon = icon != null;
@@ -175,7 +186,7 @@ export function Tag({ children, icon, avatar, tone = "neutral", textValue, class
       textValue={text}
       className={composeRenderProps(className, (cls, { selectionMode, allowsRemoving }) =>
         cn(
-          "relative inline-flex h-7 max-w-full shrink-0 cursor-default items-center gap-1.5 rounded-full text-[13px] font-medium whitespace-nowrap outline-none select-none",
+          "pointer-events-auto relative inline-flex h-7 max-w-full shrink-0 cursor-default items-center gap-1.5 rounded-full text-[13px] font-medium whitespace-nowrap outline-none select-none",
           "transition-[background-color,color,box-shadow,opacity,scale] duration-150 ease-settle",
           tones[tone],
           "data-[selected]:bg-brand-soft data-[selected]:text-brand-strong",
@@ -214,7 +225,12 @@ export function Tag({ children, icon, avatar, tone = "neutral", textValue, class
               size="sm"
               aria-label="Remove"
               isDisabled={isDisabled}
-              className="-ms-0.5 text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current"
+              forgiving={forgiving}
+              className={cn(
+                "-ms-0.5 text-current/70 data-[hovered]:bg-current/10 data-[hovered]:text-current",
+                "data-[near]:bg-transparent data-[near]:text-current/70 data-[near]:outline-1 data-[near]:outline-offset-1 data-[near]:outline-current/60 data-[near]:outline-solid",
+                "group-has-[[role=row]:hover]/tags:data-[near]:outline-0",
+              )}
             />
           )}
         </>

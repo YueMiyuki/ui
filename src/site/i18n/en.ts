@@ -48,6 +48,14 @@ export const en = {
     frameTitle: "{name}: {title}",
     previewTitle: "{name} preview",
     failed: "This demo could not run.",
+    pointerOnly: "Does not work on a phone",
+    pointerOnlyBody:
+      "This behaviour reads how a mouse or trackpad pointer moves. With touch, the control still works, just without it.",
+  },
+  show: {
+    watch: "Watch how it works",
+    again: "Watch again",
+    playing: "Demonstration",
   },
   footer: {
     tagline: "React components for Next.js and Tailwind\u00a0CSS that you copy into your project and own.",

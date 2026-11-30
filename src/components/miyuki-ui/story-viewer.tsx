@@ -249,7 +249,7 @@ export function StoryViewer({
             <img src={story.image} alt={story.alt} draggable={false} className="size-full object-cover" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[oklch(0.2_0.03_250/0.62)] via-[oklch(0.2_0.03_250/0.24)] to-transparent" />
             {story.caption ? (
-              <p className="absolute inset-x-0 bottom-0 px-4 pb-4 text-sm leading-snug font-medium text-pretty text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
+              <p className="absolute inset-x-0 bottom-0 px-4 pb-4 text-sm leading-snug font-medium text-pretty text-white [text-box:trim-end_cap_alphabetic] [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
                 {story.caption}
               </p>
             ) : null}

@@ -26,8 +26,9 @@ import {
   Text,
   type TextProps,
 } from "react-aria-components";
-import { Button } from "@/components/miyuki-ui/button";
+import { Button, type ButtonProps } from "@/components/miyuki-ui/button";
 import { CloseButton } from "@/components/miyuki-ui/close-button";
+import { type MisclickReason, useMisclickGuard } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type ModalSize = "sm" | "md" | "lg" | "full";
@@ -117,7 +118,7 @@ export function Modal({
             {(renderProps) => (
               <ModalContext value={{ closeButton }}>
                 {typeof children === "function" ? children(renderProps) : children}
-                {closeButton && <CloseButton slot="close" size="lg" className="absolute top-[22px] right-4" />}
+                {closeButton && <CloseButton slot="close" size="lg" className="absolute top-3.5 right-4" />}
               </ModalContext>
             )}
           </Dialog>
@@ -130,7 +131,15 @@ export function Modal({
 export type ModalHeaderProps = ComponentProps<"div">;
 
 export function ModalHeader({ className, ...props }: ModalHeaderProps) {
-  return <div {...props} className={cn("flex shrink-0 flex-col gap-1.5 px-6 pt-6 pb-4", className)} />;
+  return (
+    <div
+      {...props}
+      className={cn(
+        "flex shrink-0 flex-col gap-1.5 px-6 pt-6 pb-4 [&>*:first-child]:[text-box:trim-start_cap_alphabetic]",
+        className,
+      )}
+    />
+  );
 }
 
 export type ModalTitleProps = HeadingProps;
@@ -233,6 +242,74 @@ export interface AlertDialogProps extends Omit<ModalProps, "children" | "role" |
   icon?: ReactNode;
   onAction?: () => void | Promise<void>;
   size?: Exclude<ModalSize, "full">;
+  guard?: boolean;
+}
+
+const guardStyles = `
+@keyframes miyuki-modal-shrug {
+  0% { translate: 0 0; }
+  20% { translate: -3px 0; }
+  46% { translate: 3px 0; }
+  70% { translate: -1.5px 0; }
+  100% { translate: 0 0; }
+}
+@keyframes miyuki-modal-ring {
+  0% { outline-color: color-mix(in oklab, var(--foreground) 55%, transparent); outline-offset: 1px; }
+  45% { outline-color: color-mix(in oklab, var(--foreground) 40%, transparent); outline-offset: 2.5px; }
+  100% { outline-color: color-mix(in oklab, var(--foreground) 0%, transparent); outline-offset: 3.5px; }
+}
+[data-miyuki-modal-guard][data-misclick] {
+  outline: 1px solid transparent;
+  animation: miyuki-modal-shrug 320ms cubic-bezier(0.3, 0.7, 0.4, 1), miyuki-modal-ring 600ms ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-miyuki-modal-guard][data-misclick] { animation: miyuki-modal-ring 600ms ease-out forwards; }
+}
+`;
+
+const guardSaid: Record<MisclickReason, string> = {
+  appeared: "Not pressed: it had only just appeared. Press again if you meant to.",
+  moved: "Not pressed: it moved under the pointer as you clicked. Press again if you meant to.",
+  fast: "Not pressed: the pointer was still moving fast. Press again if you meant to.",
+};
+
+function GuardedButton({ guard, ...props }: ButtonProps & { guard: boolean }) {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  const [note, setNote] = useState("");
+  const count = useRef(0);
+
+  useMisclickGuard(ref, {
+    disabled: !guard,
+    onGuard(reason) {
+      count.current++;
+      setNote(count.current % 2 ? guardSaid[reason] : `${guardSaid[reason]}\u00a0`);
+    },
+  });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !guard) return;
+    el.setAttribute("data-miyuki-modal-guard", "");
+    return () => el.removeAttribute("data-miyuki-modal-guard");
+  }, [guard]);
+
+  useEffect(() => {
+    if (!note) return;
+    const t = window.setTimeout(() => setNote(""), 4000);
+    return () => window.clearTimeout(t);
+  }, [note]);
+
+  return (
+    <>
+      <style href="miyuki-modal-guard" precedence="miyuki">
+        {guardStyles}
+      </style>
+      <Button {...props} ref={ref} />
+      <span role="status" aria-live="polite" className="sr-only">
+        {note}
+      </span>
+    </>
+  );
 }
 
 export function AlertDialog({
@@ -245,6 +322,7 @@ export function AlertDialog({
   onAction,
   size = "sm",
   isDismissable = false,
+  guard = true,
   ...props
 }: AlertDialogProps) {
   const [pending, setPending] = useState(false);
@@ -276,7 +354,8 @@ export function AlertDialog({
             <Button variant="secondary" slot="close" autoFocus isDisabled={pending}>
               {cancelLabel}
             </Button>
-            <Button
+            <GuardedButton
+              guard={guard}
               variant={destructive ? "destructive" : "primary"}
               isPending={pending}
               onPress={async () => {
@@ -293,7 +372,7 @@ export function AlertDialog({
               }}
             >
               {actionLabel}
-            </Button>
+            </GuardedButton>
           </ModalFooter>
         </>
       )}

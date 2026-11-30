@@ -454,7 +454,7 @@ export function EmakiPanel({ title, src, alt = "", className, style, children, .
           ? "w-full gap-4 p-5 sm:gap-5 sm:p-7"
           : narrow
             ? "h-full gap-2.5 px-3.5 pt-4 pb-3.5"
-            : "h-full gap-3.5 px-5.5 pt-5.5 pb-5",
+            : "h-full gap-3.5 p-5.5",
         className,
       )}
       style={{
@@ -492,7 +492,7 @@ export function EmakiPanel({ title, src, alt = "", className, style, children, .
         {children != null ? (
           <div
             className={cn(
-              "text-pretty text-(--miyuki-emaki-scroll-ink-soft)",
+              "text-pretty text-(--miyuki-emaki-scroll-ink-soft) [text-box:trim-end_cap_alphabetic]",
               narrow ? "mt-2.5 text-xs/[1.5]" : "mt-3 text-[13px]/[1.5]",
               !src && "flex-1",
             )}

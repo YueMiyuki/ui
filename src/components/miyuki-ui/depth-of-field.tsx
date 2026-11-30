@@ -92,7 +92,7 @@ export function DepthOfField({ cards, columns = 3, className, onPointerLeave, on
                 />
                 <div
                   className={cn(
-                    "dark absolute inset-x-0 bottom-0 flex flex-col justify-end bg-linear-to-t from-[oklch(0.17_0.03_250/0.88)] via-[oklch(0.17_0.03_250/0.6)] to-transparent px-4 pt-16 pb-3.5 text-foreground",
+                    "dark absolute inset-x-0 bottom-0 flex flex-col justify-end bg-linear-to-t from-[oklch(0.17_0.03_250/0.88)] via-[oklch(0.17_0.03_250/0.6)] to-transparent px-4 pt-16 pb-4 text-foreground",
                     "translate-y-full opacity-0 transition-[translate,opacity] duration-300 ease-settle",
                     "group-data-[state=active]/card:translate-y-0 group-data-[state=active]/card:opacity-100",
                     "motion-reduce:translate-y-0 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100",
@@ -118,8 +118,19 @@ export function DepthOfField({ cards, columns = 3, className, onPointerLeave, on
 function Caption({ card }: { card: DepthOfFieldCard }) {
   return (
     <>
-      <span className="block text-base font-semibold tracking-[-0.01em]">{card.title}</span>
-      {card.subtitle ? <span className="mt-0.5 block text-[13px] text-foreground/85">{card.subtitle}</span> : null}
+      <span
+        className={cn(
+          "block text-base font-semibold tracking-[-0.01em]",
+          card.subtitle ? "[text-box:trim-start_cap_alphabetic]" : "[text-box:trim-both_cap_alphabetic]",
+        )}
+      >
+        {card.title}
+      </span>
+      {card.subtitle ? (
+        <span className="mt-0.5 block text-[13px] text-foreground/85 [text-box:trim-end_cap_alphabetic]">
+          {card.subtitle}
+        </span>
+      ) : null}
     </>
   );
 }

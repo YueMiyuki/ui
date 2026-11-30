@@ -8,7 +8,9 @@ export default function MoonJelliesDayDemo() {
       <h2 className="max-w-md font-display text-4xl leading-[1.05] font-semibold tracking-[-0.025em] text-balance sm:text-5xl">
         Moon jellies are fed at 11:30.
       </h2>
-      <p className="mt-3 text-base text-muted-foreground">Hall 2, beside the tide pools. Free with entry.</p>
+      <p className="mt-3 text-base text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+        Hall 2, beside the tide pools. Free with entry.
+      </p>
     </MoonJellies>
   );
 }

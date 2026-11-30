@@ -24,7 +24,7 @@ function SectionHeading({
 }) {
   return (
     <div className={cn("flex flex-col", align === "center" && "items-center text-center", className)}>
-      <h2 className="max-w-[18ch] font-display text-[2.25rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance @3xl:text-5xl">
+      <h2 className="max-w-[18ch] font-display text-[2.25rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance [text-box:trim-start_cap_alphabetic] @3xl:text-5xl">
         {title}
       </h2>
       {description ? (
@@ -92,7 +92,7 @@ function BentoTile({ tile, className }: { tile: FeatureBentoTile; className?: st
         className={cn("relative isolate flex flex-col justify-end overflow-clip rounded-3xl bg-muted", className)}
       >
         <div className="absolute inset-0 -z-10">{tile.visual}</div>
-        <div className="dark relative bg-linear-to-t from-[oklch(0.16_0.03_250/0.82)] via-[oklch(0.16_0.03_250/0.45)] to-transparent px-6 pt-24 pb-6 text-foreground">
+        <div className="dark relative bg-linear-to-t from-[oklch(0.16_0.03_250/0.82)] via-[oklch(0.16_0.03_250/0.45)] to-transparent px-6 pt-24 pb-6 text-foreground [text-box:trim-both_cap_alphabetic]">
           <h3 className="text-base font-semibold tracking-[-0.01em]">{tile.title}</h3>
           <p className="mt-1.5 max-w-sm text-sm/6 text-pretty text-foreground/80">{tile.description}</p>
         </div>
@@ -108,7 +108,7 @@ function BentoTile({ tile, className }: { tile: FeatureBentoTile; className?: st
       )}
     >
       <div className="relative min-h-[11.5rem] flex-1">{tile.visual}</div>
-      <div className="px-6 pt-5 pb-6">
+      <div className="px-6 pt-5 pb-6 [text-box:trim-end_cap_alphabetic]">
         <h3 className="text-base font-semibold tracking-[-0.01em]">{tile.title}</h3>
         <p className="mt-1.5 max-w-sm text-sm/6 text-pretty text-muted-foreground">{tile.description}</p>
       </div>
@@ -424,7 +424,7 @@ export function FeatureBentoSparkline({
   return (
     <div {...props} className={cn("flex h-full flex-col px-6 pt-6", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+        <p className="font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] tabular-nums [text-box:trim-start_cap_alphabetic]">
           {scrub != null ? format(values[scrub]) : value}
         </p>
         {change ? (
@@ -566,7 +566,7 @@ export function FeatureGrid({
       className={cn("@container mx-auto w-full max-w-6xl px-6 py-20 @3xl:px-8 @3xl:py-24", className)}
     >
       <div className="grid gap-6 @3xl:grid-cols-12 @3xl:items-end">
-        <h2 className="max-w-[20ch] font-display text-[2.25rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance @3xl:col-span-7 @3xl:text-5xl">
+        <h2 className="max-w-[20ch] font-display text-[2.25rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance [text-box:trim-start_cap_alphabetic] @3xl:col-span-7 @3xl:text-5xl">
           {title}
         </h2>
         {description ? (
@@ -613,8 +613,12 @@ export function FeatureGrid({
                       }}
                     />
                   ) : null}
-                  <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{feature.title}</h3>
-                  <p className="mt-2 text-sm/6 text-pretty text-muted-foreground">{feature.description}</p>
+                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-sm/6 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                    {feature.description}
+                  </p>
                 </Tag>
               </li>
             );
@@ -684,7 +688,9 @@ export function FeatureHover({ title, description, features, className, ...props
                 >
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-sm/6 text-pretty text-muted-foreground">{feature.description}</p>
+                <p className="mt-2 text-sm/6 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                  {feature.description}
+                </p>
               </Tag>
             </li>
           );

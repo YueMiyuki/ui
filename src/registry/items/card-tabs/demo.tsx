@@ -65,11 +65,13 @@ export default function CardTabsDemo() {
         title: p.title,
         content: (
           <div className={`relative h-[360px] p-6 sm:p-8 ${p.tone}`}>
-            <p className="text-[13px] font-medium text-(--label)">{p.label}</p>
+            <p className="text-[13px] font-medium text-(--label) [text-box:trim-start_cap_alphabetic]">{p.label}</p>
             <h3 className="mt-2 max-w-md font-display text-3xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance text-foreground sm:text-4xl">
               {p.headline}
             </h3>
-            <p className="mt-3 max-w-md text-sm text-pretty text-foreground/80">{p.line}</p>
+            <p className="mt-3 max-w-md text-sm text-pretty text-foreground/80 [text-box:trim-end_cap_alphabetic]">
+              {p.line}
+            </p>
             {[p.mood, p.night].map((mood, i) => (
               <img
                 key={mood}

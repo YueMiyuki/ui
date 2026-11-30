@@ -469,7 +469,7 @@ export function AvalancheBulletin({ bulletin, className, style, ...props }: Aval
       style={style}
     >
       <header className="flex flex-col gap-4 border-b border-border pb-5 @xl:flex-row @xl:items-end @xl:justify-between">
-        <div className="min-w-0">
+        <div className="min-w-0 @xl:[text-box:trim-end_cap_alphabetic]">
           <p className="text-[13px] text-muted-foreground">Avalanche bulletin</p>
           <h2 id={`${id}-title`} className="mt-1 font-display text-3xl leading-tight font-semibold tracking-[-0.03em]">
             {bulletin.region}
@@ -479,14 +479,14 @@ export function AvalancheBulletin({ bulletin, className, style, ...props }: Aval
         <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] @xl:text-right">
           <dt className="text-muted-foreground @xl:text-right">Issued</dt>
           <dd className="font-medium tabular-nums">{bulletin.issued}</dd>
-          <dt className="text-muted-foreground @xl:text-right">Valid until</dt>
-          <dd className="font-medium tabular-nums">{bulletin.validUntil}</dd>
+          <dt className="text-muted-foreground [text-box:trim-end_cap_alphabetic] @xl:text-right">Valid until</dt>
+          <dd className="font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">{bulletin.validUntil}</dd>
         </dl>
       </header>
 
       <div className="grid gap-10 border-b border-border py-8 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:gap-12">
         <section aria-labelledby={`${id}-level`} className="min-w-0">
-          <h3 id={`${id}-level`} className="text-[13px] text-muted-foreground">
+          <h3 id={`${id}-level`} className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">
             Danger level today
           </h3>
           <div className="mt-3 flex items-center gap-5">
@@ -526,7 +526,10 @@ export function AvalancheBulletin({ bulletin, className, style, ...props }: Aval
         </section>
 
         <section aria-labelledby={`${id}-rose`} className="flex flex-col items-center gap-4 @2xl:items-stretch">
-          <h3 id={`${id}-rose`} className="self-start text-[13px] text-muted-foreground">
+          <h3
+            id={`${id}-rose`}
+            className="self-start text-[13px] text-muted-foreground @2xl:[text-box:trim-start_cap_alphabetic]"
+          >
             Danger by slope and height
           </h3>
           <div className="flex flex-col items-center gap-5 @md:flex-row @md:items-start @2xl:flex-col @2xl:items-center">
@@ -560,7 +563,10 @@ export function AvalancheBulletin({ bulletin, className, style, ...props }: Aval
       </div>
 
       <section aria-labelledby={`${id}-problems`} className="border-b border-border py-8">
-        <h3 id={`${id}-problems`} className="text-base font-semibold tracking-[-0.01em]">
+        <h3
+          id={`${id}-problems`}
+          className="text-base font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]"
+        >
           Avalanche problems
         </h3>
         <ul className="mt-4 grid gap-4 @2xl:grid-cols-3">
@@ -599,7 +605,7 @@ export function AvalancheBulletin({ bulletin, className, style, ...props }: Aval
                   </div>
                 </div>
               </dl>
-              <p className="mt-4 border-t border-border pt-4 text-sm/6 text-pretty text-muted-foreground">
+              <p className="mt-4 border-t border-border pt-4 text-sm/6 text-pretty text-muted-foreground [text-box:trim-both_cap_alphabetic]">
                 {problem.description}
               </p>
             </motion.li>

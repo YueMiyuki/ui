@@ -334,14 +334,22 @@ export function ChartCard({
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             {label != null && (
-              <p id={labelId} className="text-[13px] leading-5 text-muted-foreground">
+              <p
+                id={labelId}
+                className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]"
+              >
                 {label}
               </p>
             )}
             {hasValueRow && (
               <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-1", label != null && "mt-0.5")}>
                 {value != null && (
-                  <p className="text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums">
+                  <p
+                    className={cn(
+                      "text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums",
+                      label == null && "[text-box:trim-start_cap_alphabetic]",
+                    )}
+                  >
                     {value}
                   </p>
                 )}
@@ -349,7 +357,16 @@ export function ChartCard({
                 {caption != null && <span className="text-[13px] text-muted-foreground">{caption}</span>}
               </div>
             )}
-            {note != null && <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">{note}</p>}
+            {note != null && (
+              <p
+                className={cn(
+                  "text-[13px] leading-5 text-muted-foreground tabular-nums",
+                  label == null && !hasValueRow && "[text-box:trim-start_cap_alphabetic]",
+                )}
+              >
+                {note}
+              </p>
+            )}
           </div>
           {action != null && <div className="flex shrink-0 items-center gap-2">{action}</div>}
         </div>
@@ -415,12 +432,16 @@ export interface ChartLegendProps extends ComponentProps<"ul"> {
 
 export function ChartLegend({ items, className, ...props }: ChartLegendProps) {
   return (
-    <ul {...props} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-5", className)}>
+    <ul {...props} className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 text-[13px] leading-5", className)}>
       {items.map((item, i) => (
         <li key={i} className="flex min-w-0 items-center gap-1.5">
           <ChartMarker color={item.color} shape={item.marker} />
-          <span className="text-muted-foreground">{item.label}</span>
-          {item.value != null && <span className="font-medium text-foreground tabular-nums">{item.value}</span>}
+          <span className="text-muted-foreground [text-box:trim-both_cap_alphabetic]">{item.label}</span>
+          {item.value != null && (
+            <span className="font-medium text-foreground tabular-nums [text-box:trim-both_cap_alphabetic]">
+              {item.value}
+            </span>
+          )}
         </li>
       ))}
     </ul>

@@ -1,0 +1,84 @@
+{
+  "name": "Tour",
+  "category": "overlays",
+  "description": "A guided walk through a screen that lights one element at a time and explains it in a card beside it.",
+  "preview": {
+    "layout": "center",
+    "height": 600,
+    "iframe": true,
+    "thumb": false,
+    "thumbClick": "button:has-text('Take the tour')"
+  },
+  "props": [
+    {
+      "component": "Tour",
+      "props": [
+        {
+          "name": "steps",
+          "type": "{ target: string | RefObject<Element | null>; title: ReactNode; description: ReactNode; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" }[]",
+          "description": "The stops in order. A target is a CSS selector or a ref; a step whose target is missing or hidden is skipped. Placement is the preferred side for the card, which flips when there is no room."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the tour is showing (controlled)."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the tour starts open, when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the tour opens or closes, including on Skip, Escape and Done."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "description": "Index of the current step in steps (controlled)."
+        },
+        {
+          "name": "defaultStep",
+          "type": "number",
+          "default": "0",
+          "description": "The step the tour starts on each time it opens, when uncontrolled."
+        },
+        {
+          "name": "onStepChange",
+          "type": "(step: number) => void",
+          "description": "Called with the new index when the step changes."
+        },
+        {
+          "name": "onFinish",
+          "type": "() => void",
+          "description": "Called when Done is pressed on the last step, before the tour closes."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "default": "8",
+          "description": "Space in pixels between the target and the edge of the light around it."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "default": "12",
+          "description": "Corner radius of the light, in pixels."
+        },
+        {
+          "name": "labels",
+          "type": "{ back?: string; next?: string; done?: string; skip?: string; progress?: (step: number, total: number) => string }",
+          "default": "English",
+          "description": "Button labels and the progress line, which reads \"2 of 4\" by default."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the card, merged with cn()."
+        }
+      ]
+    }
+  ]
+}

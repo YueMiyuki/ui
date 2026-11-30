@@ -11,7 +11,9 @@ export default function LanternButtonDemo() {
           className={`${scope} flex flex-col items-center gap-4 rounded-2xl border border-border bg-background px-6 py-10 text-foreground`}
         >
           <LanternButton size="lg">Open tonight</LanternButton>
-          <p className="text-[13px] text-muted-foreground">Otaru canal stalls, from five</p>
+          <p className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+            Otaru canal stalls, from five
+          </p>
         </div>
       ))}
     </div>

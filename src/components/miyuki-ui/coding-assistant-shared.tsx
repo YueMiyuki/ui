@@ -82,7 +82,7 @@ export function ModelPicker({
         size="sm"
         aria-label={`Model: ${modelLabel(model, effort)}`}
         iconEnd={<ChevronDown aria-hidden="true" />}
-        className={cn(ghostPill, "h-8 rounded-full px-2.5", triggerClassName)}
+        className={cn(ghostPill, "h-8 rounded-full ps-2.5 pe-2", triggerClassName)}
       >
         {current.name}
         {showEffort && <span className="text-muted-foreground"> · {efforts[effort]}</span>}
@@ -320,7 +320,7 @@ export function BackButton({ label, onPress, className }: { label: string; onPre
       size="sm"
       iconStart={<ChevronLeft className="rtl:-scale-x-100" />}
       onPress={onPress}
-      className={cn("-ms-2.5 self-start ps-1.5 text-muted-foreground data-[hovered]:text-foreground", className)}
+      className={cn("-ms-3.5 self-start text-muted-foreground data-[hovered]:text-foreground", className)}
     >
       {label}
     </Button>

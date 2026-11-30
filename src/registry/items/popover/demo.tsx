@@ -13,13 +13,16 @@ export default function PopoverDemo() {
       </Button>
       <Popover>
         <PopoverArrow />
-        <Heading slot="title" className="text-sm leading-5 font-semibold text-foreground">
+        <Heading
+          slot="title"
+          className="text-sm leading-5 font-semibold text-foreground [text-box:trim-start_cap_alphabetic]"
+        >
           Net snowfall
         </Heading>
         <p className="mt-1.5 text-[13px] leading-5 text-pretty text-muted-foreground">
           New snow left on the board after settling and wind loss, over the past 24 hours.
         </p>
-        <p className="mt-2 text-[13px] leading-5 text-pretty text-muted-foreground">
+        <p className="mt-2 text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
           Measured at 06:00 at the summit station, 1,831 m.
         </p>
       </Popover>

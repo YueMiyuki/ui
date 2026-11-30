@@ -242,7 +242,7 @@ export function TerminalReplay({
         tabIndex={0}
         role="region"
         aria-label={title}
-        className="min-h-0 flex-1 overflow-auto px-4 py-3.5 font-mono text-[13px] leading-[1.75] outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
+        className="min-h-0 flex-1 overflow-auto p-4 font-mono text-[13px] leading-[1.75] outline-none [text-box:trim-both_cap_alphabetic] focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
       >
         {visible.map((line, i) => {
           const isCurrent = i === shown.line;

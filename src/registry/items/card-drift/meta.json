@@ -27,10 +27,15 @@
           "description": "Seconds for one full pass of the list."
         },
         {
+          "name": "pauseOn",
+          "type": "\"landing\" | \"hover\" | \"none\"",
+          "default": "\"landing\"",
+          "description": "What brings the row to rest. It slows to a stop over about 400 milliseconds and picks up again as smoothly. \"landing\" stops it while the pointer has come to rest on the row, never for a pointer passing over it, or while focus is inside it. \"hover\" stops it while the pointer is over it or focus is inside it. \"none\" never stops it."
+        },
+        {
           "name": "pauseOnHover",
           "type": "boolean",
-          "default": "true",
-          "description": "Stops the row while the pointer is over it or focus is inside it."
+          "description": "Deprecated: use pauseOn. true is the same as pauseOn=\"hover\" and false the same as pauseOn=\"none\". pauseOn wins when both are set."
         },
         { "name": "gap", "type": "number", "default": "16", "description": "Space between cards, in pixels." },
         {

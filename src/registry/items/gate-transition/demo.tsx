@@ -36,8 +36,10 @@ export default function GateTransitionDemo() {
       <GateTransition viewKey={leg} className="w-full">
         <article className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <header className="flex items-baseline justify-between gap-4">
-            <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">{j.title}</h3>
-            <p className="text-sm text-muted-foreground">{j.date}</p>
+            <h3 className="font-display text-lg font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
+              {j.title}
+            </h3>
+            <p className="text-sm text-muted-foreground [text-box:trim-start_cap_alphabetic]">{j.date}</p>
           </header>
           <div className="mt-5 flex items-center justify-between gap-3">
             <div>
@@ -55,15 +57,15 @@ export default function GateTransitionDemo() {
             </div>
           </div>
           <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-dashed border-border-strong pt-4 text-[13px]">
-            <div>
+            <div className="[text-box:trim-both_cap_alphabetic]">
               <dt className="text-muted-foreground">Train</dt>
               <dd className="mt-0.5 font-medium">{j.train}</dd>
             </div>
-            <div>
+            <div className="[text-box:trim-both_cap_alphabetic]">
               <dt className="text-muted-foreground">Seat</dt>
               <dd className="mt-0.5 font-medium">{j.seat}</dd>
             </div>
-            <div>
+            <div className="[text-box:trim-both_cap_alphabetic]">
               <dt className="text-muted-foreground">From</dt>
               <dd className="mt-0.5 font-medium">{j.platform}</dd>
             </div>

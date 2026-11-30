@@ -90,8 +90,10 @@ export function ZoomGrid({ cards, closeLabel = "Close", backdropBlur = false, cl
                     draggable={false}
                     className="absolute inset-0 size-full object-cover"
                   />
-                  <span className={cn("dark absolute inset-x-0 bottom-0 px-4 pt-12 pb-3.5 text-foreground", SHADE)}>
-                    <span className="block text-sm font-semibold tracking-[-0.005em]">{card.title}</span>
+                  <span className={cn("dark absolute inset-x-0 bottom-0 px-4 pt-12 pb-4 text-foreground", SHADE)}>
+                    <span className="block text-sm font-semibold tracking-[-0.005em] [text-box:trim-both_cap_alphabetic]">
+                      {card.title}
+                    </span>
                   </span>
                 </motion.button>
               )}
@@ -155,7 +157,7 @@ export function ZoomGrid({ cards, closeLabel = "Close", backdropBlur = false, cl
                 />
                 <motion.div
                   className={cn(
-                    "dark absolute inset-x-0 bottom-0 px-5 pt-28 pb-5 text-foreground @2xl:px-7 @2xl:pb-6",
+                    "dark absolute inset-x-0 bottom-0 px-5 pt-28 pb-5 text-foreground @2xl:px-7 @2xl:pb-7",
                     SHADE,
                   )}
                   initial={{ opacity: 0, y: reduced ? 0 : 18 }}
@@ -168,11 +170,11 @@ export function ZoomGrid({ cards, closeLabel = "Close", backdropBlur = false, cl
                 >
                   <h3
                     id={titleId}
-                    className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] @2xl:text-3xl"
+                    className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] [text-box:trim-start_cap_alphabetic] @2xl:text-3xl"
                   >
                     {active.title}
                   </h3>
-                  <div className="mt-2 max-w-[52ch] text-sm/6 text-foreground/85 @2xl:text-base/7">
+                  <div className="mt-2 max-w-[52ch] text-sm/6 text-foreground/85 [text-box:trim-end_cap_alphabetic] @2xl:text-base/7">
                     {active.description}
                   </div>
                 </motion.div>

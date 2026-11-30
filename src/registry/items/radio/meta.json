@@ -54,7 +54,13 @@
         { "name": "children", "type": "ReactNode", "description": "The label, to the right of the circle." },
         { "name": "description", "type": "ReactNode", "description": "Help text under the label." },
         { "name": "size", "type": "\"sm\" | \"md\"", "description": "Overrides the group's size." },
-        { "name": "isDisabled", "type": "boolean", "default": "false", "description": "Disables this option." }
+        { "name": "isDisabled", "type": "boolean", "default": "false", "description": "Disables this option." },
+        {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past the circle, in the direction the pointer was travelling, still chooses this option. A click on anything else pressable is never taken, and a near miss goes to the circle the pointer crossed, never the one beside it. A hairline ring shows round the circle while the pointer rests where that would happen. Matters most when there is no label beside it."
+        }
       ]
     },
     {

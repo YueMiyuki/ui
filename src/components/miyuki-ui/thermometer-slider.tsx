@@ -1,10 +1,22 @@
 "use client";
 
-import { motion, useReducedMotion, useSpring, useTransform, useVelocity } from "motion/react";
+import {
+  animate,
+  type MotionValue,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   type Ref,
+  type SyntheticEvent,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -17,9 +29,12 @@ import {
   Slider,
   SliderOutput,
   type SliderProps,
+  SliderStateContext,
   SliderThumb,
   SliderTrack,
+  useLocale,
 } from "react-aria-components";
+import { pointerGain } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type ThermometerSliderOrientation = "vertical" | "horizontal";
@@ -31,6 +46,7 @@ export interface ThermometerSliderProps extends Omit<SliderProps<number>, "child
   length?: number;
   coldColor?: string;
   warmColor?: string;
+  fine?: boolean | number;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -42,6 +58,85 @@ const BULB = 16;
 const HIT = 36;
 const FILLET = 3;
 const LIQUID = { stiffness: 280, damping: 22, mass: 1 };
+const PACE = 80;
+const HUSH = 160;
+const MARKS = Array.from({ length: 15 }, (_, i) => i - 7);
+const NICE = [1, 2, 5];
+
+function pace(log: number[], t: number, d: number, dt: number) {
+  const span = Math.min(Math.max(dt, 0), 20);
+  log.push(t, d, span);
+  while (log.length > 3 && log[0] < t - PACE) log.splice(0, 3);
+  let dist = 0;
+  let time = 0;
+  for (let i = 0; i < log.length; i += 3) {
+    dist += log[i + 1];
+    time += log[i + 2];
+  }
+  const avg = time > 0 ? (dist * 1000) / time : 0;
+  return { avg, quick: Math.max(avg, (d * 1000) / Math.max(span, 8)) };
+}
+
+function advance(pos: number, d: number, gain: number, lo: number, hi: number) {
+  let p = pos;
+  let left = d;
+  if (left > 0) {
+    if (p < lo) {
+      const take = Math.min(lo - p, left);
+      p += take;
+      left -= take;
+    }
+    if (left > 0 && p < hi) {
+      const take = Math.min((hi - p) / gain, left);
+      p += take * gain;
+      left -= take;
+    }
+    return p + left;
+  }
+  if (p > hi) {
+    const take = Math.max(hi - p, left);
+    p += take;
+    left -= take;
+  }
+  if (left < 0 && p > lo) {
+    const take = Math.max((lo - p) / gain, left);
+    p += take * gain;
+    left -= take;
+  }
+  return p + left;
+}
+
+function graduation(px: number) {
+  if (!(px > 0)) return 6;
+  for (let i = 0; i < 30; i++) {
+    const g = px * NICE[i % 3] * 10 ** Math.floor(i / 3);
+    if (g >= 4) return g;
+  }
+  return px;
+}
+
+function useCue(lowest: number) {
+  const cue = useMotionValue(0);
+  const lit = useRef(false);
+  const hush = useRef(0);
+  useEffect(() => () => window.clearTimeout(hush.current), []);
+  const light = (on: boolean) => {
+    window.clearTimeout(hush.current);
+    if (lit.current === on) return;
+    lit.current = on;
+    animate(cue, on ? 1 : 0, { duration: on ? 0.18 : 0.1, ease: "easeOut" });
+  };
+  const wait = () => {
+    window.clearTimeout(hush.current);
+    if (lowest < 1) hush.current = window.setTimeout(() => light(true), HUSH);
+  };
+  const judge = (avg: number, quick: number) => {
+    if (lowest >= 1) return;
+    light(lit.current ? avg < 170 && quick < 260 : quick < 130);
+    wait();
+  };
+  return { cue, light, wait, judge };
+}
 
 const minus = (text: string) => text.replace(/-/g, "−");
 
@@ -104,12 +199,14 @@ export function ThermometerSlider({
   step = 1,
   coldColor = "var(--brand)",
   warmColor = "var(--chart-5)",
+  fine = true,
   formatOptions,
   className,
   style,
   ...props
 }: ThermometerSliderProps) {
   const vertical = orientation === "vertical";
+  const lowest = fine === false ? 1 : fine === true ? 0.3 : Math.min(1, Math.max(0.05, fine));
   const decimals = decimalsOf(step);
 
   return (
@@ -154,6 +251,7 @@ export function ThermometerSlider({
           length={length}
           minValue={minValue}
           maxValue={maxValue}
+          lowest={lowest}
           format={(v) => `${minus(v.toFixed(decimals))} ${unit}`.trim()}
         />
       </div>
@@ -166,13 +264,80 @@ interface InstrumentProps {
   length?: number;
   minValue: number;
   maxValue: number;
+  lowest: number;
   format: (value: number) => string;
 }
 
-function Instrument({ vertical, length, minValue, maxValue, format }: InstrumentProps) {
+function Instrument({ vertical, length, minValue, maxValue, lowest, format }: InstrumentProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState(length ?? (vertical ? 200 : 260));
   const L = vertical ? (length ?? 200) : (length ?? measured);
+  const state = useContext(SliderStateContext);
+  const { direction } = useLocale();
+  const flip = !vertical && direction === "rtl";
+  const grip = useRef<{ id: number; last: number; pos: number; t: number; log: number[] } | null>(null);
+  const { cue, light, wait, judge } = useCue(lowest);
+
+  const onDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!state || state.isDisabled || grip.current) return;
+    if (event.pointerType === "mouse" && (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey)) return;
+    const el = event.currentTarget;
+    const r = el.getBoundingClientRect();
+    const size = vertical ? r.height : r.width;
+    if (!size) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const onThumb = (event.target as Element).closest("[data-thumb]");
+    let pos = state.getThumbPercent(0);
+    if (!onThumb) {
+      const p = Math.min(1, Math.max(0, vertical ? (event.clientY - r.top) / size : (event.clientX - r.left) / size));
+      pos = vertical || flip ? 1 - p : p;
+    }
+    el.setPointerCapture(event.pointerId);
+    state.setFocusedThumb(0);
+    state.setThumbDragging(0, true);
+    if (!onThumb) state.setThumbPercent(0, pos);
+    grip.current = {
+      id: event.pointerId,
+      last: vertical ? event.clientY : event.clientX,
+      pos,
+      t: event.timeStamp,
+      log: [],
+    };
+    wait();
+  };
+
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g || !state || g.id !== event.pointerId) return;
+    const el = event.currentTarget;
+    const r = el.getBoundingClientRect();
+    const size = vertical ? r.height : r.width;
+    const here = vertical ? event.clientY : event.clientX;
+    const moved = vertical ? g.last - here : (here - g.last) * (flip ? -1 : 1);
+    g.last = here;
+    if (!moved || !size) return;
+    const k = size / Math.max(1, vertical ? el.offsetHeight : el.offsetWidth);
+    const { avg, quick } = pace(g.log, event.timeStamp, Math.abs(moved) / k, event.timeStamp - g.t);
+    g.t = event.timeStamp;
+    g.pos = advance(g.pos, moved / size, pointerGain(quick, lowest), 0, 1);
+    state.setThumbPercent(0, Math.min(1, Math.max(0, g.pos)));
+    judge(avg, quick);
+  };
+
+  const onUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g || g.id !== event.pointerId) return;
+    grip.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    state?.setThumbDragging(0, false);
+    light(false);
+  };
+
+  const hold = (event: SyntheticEvent) => {
+    if (grip.current) event.stopPropagation();
+  };
 
   useLayoutEffect(() => {
     const el = trackRef.current;
@@ -188,14 +353,27 @@ function Instrument({ vertical, length, minValue, maxValue, format }: Instrument
       ref={trackRef}
       className={cn("relative touch-none", vertical ? "w-9" : "h-9 w-full min-w-40")}
       style={vertical ? { height: L } : undefined}
+      {...(lowest < 1
+        ? {
+            onPointerDownCapture: onDown,
+            onPointerMove: onMove,
+            onPointerUp: onUp,
+            onPointerCancel: onUp,
+            onLostPointerCapture: onUp,
+            onMouseDownCapture: hold,
+            onTouchStartCapture: hold,
+          }
+        : {})}
     >
-      {({ state }) => (
+      {({ state: s }) => (
         <Column
           vertical={vertical}
           L={L}
-          value={state.values[0]}
+          value={s.values[0]}
           minValue={minValue}
           maxValue={maxValue}
+          unit={lowest < 1 ? s.step / (maxValue - minValue || 1) : 0}
+          glow={cue}
           format={format}
         />
       )}
@@ -209,16 +387,26 @@ interface ColumnProps {
   value: number;
   minValue: number;
   maxValue: number;
+  unit: number;
+  glow: MotionValue<number>;
   format: (value: number) => string;
 }
 
-function Column({ vertical, L, value, minValue, maxValue, format }: ColumnProps) {
+function Column({ vertical, L, value, minValue, maxValue, unit, glow, format }: ColumnProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduce = useReducedMotion();
   const range = maxValue - minValue || 1;
   const fraction = Math.min(1, Math.max(0, (value - minValue) / range));
   const spring = useSpring(fraction, LIQUID);
   const velocity = useVelocity(spring);
+  const span = useMotionValue(L);
+  const spot = useMotionValue(fraction);
+  const at = useTransform(() => spot.get() * span.get());
+
+  useLayoutEffect(() => {
+    span.set(Math.max(1, L));
+    spot.set(fraction);
+  }, [L, fraction, span, spot]);
 
   useEffect(() => {
     if (reduce) spring.jump(fraction);
@@ -384,6 +572,21 @@ function Column({ vertical, L, value, minValue, maxValue, format }: ColumnProps)
             })}
         </g>
       </svg>
+      {unit > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={
+            vertical
+              ? { left: mid + TUBE + 2, top: 0, width: 3, height: L }
+              : { top: mid - TUBE - 5, left: 0, height: 3, width: L }
+          }
+        >
+          {MARKS.map((i) => (
+            <Mark key={i} i={i} at={at} span={span} unit={unit} glow={glow} reduce={!!reduce} vertical={vertical} />
+          ))}
+        </div>
+      )}
       <motion.div
         className="pointer-events-none absolute top-0 left-0"
         style={vertical ? { y: along, x: mid + TUBE + 4 } : { x: along, y: mid - TUBE - 6 }}
@@ -404,11 +607,49 @@ function Column({ vertical, L, value, minValue, maxValue, format }: ColumnProps)
         </div>
       </motion.div>
       <SliderThumb
+        data-thumb=""
         className={cn(
           "cursor-grab rounded-full outline-none data-[dragging]:cursor-grabbing",
           vertical ? "left-1/2 h-6 w-9" : "top-1/2 h-9 w-6",
         )}
       />
     </>
+  );
+}
+
+interface MarkProps {
+  i: number;
+  at: MotionValue<number>;
+  span: MotionValue<number>;
+  unit: number;
+  glow: MotionValue<number>;
+  reduce: boolean;
+  vertical: boolean;
+}
+
+function Mark({ i, at, span, unit, glow, reduce, vertical }: MarkProps) {
+  const spot = useTransform(() => {
+    const g = graduation(span.get() * unit);
+    return (Math.floor(at.get() / g) + i) * g;
+  });
+  const shift = useTransform(spot, (p) => Math.round(p - 0.5) * (vertical ? -1 : 1));
+  const opacity = useTransform(() => {
+    const p = spot.get();
+    const a = at.get();
+    const s = span.get();
+    const c = glow.get();
+    const g = graduation(s * unit);
+    const u = (p - a) / (Math.max(26, g * 1.6) * (reduce ? 1 : 0.4 + 0.6 * c));
+    if (p < -0.5 || p > s + 0.5 || Math.abs(u) >= 1) return 0;
+    return c * (1 - u * u) ** 2;
+  });
+  return (
+    <motion.span
+      className={cn(
+        "absolute rounded-full bg-brand",
+        vertical ? "bottom-0 left-0 h-px w-full" : "top-0 left-0 h-full w-px",
+      )}
+      style={vertical ? { y: shift, opacity } : { x: shift, opacity }}
+    />
   );
 }

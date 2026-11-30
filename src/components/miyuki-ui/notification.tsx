@@ -100,7 +100,14 @@ export function Notification({
           )}
         </div>
         {children != null && (
-          <div className="mt-0.5 text-sm leading-5 text-pretty text-muted-foreground">{children}</div>
+          <div
+            className={cn(
+              "mt-0.5 text-sm leading-5 text-pretty text-muted-foreground",
+              actions == null && "[text-box:trim-end_cap_alphabetic]",
+            )}
+          >
+            {children}
+          </div>
         )}
         {actions != null && <div className="mt-3 flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

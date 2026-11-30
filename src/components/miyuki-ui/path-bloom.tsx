@@ -202,7 +202,10 @@ export function PathBloom({
       style={{ height, ...style } as CSSProperties}
     >
       <div ref={stageRef} className="sticky top-0 h-screen overflow-hidden">
-        <div ref={headerRef} className="relative z-10 max-w-xl px-6 pt-12 sm:px-12 sm:pt-16">
+        <div
+          ref={headerRef}
+          className="relative z-10 max-w-xl px-6 pt-12 sm:px-12 sm:pt-16 [text-box:trim-start_cap_alphabetic]"
+        >
           <h2 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
             {title}
           </h2>

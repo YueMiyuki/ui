@@ -28,7 +28,9 @@ export default function ReadingStreamDemo() {
   return (
     <div className="mx-auto max-w-2xl px-5 pt-14 pb-28 sm:px-8">
       <header className="pl-10 sm:pl-16">
-        <p className="text-[13px] text-muted-foreground">Walking notes, February</p>
+        <p className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+          Walking notes, February
+        </p>
         <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
           Crossing the Kiso valley in February
         </h1>

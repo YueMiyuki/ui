@@ -1,0 +1,29 @@
+{
+  "source": "9e3f0d58",
+  "name": "灯箱",
+  "description": "逐张放大查看图片，图片从缩略图中展开，支持滑动切换、缩放和说明文字。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "Lightbox": {
+      "images": "按顺序排列的图片。打开时，caption 显示在图片下方。",
+      "children": "页面中放置 LightboxThumb 的内容。",
+      "index": "当前显示的图片索引（受控）。",
+      "defaultIndex": "非受控时，最先显示的图片。",
+      "onIndexChange": "通过箭头、按键、拖动或缩略图切换图片时调用。",
+      "open": "灯箱是否打开（受控）。打开时如果屏幕上没有对应的缩略图，就以淡入方式出现。",
+      "defaultOpen": "非受控时，是否一开始就打开。",
+      "onOpenChange": "打开或关闭时调用。",
+      "thumbnails": "在底部显示一排小图，用来直接跳到某一张。",
+      "loop": "最后一张之后是否回到第一张，第一张之前是否回到最后一张。",
+      "labels": "无障碍名称、计数（默认为“3 / 8”）以及每张图片被读出的名称。",
+      "className": "打开后浮层的额外类名，通过 cn() 合并。"
+    },
+    "LightboxThumb": {
+      "index": "它显示并打开的是 images 中的哪一张。打开的图片从它展开，关闭时回到它。",
+      "className": "额外的类名，通过 cn() 合并。请给它设置尺寸或宽高比，图片会铺满它。",
+      "onPress": "按下时调用，在灯箱打开之前。也接受 react-aria-components 中 Button 的其他所有属性。"
+    }
+  }
+}

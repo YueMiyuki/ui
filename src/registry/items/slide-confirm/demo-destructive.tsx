@@ -12,7 +12,7 @@ export default function SlideConfirmDestructiveDemo() {
   const [round, setRound] = useState(0);
 
   return (
-    <article className="w-full max-w-[360px] rounded-xl border border-border bg-card p-5 shadow-sm">
+    <article className="w-full max-w-[360px] rounded-xl border border-border bg-card p-5 shadow-sm [text-box:trim-start_cap_alphabetic]">
       <h3 className="text-base font-semibold text-foreground">Cancel the Hakuba booking</h3>
       <p className="mt-1.5 text-sm text-muted-foreground">Hakuba Sanso, two nights from 14 February.</p>
       <p className="mt-0.5 text-sm text-muted-foreground">The ¥38,400 deposit is refunded in five days.</p>
@@ -33,12 +33,14 @@ export default function SlideConfirmDestructiveDemo() {
           setNote("done");
         }}
       />
-      <div className="mt-3 flex min-h-5 items-center justify-between gap-3 text-[13px]" aria-live="polite">
+      <div className="mt-3 flex items-baseline justify-between gap-3 text-[13px]" aria-live="polite">
         {note === "failed" ? (
-          <p className="text-destructive">The lodge did not answer. Slide again to retry.</p>
+          <p className="text-destructive [text-box:trim-end_cap_alphabetic]">
+            The lodge did not answer. Slide again to retry.
+          </p>
         ) : note === "done" ? (
           <>
-            <p className="text-muted-foreground">A receipt is on its way.</p>
+            <p className="text-muted-foreground [text-box:trim-end_cap_alphabetic]">A receipt is on its way.</p>
             <LinkButton
               tone="muted"
               size="sm"
@@ -51,7 +53,7 @@ export default function SlideConfirmDestructiveDemo() {
             </LinkButton>
           </>
         ) : (
-          <p className="text-muted-foreground">Free to rebook until 10 February.</p>
+          <p className="text-muted-foreground [text-box:trim-end_cap_alphabetic]">Free to rebook until 10 February.</p>
         )}
       </div>
     </article>

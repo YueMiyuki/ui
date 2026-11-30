@@ -766,7 +766,7 @@ export function StudioLedger({
                 </span>
                 <span className="tabular-nums">¥400K+</span>
               </div>
-              <p className="text-[13px] leading-5 tabular-nums">
+              <p className="text-[13px] leading-5 tabular-nums [text-box:trim-end_cap_alphabetic]">
                 Most spent on {WEEKDAY_NAMES[mondayIndex(heat.busiest.day)]} {shortDate(heat.busiest.day)},{" "}
                 <span className="font-medium text-foreground">{yen(heat.busiest.value)}</span>
               </p>

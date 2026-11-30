@@ -284,7 +284,7 @@ export function LitFields({
       )}
     >
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground">
+        <h2 className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground [text-box:trim-start_cap_alphabetic]">
           {title}
         </h2>
         {description != null && (

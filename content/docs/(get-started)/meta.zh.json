@@ -3,5 +3,5 @@
   "description": "安装、设置主题并配置 CLI。",
   "icon": "BookOpen",
   "root": true,
-  "pages": ["index", "installation", "theming", "shadcn-cli", "fonts"]
+  "pages": ["index", "installation", "theming", "shadcn-cli", "fonts", "mcp"]
 }

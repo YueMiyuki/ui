@@ -452,8 +452,11 @@ function Profile({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-[13px] leading-5">
-        <span className="text-muted-foreground">Elevation</span>
-        <span aria-live="polite" className="min-w-0 truncate text-right tabular-nums">
+        <span className="text-muted-foreground [text-box:trim-start_cap_alphabetic]">Elevation</span>
+        <span
+          aria-live="polite"
+          className="min-w-0 overflow-x-clip text-right text-ellipsis whitespace-nowrap tabular-nums [text-box:trim-start_cap_alphabetic]"
+        >
           {current ? (
             <>
               <span className="font-medium text-foreground">{formatNumber(Math.round(current.m))} m</span>
@@ -584,7 +587,10 @@ export function RouteCard({
     >
       <RouteMap route={route} map={map} active={activeKm} />
       <div className="p-5">
-        <h3 id={headingId} className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground">
+        <h3
+          id={headingId}
+          className="text-lg leading-7 font-semibold tracking-[-0.01em] text-foreground [text-box:trim-start_cap_alphabetic]"
+        >
           {route.name}
         </h3>
         {route.region ? <p className="text-[13px] leading-5 text-muted-foreground">{route.region}</p> : null}
@@ -616,7 +622,7 @@ export function RouteCard({
               onSave?.(next);
             }}
             className={cn(
-              buttonStyles({ variant: "secondary" }),
+              buttonStyles({ variant: "secondary", iconStart: true }),
               "flex-1 data-[selected]:border-brand/40 data-[selected]:bg-brand-soft data-[selected]:text-brand-strong",
             )}
           >

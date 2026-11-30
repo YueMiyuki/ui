@@ -31,7 +31,7 @@ export default function VerticalTextDemo() {
             {passage}
           </VerticalText>
         </div>
-        <p className="text-xs text-muted-foreground">Narai-juku, first bus 08:40</p>
+        <p className="text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">Narai-juku, first bus 08:40</p>
       </div>
     </div>
   );

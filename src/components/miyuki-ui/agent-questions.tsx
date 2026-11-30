@@ -385,7 +385,7 @@ export function AgentQuestions({
               id={titleId}
               tabIndex={-1}
               className={cn(
-                "text-lg leading-7 font-semibold tracking-tight text-foreground outline-none",
+                "text-lg leading-7 font-semibold tracking-tight text-foreground outline-none [text-box:trim-start_cap_alphabetic]",
                 onClose && "pe-9",
               )}
             >

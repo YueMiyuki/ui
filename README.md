@@ -12,6 +12,16 @@ npx shadcn@latest add @miyuki-ui/button
 
 Components install to `components/miyuki-ui/`, beside shadcn's `components/ui/`, and never overwrite shadcn's files. Shared helpers go to `components/miyuki-ui/lib/`. `npx shadcn@latest add @miyuki-ui/theme` applies the full palette.
 
+## Use it from a coding agent
+
+The shadcn CLI's MCP server reads this registry too. With `@miyuki-ui` in your `components.json`, run:
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+Your agent can then browse, search and install the components. `--client` also takes `cursor`, `vscode`, `codex` and `opencode`. See [the guide](https://ui.miyuki-yue.dev/docs/mcp).
+
 ## Work on the library
 
 ```bash

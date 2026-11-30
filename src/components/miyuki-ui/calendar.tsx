@@ -675,7 +675,7 @@ function EventDetails({
   const { event } = item;
   return (
     <div className="flex flex-col">
-      <div className="flex h-6 items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         {onBack && (
           <IconButton
             variant="ghost"
@@ -689,11 +689,18 @@ function EventDetails({
         )}
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
-          {item.label}
+          <span className="[text-box:trim-both_cap_alphabetic]">{item.label}</span>
         </span>
       </div>
-      <h3 className="mt-1.5 text-[15px] leading-snug font-semibold text-foreground">{event.title}</h3>
-      <ul className="mt-3 flex flex-col gap-2 text-[13px] leading-5 text-foreground">
+      <h3 className={cn("text-[15px] leading-snug font-semibold text-foreground", onBack ? "mt-1.5" : "mt-3.5")}>
+        {event.title}
+      </h3>
+      <ul
+        className={cn(
+          "mt-3 flex flex-col gap-2 text-[13px] leading-5 text-foreground",
+          !event.notes && "[&>li:last-child>span]:[text-box:trim-end_cap_alphabetic]",
+        )}
+      >
         <li className="flex gap-2.5">
           <Clock aria-hidden="true" className="mt-[3px] size-3.5 shrink-0 text-muted-foreground" />
           <span className="tabular-nums">{when}</span>
@@ -706,7 +713,9 @@ function EventDetails({
         )}
       </ul>
       {event.notes && (
-        <p className="mt-3 border-t border-border pt-3 text-[13px] leading-5 text-muted-foreground">{event.notes}</p>
+        <p className="mt-3 border-t border-border pt-3 text-[13px] leading-5 text-muted-foreground [text-box:trim-both_cap_alphabetic]">
+          {event.notes}
+        </p>
       )}
     </div>
   );

@@ -312,14 +312,21 @@ export function ForecastStrip({
         <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-1 @[30rem]:px-1.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             {label != null && (
-              <h3 id={headingId} className="text-base leading-6 font-semibold tracking-[-0.01em] text-foreground">
+              <h3
+                id={headingId}
+                className="text-base leading-6 font-semibold tracking-[-0.01em] text-foreground [text-box:trim-start_cap_alphabetic]"
+              >
                 {label}
               </h3>
             )}
-            {caption != null && <p className="text-[13px] leading-5 text-muted-foreground">{caption}</p>}
+            {caption != null && (
+              <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                {caption}
+              </p>
+            )}
           </div>
           {first && last && (
-            <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">
+            <p className="text-[13px] leading-5 text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
               {first.label} {first.date} – {last.label} {last.date}
             </p>
           )}
@@ -445,10 +452,14 @@ export function ForecastStrip({
                   </span>
                 ))}
               </div>
-              <div className="relative rounded-xl bg-muted pt-3 pb-1 dark:ring-1 dark:ring-border dark:ring-inset">
+              <div className="relative rounded-xl bg-muted pt-3.5 pb-1 dark:ring-1 dark:ring-border dark:ring-inset">
                 <div className="flex items-baseline justify-between gap-3 px-3.5">
-                  <p className="text-[13px] leading-5 font-medium text-foreground">{title}</p>
-                  <p className="text-xs leading-5 text-muted-foreground">Hourly, °C</p>
+                  <p className="text-[13px] leading-5 font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+                    {title}
+                  </p>
+                  <p className="text-xs leading-5 text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                    Hourly, °C
+                  </p>
                 </div>
                 <Hours hours={dayHours} title={title} start={startTime} />
               </div>

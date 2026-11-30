@@ -48,6 +48,12 @@
           "description": "Small labels for the top corners, which fade as the divider passes over them. They also name the images and the divider for assistive technology."
         },
         {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control while dragging the divider: a slow drag moves it by a fraction of the pointer's travel and a quick one moves it one to one, with fine ticks beside the handle while it is engaged. Pressing the handle grabs it where it is; pressing elsewhere still jumps there. It does not apply to a mouse in hover mode. A number sets the lowest gain; false turns it off."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "description": "Name of the divider, which is a slider for assistive technology. Defaults to one built from labels."

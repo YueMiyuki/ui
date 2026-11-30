@@ -47,7 +47,9 @@ export default function CardVariantsDemo() {
               <span className="font-display text-3xl leading-none font-semibold tracking-[-0.03em] tabular-nums">
                 {report.temperature}
               </span>
-              <span className="mt-1.5 text-xs text-muted-foreground">{report.time}</span>
+              <span className="mt-1.5 text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {report.time}
+              </span>
             </CardContent>
           </Card>
         ))}

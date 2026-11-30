@@ -706,12 +706,18 @@ export function AgentPersona({
       </div>
       <div className="grid gap-4 border-t border-border p-5 sm:grid-cols-2 sm:p-6">
         <TextField
+          className="[&>:first-child]:[text-box:trim-start_cap_alphabetic]"
           label="Name"
           placeholder="Give your agent a name"
           value={config.name}
           onChange={(v) => update({ name: v })}
         />
-        <Select label="Role" value={config.role} onChange={(k) => k != null && update({ role: String(k) })}>
+        <Select
+          className="sm:[&>:first-child]:[text-box:trim-start_cap_alphabetic]"
+          label="Role"
+          value={config.role}
+          onChange={(k) => k != null && update({ role: String(k) })}
+        >
           {roles.map((r) => (
             <SelectItem key={r} id={r}>
               {r}

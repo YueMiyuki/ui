@@ -1,0 +1,48 @@
+{
+  "source": "763a587b",
+  "name": "表单字段",
+  "description": "围绕任意控件的标签、帮助文字和错误信息，可以上下排列或排成设置行，也可以放进字段集。",
+  "demos": {
+    "default": "个人资料表单",
+    "validation": "验证",
+    "fieldset": "字段集"
+  },
+  "props": {
+    "Field": {
+      "orientation": "标签在控件上方；或者标签和描述在左、控件在右，用于设置行。横向字段宽度小于 480 像素时改为上下堆叠。",
+      "invalid": "用 FieldError 代替 FieldDescription 显示，并把控件标为无效。",
+      "disabled": "弱化标签和文字并禁用控件。位于已禁用的 Fieldset 中的字段同样被禁用。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "FieldLabel": {
+      "required": "添加一个 destructive 色的星号，并在控件上设置 aria-required。",
+      "optional": "在标签后添加弱化的“Optional”，或你传入的节点。",
+      "className": "额外的类名，通过 cn() 合并。其他 label 属性会透传；htmlFor 和 id 会自动设置。"
+    },
+    "FieldControl": {
+      "children": "一个控件。它会得到 id、aria-labelledby、aria-describedby、aria-invalid 和 aria-required。其中的 React Aria 输入框、选择框、滑块、开关和组也会从字段获得 isInvalid 和 isDisabled。",
+      "className": "包裹控件的元素的额外类名。"
+    },
+    "FieldDescription": {
+      "className": "帮助文字，通过 aria-describedby 关联到控件，字段显示错误时隐藏。其他 p 属性会透传。放在 Fieldset 中时描述这个字段集。"
+    },
+    "FieldError": {
+      "children": "错误信息。仅在字段或字段集无效时显示，放在礼貌级别的实时区域中，出现时读屏软件会播报。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "Fieldset": {
+      "invalid": "显示字段集自己的 FieldError。",
+      "disabled": "禁用其中的所有控件，并弱化各个字段。",
+      "className": "额外的类名，通过 cn() 合并。其他 fieldset 属性会透传。"
+    },
+    "FieldLegend": {
+      "className": "字段集的标题。额外的类名通过 cn() 合并；其他 legend 属性会透传。"
+    },
+    "FieldGroup": {
+      "className": "以 24 像素的间距堆叠字段。额外的类名通过 cn() 合并；其他 div 属性会透传。"
+    },
+    "FieldSeparator": {
+      "className": "行与行之间 1 像素的细线。额外的类名通过 cn() 合并；其他 hr 属性会透传。"
+    }
+  }
+}

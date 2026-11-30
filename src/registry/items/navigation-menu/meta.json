@@ -1,0 +1,101 @@
+{
+  "name": "Navigation Menu",
+  "category": "navigation",
+  "description": "A site's main navigation: links, and items that open a panel of links under them, folding into a Menu button on narrow screens.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Travel site"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 480,
+    "thumb": false,
+    "thumbClick": "nav button[aria-expanded]"
+  },
+  "props": [
+    {
+      "component": "NavigationMenu",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "NavigationMenuItem elements, in order."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": "\"Main\"",
+          "description": "Names the navigation landmark."
+        },
+        {
+          "name": "menuLabel",
+          "type": "ReactNode",
+          "default": "\"Menu\"",
+          "description": "Label of the button that holds the items when the element the menu sits in is narrower than 640 pixels. The items then open from it as a vertical list, with each panel as a section that expands in place."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the nav element. Other nav props are passed through. Give it flex-1 in a header row so the Menu button sits at the end on narrow screens."
+        }
+      ]
+    },
+    {
+      "component": "NavigationMenuItem",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "The text of the item."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Without children, the item is a plain link to this address."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The panel, usually NavigationMenuLink elements in a grid of your own. With children the item is a button with aria-expanded. Its panel opens under it when the pointer lands on it or on a press, closes when the pointer leaves the item and the panel (allowing room for an overshoot), on Escape and on a press outside, and switches to another item's panel at once while one is open. Enter, Space or Arrow Down opens it and moves focus to its first link; Arrow keys, Home and End move between its links. A grid that collapses to one column, such as repeat(auto-fill, minmax(16rem, 1fr)) with max-w-full, fits both the panel and the narrow list."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Classes for the list item. Other li props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "NavigationMenuLink",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Where the link goes. Choosing it closes the panel."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "The name of the link."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A muted line or two under the title."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon before the title."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other anchor props are passed through."
+        }
+      ]
+    }
+  ]
+}

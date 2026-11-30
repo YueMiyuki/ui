@@ -393,7 +393,9 @@ function ToastItem({ toast: t, index, style, muted, paused, duration, top, onHei
           <div className="min-w-0 flex-1">
             <div className="text-sm leading-5 font-medium text-foreground">{t.title}</div>
             {t.description != null && (
-              <div className="mt-0.5 text-[13px] leading-[18px] text-pretty text-muted-foreground">{t.description}</div>
+              <div className="mt-0.5 text-[13px] leading-[18px] text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {t.description}
+              </div>
             )}
           </div>
           {t.action && (

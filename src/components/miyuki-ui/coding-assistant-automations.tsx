@@ -869,7 +869,7 @@ export const AutomationDetail = memo(function AutomationDetail({
             <h2 id={`${automation.id}-instructions`} className="text-sm leading-5 font-medium text-foreground">
               Instructions
             </h2>
-            <p className="rounded-xl bg-muted/70 px-4 py-3.5 text-sm leading-6 text-pretty whitespace-pre-line text-foreground ring-1 ring-border/60 ring-inset">
+            <p className="rounded-xl bg-muted/70 p-4 text-sm leading-6 text-pretty whitespace-pre-line text-foreground ring-1 ring-border/60 ring-inset [text-box:trim-both_cap_alphabetic]">
               {automation.instructions}
             </p>
           </section>
@@ -914,7 +914,7 @@ export const AutomationDetail = memo(function AutomationDetail({
                           <LiveRun run={run} />
                         </div>
                       ) : (
-                        <div className="flex flex-wrap items-start gap-x-3 gap-y-2 py-3">
+                        <div className="flex flex-wrap items-start gap-x-3 gap-y-2 pt-3 pb-4">
                           <StatusMark status={run.status} className="mt-[3px]" />
                           <div className="min-w-0 flex-1 basis-56">
                             <p className="text-sm leading-5 text-foreground">
@@ -926,7 +926,7 @@ export const AutomationDetail = memo(function AutomationDetail({
                                 · {run.started} · {run.duration}
                               </span>
                             </p>
-                            <p className="mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground">
+                            <p className="mt-0.5 text-[13px] leading-5 text-pretty text-muted-foreground last:[text-box:trim-end_cap_alphabetic]">
                               {run.outcome}
                             </p>
                             {run.reason && (
@@ -943,7 +943,7 @@ export const AutomationDetail = memo(function AutomationDetail({
                                 iconStart={<RotateCcw />}
                                 isDisabled={running}
                                 onPress={() => store.runNow(automation.id)}
-                                className="h-7 rounded-md px-2.5 text-[13px]"
+                                className="h-7 rounded-md ps-2 pe-2.5 text-[13px]"
                               >
                                 Retry
                               </Button>
@@ -1239,7 +1239,7 @@ export function AutomationSheet({
                 onEffort={(e) => set("effort", e)}
                 placement="bottom start"
                 showEffort
-                triggerClassName="h-9 w-full justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-xs data-[hovered]:border-border-strong data-[hovered]:bg-card"
+                triggerClassName="h-9 w-full justify-between rounded-lg border border-input bg-card ps-3 pe-2.5 text-sm text-foreground shadow-xs data-[hovered]:border-border-strong data-[hovered]:bg-card"
               />
             </div>
             <fieldset className="flex flex-col gap-2.5">

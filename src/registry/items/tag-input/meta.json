@@ -102,6 +102,12 @@
           "description": "Shows the tags on a muted fill with no input and no remove buttons."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "After a fast approach, a click that lands on nothing just past a remove button, in the direction the pointer was travelling, still removes that tag. A click on a tag or anything else pressable is never taken. A hairline ring shows round the button while the pointer rests where that would happen."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "description": "Accessible name when there is no visible label."

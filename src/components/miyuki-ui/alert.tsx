@@ -180,7 +180,15 @@ export function Alert({
           {glyph}
         </span>
       )}
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-1", onDismiss && "pe-8")}>
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-1",
+          "[&>:last-child:not([data-slot=alert-actions])]:[text-box:trim-end_cap_alphabetic]",
+          (glyph == null || glyph === false) &&
+            "[&>:first-child]:[text-box:trim-start_cap_alphabetic] [&>:first-child:last-child:not([data-slot=alert-actions])]:[text-box:trim-both_cap_alphabetic]",
+          onDismiss && "pe-8",
+        )}
+      >
         <ButtonContext value={slot}>{children}</ButtonContext>
       </div>
       {onDismiss && (

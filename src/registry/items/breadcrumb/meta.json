@@ -20,6 +20,16 @@
           "description": "The most crumbs to show, counting the \"…\" button. Past this the middle crumbs fold into a menu, keeping the first and the last."
         },
         {
+          "name": "onAim",
+          "type": "(href: string) => void",
+          "description": "Called with a crumb's href when the pointer heads for it, usually 80 to 150 milliseconds before it arrives, and when the crumb takes keyboard focus, so the route can start loading before the press. Not called for the current page or for crumbs folded into the menu. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "(href: string) => void",
+          "description": "Called with the same href when the pointer turns away, or focus moves on, without the crumb being pressed."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "default": "\"Breadcrumbs\"",

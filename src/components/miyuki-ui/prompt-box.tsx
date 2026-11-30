@@ -238,7 +238,7 @@ export function PromptBoxModelPicker({
         aria-label={`${ariaLabel}: ${current.name}`}
         iconEnd={<ChevronDown aria-hidden="true" />}
         className={cn(
-          "gap-1 rounded-full px-2.5 text-[13px] text-muted-foreground [&_svg]:size-3.5",
+          "gap-1 rounded-full ps-2.5 pe-2 text-[13px] text-muted-foreground [&_svg]:size-3.5",
           "data-[hovered]:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
           className,
         )}

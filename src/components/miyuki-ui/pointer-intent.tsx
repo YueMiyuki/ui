@@ -962,6 +962,67 @@ export function usePointerLanding(ref: RefObject<Element | null>, options: Point
   }, [group, open]);
 }
 
+export interface PointerAimOptions {
+  onAim?: (detail: IntentDetail) => void;
+  onAimEnd?: () => void;
+  disabled?: boolean;
+}
+
+const aimers = new Map<Element, RefObject<PointerAimOptions>>();
+const approaching = new Set<Element>();
+let aimOff: (() => void) | null = null;
+
+function onAimClick(e: MouseEvent) {
+  const el = e.target instanceof Element ? e.target.closest("[data-pointer-aim]") : null;
+  if (el) approaching.delete(el);
+}
+
+const approach: UsePointerIntentOptions = {
+  onIntent(element, detail) {
+    if (detail.source === "touch" || approaching.has(element)) return;
+    approaching.add(element);
+    aimers.get(element)?.current.onAim?.(detail);
+  },
+  onIntentEnd(element) {
+    if (!approaching.delete(element)) return;
+    aimers.get(element)?.current.onAimEnd?.();
+  },
+};
+
+export function usePointerAim(ref: RefObject<Element | null>, options: PointerAimOptions) {
+  const opts = useRef(options);
+  useEffect(() => {
+    opts.current = options;
+  });
+  const { disabled = false } = options;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (disabled || !el) return;
+    el.setAttribute("data-pointer-aim", "");
+    aimers.set(el, opts);
+    if (!aimOff) {
+      const w = createWatcher({ current: approach }, null, "[data-pointer-aim]", null);
+      const off = subscribe(w);
+      document.addEventListener("click", onAimClick, true);
+      aimOff = () => {
+        off();
+        w.dispose();
+        document.removeEventListener("click", onAimClick, true);
+        approaching.clear();
+      };
+    }
+    return () => {
+      el.removeAttribute("data-pointer-aim");
+      aimers.delete(el);
+      approaching.delete(el);
+      if (aimers.size) return;
+      aimOff?.();
+      aimOff = null;
+    };
+  }, [ref, disabled]);
+}
+
 export interface PointerShakeOptions {
   onShake: (at: { x: number; y: number }) => void;
   strokes?: number;
@@ -1105,7 +1166,8 @@ function rescue(x: number, y: number, now: number) {
       hi = Math.min(hi, Math.max(t1, t2));
     }
     if (lo > hi) continue;
-    const c = lo > 0 ? lo : hi < 0 ? -hi : 0;
+    const behind = (x - (r.left + r.right) / 2) * ux + (y - (r.top + r.bottom) / 2) * uy >= 0;
+    const c = (lo > 0 ? lo : hi < 0 ? -hi : 0) + (behind ? 0 : 1000) + gap(r, x, y) / 100;
     if (c >= cost) continue;
     cost = c;
     best = el;
@@ -1115,6 +1177,7 @@ function rescue(x: number, y: number, now: number) {
 
 function onNearClick(e: MouseEvent) {
   if (e.detail === 0 || e.button !== 0 || e.defaultPrevented) return;
+  if ("pointerType" in e && e.pointerType !== "mouse" && e.pointerType !== "") return;
   const el = e.target instanceof Element ? e.target : null;
   if (!el || el.closest(PRESSABLE)) return;
   const hit = rescue(e.clientX, e.clientY, performance.now());
@@ -1261,7 +1324,8 @@ export function useMisclickGuard(ref: RefObject<Element | null>, options: Miscli
         if (isFresh) check();
       },
     });
-    const onOver = () => {
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       if (!inside && performance.now() - wall > 60) moved = performance.now();
       inside = true;
     };
@@ -1273,7 +1337,7 @@ export function useMisclickGuard(ref: RefObject<Element | null>, options: Miscli
       e.stopImmediatePropagation();
     };
     const onPress = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.pointerType !== "mouse") return;
       check();
       const now = performance.now();
       const o = opts.current;
@@ -1281,7 +1345,7 @@ export function useMisclickGuard(ref: RefObject<Element | null>, options: Miscli
       let reason: MisclickReason | null = null;
       if (now - shown < wait) reason = "appeared";
       else if (now - moved < wait) reason = "moved";
-      else if (e.pointerType !== "touch" && now - wall < 40 && kin.speed > (o.maxSpeed ?? 1500)) reason = "fast";
+      else if (now - wall < 40 && kin.speed > (o.maxSpeed ?? 1500)) reason = "fast";
       if (!reason) return;
       stop(e);
       blocked = true;

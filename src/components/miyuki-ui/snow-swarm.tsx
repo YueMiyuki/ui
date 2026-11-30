@@ -363,7 +363,7 @@ export function SnowSwarm({
         footer ??
         (legend ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-5">
-            <span className="text-muted-foreground">Median</span>
+            <span className="text-muted-foreground [text-box:trim-both_cap_alphabetic]">Median</span>
             <ChartLegend
               className="contents"
               items={lanesDef.map((g, k) => ({ label: g.name, color: g.color, value: format(medians[k]) }))}

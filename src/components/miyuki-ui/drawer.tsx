@@ -280,12 +280,21 @@ function DrawerPanel({ side, closeButton, ariaLabel, className, backdropBlur, pa
         <Dialog
           aria-label={ariaLabel}
           render={(domProps) => <section {...domProps} role={domProps.role ?? "dialog"} aria-modal="true" />}
-          className="relative flex min-h-0 flex-auto flex-col outline-none"
+          className="group/drawer-dialog relative flex min-h-0 flex-auto flex-col outline-none"
         >
           {(renderProps) => (
             <DrawerContext value={{ side, closeButton }}>
               {typeof children === "function" ? children(renderProps) : children}
-              {closeButton && <CloseButton slot="close" size="lg" className="absolute top-4 right-3" />}
+              {closeButton && (
+                <CloseButton
+                  slot="close"
+                  size="lg"
+                  className={cn(
+                    "absolute top-4 right-3",
+                    !sheet && "group-has-[[data-drawer-header]>[slot=title]:first-child]/drawer-dialog:top-2.5",
+                  )}
+                />
+              )}
             </DrawerContext>
           )}
         </Dialog>
@@ -300,6 +309,7 @@ export function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
   const { side } = useContext(DrawerContext);
   return (
     <div
+      data-drawer-header=""
       {...props}
       className={cn(
         "flex shrink-0 flex-col gap-1 px-5 pb-3",
@@ -313,13 +323,14 @@ export function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
 export type DrawerTitleProps = HeadingProps;
 
 export function DrawerTitle({ className, ...props }: DrawerTitleProps) {
-  const { closeButton } = useContext(DrawerContext);
+  const { closeButton, side } = useContext(DrawerContext);
   return (
     <Heading
       slot="title"
       {...props}
       className={cn(
         "text-base leading-6 font-semibold tracking-[-0.005em] text-foreground",
+        side !== "bottom" && "first:[text-box:trim-start_cap_alphabetic]",
         closeButton && "pe-9",
         className,
       )}

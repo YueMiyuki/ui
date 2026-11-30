@@ -18,14 +18,16 @@ export default function SnowfallDemo() {
       <div className="flex w-full max-w-sm flex-col items-center gap-5">
         <div data-snow-ledge className="w-full rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-baseline justify-between gap-4">
-            <p className="text-sm font-medium">Niseko Hirafu, overnight</p>
-            <p className="text-[13px] text-muted-foreground">Issued 17:40</p>
+            <p className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">Niseko Hirafu, overnight</p>
+            <p className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">Issued 17:40</p>
           </div>
           <dl className="mt-4 grid grid-cols-3 gap-3">
             {forecast.map((row) => (
               <div key={row.label}>
                 <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                <dd className="mt-1 text-sm font-medium tabular-nums">{row.value}</dd>
+                <dd className="mt-1 text-sm font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">
+                  {row.value}
+                </dd>
               </div>
             ))}
           </dl>

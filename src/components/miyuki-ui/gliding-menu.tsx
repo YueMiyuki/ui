@@ -254,7 +254,7 @@ export function GlidingMenu({ className, children, "aria-label": ariaLabel = "Ma
 }
 
 const topStyles = cn(
-  "relative flex h-9 cursor-default items-center gap-1 rounded-lg px-3 text-sm font-medium whitespace-nowrap outline-none select-none",
+  "relative flex h-9 cursor-default items-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap outline-none select-none",
   "text-foreground/70 transition-[color,box-shadow] duration-150 ease-settle hover:text-foreground",
   "aria-expanded:text-foreground aria-[current=page]:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring",
 );
@@ -327,7 +327,7 @@ export function GlidingMenuItem({ label, href, current = false, children, classN
           }}
           onFocus={() => ctx.active !== null && ctx.close()}
           onKeyDown={onKeyDown}
-          className={topStyles}
+          className={cn(topStyles, "px-3")}
         >
           {highlight}
           <span className="relative z-10">{label}</span>
@@ -352,7 +352,7 @@ export function GlidingMenuItem({ label, href, current = false, children, classN
         onFocus={() => !ctx.quiet.current && ctx.open(id, "focus")}
         onClick={() => ctx.open(id, "press")}
         onKeyDown={onKeyDown}
-        className={topStyles}
+        className={cn(topStyles, "ps-3 pe-2.5")}
       >
         {highlight}
         <span className="relative z-10">{label}</span>

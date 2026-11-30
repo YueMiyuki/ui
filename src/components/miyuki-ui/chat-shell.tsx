@@ -249,7 +249,7 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
             <button
               type="button"
               onClick={() => onPick(s.prompt)}
-              className="flex w-full cursor-default items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-start text-sm shadow-xs outline-none transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="flex w-full cursor-default items-center gap-3 rounded-xl border border-border bg-card py-2.5 ps-4 pe-3.5 text-start text-sm shadow-xs outline-none transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <span className="min-w-0 flex-1">{s.prompt}</span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" />

@@ -502,7 +502,7 @@ function useSearchState(props: SearchBaseProps) {
     cue,
     dim: pending && searching && rows.length > 0,
     failed,
-    shownQuery,
+    shownQuery: filter ? query : shownQuery,
     signature,
     activation,
     ids,
@@ -654,7 +654,7 @@ function DefaultEmpty({ query, t }: { query: string; t: SearchBarStrings }) {
     <>
       <SearchX aria-hidden="true" className="mb-1.5 size-5 text-muted-foreground" strokeWidth={1.75} />
       <p className="max-w-full text-sm font-medium text-foreground [overflow-wrap:anywhere]">{t.empty(query.trim())}</p>
-      <p className="text-[13px] text-muted-foreground">{t.emptyHint}</p>
+      <p className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">{t.emptyHint}</p>
     </>
   );
 }

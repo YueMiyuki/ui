@@ -1,0 +1,103 @@
+{
+  "name": "Lightbox",
+  "category": "media",
+  "description": "Pictures opened large one at a time, grown from their thumbnails, with swiping, zoom and captions.",
+  "preview": {
+    "layout": "center",
+    "height": 420,
+    "thumb": false,
+    "thumbClick": "[aria-haspopup=dialog]"
+  },
+  "props": [
+    {
+      "component": "Lightbox",
+      "props": [
+        {
+          "name": "images",
+          "type": "{ src: string; alt: string; caption?: ReactNode }[]",
+          "description": "The pictures in order. The caption sits under the picture when it is open."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The page content that holds the LightboxThumb elements."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "description": "Index of the picture shown (controlled)."
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "default": "0",
+          "description": "The picture shown first, when uncontrolled."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "description": "Called when the picture changes, by arrows, keys, a drag or a thumbnail."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the lightbox is open (controlled). Opened without a thumbnail on screen, it fades in."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether it starts open, when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when it opens or closes."
+        },
+        {
+          "name": "thumbnails",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows a strip of small pictures along the bottom for jumping straight to one."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the last picture leads back to the first and the first to the last."
+        },
+        {
+          "name": "labels",
+          "type": "{ dialog?: string; close?: string; previous?: string; next?: string; zoomIn?: string; zoomOut?: string; counter?: (index: number, total: number) => string; picture?: (index: number, total: number) => string }",
+          "default": "English",
+          "description": "Accessible names, the counter (\"3 / 8\" by default) and the name read for each picture."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the open overlay, merged with cn()."
+        }
+      ]
+    },
+    {
+      "component": "LightboxThumb",
+      "props": [
+        {
+          "name": "index",
+          "type": "number",
+          "description": "Which picture in images it shows and opens. The open picture grows out of it and returns to it on close."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra class names, merged with cn(). Give it a size or an aspect ratio; the picture covers it."
+        },
+        {
+          "name": "onPress",
+          "type": "(event: PressEvent) => void",
+          "description": "Called when it is pressed, before the lightbox opens. Also accepts every other prop of the react-aria-components Button."
+        }
+      ]
+    }
+  ]
+}

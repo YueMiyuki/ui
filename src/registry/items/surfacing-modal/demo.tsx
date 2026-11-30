@@ -32,7 +32,7 @@ export default function SurfacingModalDemo() {
       <SurfacingModalBody>
         <SurfacingModalContent>
           <div className="flex flex-col gap-1.5 pe-8">
-            <ModalTitle>Hōō hut, two nights</ModalTitle>
+            <ModalTitle className="[text-box:trim-start_cap_alphabetic]">Hōō hut, two nights</ModalTitle>
             <ModalDescription>Friday 16 to Sunday 18 January, above the Kiso valley.</ModalDescription>
           </div>
           <div className="flex justify-center py-2">

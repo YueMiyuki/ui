@@ -24,6 +24,7 @@ export function DemoSurface({
   return (
     <div
       className={cn(
+        "relative",
         layout === "fill" ? "grid grid-cols-1" : "flex items-center-safe justify-center-safe p-5 sm:p-8",
         className,
       )}

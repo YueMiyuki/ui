@@ -1,0 +1,123 @@
+{
+  "name": "Hover Card",
+  "category": "overlays",
+  "description": "A card of detail that opens beside a link or button when the pointer settles on it or it takes keyboard focus, and stays open while the pointer moves onto it.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Profile"
+    },
+    {
+      "name": "table",
+      "title": "In a table"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "HoverCard",
+      "props": [
+        {
+          "name": "openDelay",
+          "type": "number",
+          "default": "0",
+          "description": "Extra milliseconds to wait once the pointer has come to rest on the trigger before the card opens. It never opens for a pointer sweeping across, and while another hover card, link peek or hover note is open it opens as soon as the pointer heads for the trigger."
+        },
+        {
+          "name": "forgiveness",
+          "type": "number",
+          "default": "1",
+          "description": "How much room the pointer gets once it leaves the trigger and the card: the card stays for an overshoot that comes back, more for a fast pointer than a slow one. 0 closes it the moment the pointer leaves."
+        },
+        {
+          "name": "placement",
+          "type": "Placement",
+          "default": "\"bottom\"",
+          "description": "Where the card opens relative to the trigger, e.g. \"top\", \"right\", \"bottom start\". It flips to the other side when there is no room."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the card is open (controlled). Use defaultOpen when uncontrolled."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the card starts open (uncontrolled)."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the card opens or closes."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "A HoverCardTrigger and a HoverCardContent."
+        }
+      ]
+    },
+    {
+      "component": "HoverCardTrigger",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Renders a link. A long press on a touch screen opens the card instead of following it. Without href the trigger is a button that opens the card when pressed."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The text the card is about."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes. Other props go to the a or button element."
+        }
+      ]
+    },
+    {
+      "component": "HoverCardContent",
+      "props": [
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "default": "false",
+          "description": "Draws an arrow pointing at the trigger."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "default": "8",
+          "description": "Gap from the trigger in pixels, 10 with the arrow."
+        },
+        {
+          "name": "crossOffset",
+          "type": "number",
+          "default": "0",
+          "description": "Shift along the trigger's edge in pixels."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Names the card for assistive technology. By default it is named by the trigger's text."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The content, on a surface with 16 pixels of padding. It may hold links and buttons: Tab from the trigger moves into the card, and Tab past its last control moves on through the page."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the card, e.g. a width."
+        }
+      ]
+    }
+  ]
+}

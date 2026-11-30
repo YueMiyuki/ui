@@ -33,14 +33,14 @@ export default function DayNightToggleDemo() {
       <div
         className={cn(
           night ? "dark" : "light",
-          "w-64 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-[background-color,border-color,color] duration-700 motion-reduce:duration-150",
+          "w-64 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm [text-box:trim-both_cap_alphabetic] transition-[background-color,border-color,color] duration-700 motion-reduce:duration-150",
         )}
       >
         <p className="text-[13px] text-muted-foreground">{view.when}</p>
         <p className="mt-1 text-3xl font-semibold tracking-[-0.01em] tabular-nums">{view.temp}</p>
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3">
           {view.rows.map(([term, value]) => (
-            <div key={term}>
+            <div key={term} className="[text-box:trim-both_cap_alphabetic]">
               <dt className="text-xs text-muted-foreground">{term}</dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
             </div>

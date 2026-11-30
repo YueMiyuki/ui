@@ -86,7 +86,14 @@ export default function PartingListDemo() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{stop.place}</p>
-              <p className="mt-0.5 text-[13px] text-pretty text-muted-foreground">{stop.line}</p>
+              <p
+                className={cn(
+                  "mt-0.5 text-[13px] text-pretty text-muted-foreground",
+                  !stop.note && "[text-box:trim-end_cap_alphabetic]",
+                )}
+              >
+                {stop.line}
+              </p>
               {stop.note && (
                 <p className="mt-2 flex w-fit max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
                   <stop.note.icon aria-hidden="true" className="size-3.5 shrink-0" />

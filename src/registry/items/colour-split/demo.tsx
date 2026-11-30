@@ -11,7 +11,9 @@ export default function ColourSplitDemo() {
       className="aspect-[16/10] w-full max-w-160 rounded-2xl"
     >
       <div className="dark flex h-full items-end bg-linear-to-t from-background/75 via-background/0 via-45% p-5">
-        <p className="text-sm font-medium text-foreground tabular-nums">Lake Tōya, 06:10</p>
+        <p className="text-sm font-medium text-foreground tabular-nums [text-box:trim-both_cap_alphabetic]">
+          Lake Tōya, 06:10
+        </p>
       </div>
     </ColourSplit>
   );

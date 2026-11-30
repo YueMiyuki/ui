@@ -355,7 +355,10 @@ export function AspectRose({
       caption={caption ?? `level ${maxLevel} of 5 at worst`}
       footer={
         footer ?? (
-          <p aria-live="polite" className="min-h-5 text-[13px] leading-5 text-muted-foreground">
+          <p
+            aria-live="polite"
+            className="min-h-3.5 text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]"
+          >
             {readout ? (
               <>
                 <span className="font-medium text-foreground">{readout.place}</span>:{" "}

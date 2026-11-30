@@ -82,10 +82,12 @@ export default function BentoGridDemo() {
         tone="water"
         header={
           <div className="flex h-full flex-col justify-end p-4">
-            <span className="font-display text-6xl leading-none font-semibold tracking-[-0.04em] tabular-nums">
+            <span className="font-display text-6xl leading-none font-semibold tracking-[-0.04em] tabular-nums [text-box:trim-start_cap_alphabetic]">
               −14°
             </span>
-            <span className="mt-2 text-xs text-brand-foreground/80">Summit station, 06:00</span>
+            <span className="mt-2 text-xs text-brand-foreground/80 [text-box:trim-end_cap_alphabetic]">
+              Summit station, 06:00
+            </span>
           </div>
         }
         icon={<Thermometer />}

@@ -725,10 +725,13 @@ export function SoundscapeMixer({
           className="bg-brand text-brand-foreground data-[hovered]:bg-brand/90"
         />
         <div className="min-w-0 flex-1">
-          <h3 id={titleId} className="truncate text-base font-semibold tracking-[-0.01em]">
+          <h3
+            id={titleId}
+            className="overflow-x-clip text-base font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap [text-box:trim-start_cap_alphabetic]"
+          >
             {title}
           </h3>
-          <p className="text-[13px] text-muted-foreground" aria-live="polite">
+          <p className="text-[13px] text-muted-foreground sm:[text-box:trim-end_cap_alphabetic]" aria-live="polite">
             {playing ? `Playing ${list.length} sounds` : "Press play to start. Sound is made on the spot."}
           </p>
         </div>

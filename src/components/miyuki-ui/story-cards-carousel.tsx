@@ -182,7 +182,7 @@ export function StoryCardsCarousel({
                   draggable={false}
                   className={cover}
                 />
-                <span className="dark absolute inset-x-0 top-0 block bg-linear-to-b from-[oklch(0.16_0.03_250/0.72)] via-[oklch(0.16_0.03_250/0.32)] to-transparent px-5 pt-5 pb-20 text-foreground">
+                <span className="dark absolute inset-x-0 top-0 block bg-linear-to-b from-[oklch(0.16_0.03_250/0.72)] via-[oklch(0.16_0.03_250/0.32)] to-transparent px-5 pt-5 pb-20 text-foreground [text-box:trim-both_cap_alphabetic]">
                   <span className="block text-[13px] font-medium text-foreground/80">{item.category}</span>
                   <span className="mt-1 block font-display text-xl leading-tight font-semibold tracking-[-0.02em] text-balance">
                     {item.title}
@@ -271,7 +271,7 @@ export function StoryCardsCarousel({
                           className={cover}
                         />
                         <motion.div
-                          className="dark absolute inset-x-0 top-0 bg-linear-to-b from-[oklch(0.16_0.03_250/0.72)] via-[oklch(0.16_0.03_250/0.3)] to-transparent px-6 pt-6 pb-24 text-foreground sm:px-10 sm:pt-8"
+                          className="dark absolute inset-x-0 top-0 bg-linear-to-b from-[oklch(0.16_0.03_250/0.72)] via-[oklch(0.16_0.03_250/0.3)] to-transparent px-6 pt-6 pb-24 text-foreground [text-box:trim-both_cap_alphabetic] sm:px-10 sm:pt-8"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1, transition: { duration: 0.24, delay: reduced ? 0 : 0.12 } }}
                           exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -300,7 +300,7 @@ export function StoryCardsCarousel({
                         </motion.div>
                       </div>
                       <motion.div
-                        className="px-6 pt-7 pb-9 text-base/7 text-muted-foreground sm:px-10 [&_p+p]:mt-4"
+                        className="px-6 pt-7 pb-9 text-base/7 text-muted-foreground [text-box:trim-end_cap_alphabetic] sm:px-10 [&_p+p]:mt-4"
                         initial={{ opacity: 0, y: reduced ? 0 : 8 }}
                         animate={{
                           opacity: 1,

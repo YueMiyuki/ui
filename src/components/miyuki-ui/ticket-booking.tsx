@@ -607,8 +607,11 @@ export function TicketBooking({
   const summary = (
     <aside aria-labelledby={`${uid}-summary`} className="lg:sticky lg:top-6">
       <div className="overflow-clip rounded-2xl border border-border bg-card shadow-sm">
-        <div className="border-b border-border bg-muted/60 px-5 pt-5 pb-4">
-          <h2 id={`${uid}-summary`} className="text-[13px] font-medium text-muted-foreground">
+        <div className="border-b border-border bg-muted/60 px-5 pt-5 pb-5">
+          <h2
+            id={`${uid}-summary`}
+            className="text-[13px] font-medium text-muted-foreground [text-box:trim-start_cap_alphabetic]"
+          >
             Your journey
           </h2>
           {from && to ? (
@@ -618,10 +621,12 @@ export function TicketBooking({
               {to.name}
             </p>
           ) : (
-            <p className="mt-1.5 text-lg leading-7 font-semibold text-muted-foreground">No route yet</p>
+            <p className="mt-1.5 text-lg leading-7 font-semibold text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+              No route yet
+            </p>
           )}
           {from && to && (
-            <p className="mt-1 text-[13px] text-muted-foreground tabular-nums">
+            <p className="mt-1 text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
               {km.toFixed(1)} km on the Shiokaze Line
             </p>
           )}
@@ -661,11 +666,13 @@ export function TicketBooking({
         </dl>
         <div className="border-t border-border px-5 pt-3 pb-5">
           {lines.length === 0 ? (
-            <p className="py-2 text-[13px] text-muted-foreground">Prices appear once you choose a route.</p>
+            <p className="py-2 text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+              Prices appear once you choose a route.
+            </p>
           ) : (
             <ul>
               <AnimatePresence initial={false}>
-                {lines.map((line) => (
+                {lines.map((line, i) => (
                   <motion.li
                     key={line.id}
                     initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
@@ -676,10 +683,19 @@ export function TicketBooking({
                   >
                     <div className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
                       <div className="min-w-0">
-                        <p className="text-foreground">{line.label}</p>
+                        <p className={cn("text-foreground", i === 0 && "[text-box:trim-start_cap_alphabetic]")}>
+                          {line.label}
+                        </p>
                         <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">{line.detail}</p>
                       </div>
-                      <p className="shrink-0 text-foreground tabular-nums">{yen(line.amount)}</p>
+                      <p
+                        className={cn(
+                          "shrink-0 text-foreground tabular-nums",
+                          i === 0 && "[text-box:trim-start_cap_alphabetic]",
+                        )}
+                      >
+                        {yen(line.amount)}
+                      </p>
                     </div>
                   </motion.li>
                 ))}
@@ -687,16 +703,18 @@ export function TicketBooking({
             </ul>
           )}
           <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-border pt-4">
-            <span className="text-sm font-medium text-foreground">Total</span>
+            <span className="text-sm font-medium text-foreground [text-box:trim-start_cap_alphabetic]">Total</span>
             {complete ? (
-              <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums">
+              <span className="text-2xl leading-8 font-semibold tracking-[-0.01em] text-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
                 {yen(total)}
               </span>
             ) : (
-              <span className="text-[13px] text-muted-foreground">After you choose seats</span>
+              <span className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                After you choose seats
+              </span>
             )}
           </div>
-          <p className="mt-3 text-[13px] leading-5 text-pretty text-muted-foreground">
+          <p className="mt-3 text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             Change your train for free until it leaves. Refunds up to 30 minutes before departure, less a ¥220 fee.
           </p>
         </div>
@@ -710,7 +728,7 @@ export function TicketBooking({
   const panel = (
     <section aria-labelledby={`${uid}-step`} className="min-w-0 rounded-2xl border border-border bg-card shadow-sm">
       <div className="px-5 pt-6 sm:px-7 lg:px-6 xl:px-7 sm:pt-7">
-        <p className="text-[13px] text-muted-foreground tabular-nums">
+        <p className="text-[13px] text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
           Step {step + 1} of {STEPS.length}
         </p>
         <h2
@@ -751,7 +769,7 @@ export function TicketBooking({
               maxValue={4}
               value={passengers}
               onChange={changePassengers}
-              className="max-w-[20rem]"
+              className="max-w-[20rem] [&>[slot=description]]:[text-box:trim-end_cap_alphabetic]"
             />
           </div>
         )}
@@ -851,7 +869,9 @@ export function TicketBooking({
               placeholder: "name@example.com",
             })}
             <div className="rounded-xl bg-muted/70 p-4 lg:hidden">
-              <p className="text-[13px] font-medium text-muted-foreground">You are paying for</p>
+              <p className="text-[13px] font-medium text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                You are paying for
+              </p>
               <ul className="mt-2 flex flex-col gap-1.5 text-sm">
                 {lines.map((line) => (
                   <li key={line.id} className="flex items-baseline justify-between gap-4">
@@ -862,14 +882,16 @@ export function TicketBooking({
                   </li>
                 ))}
                 <li className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-2 font-medium">
-                  <span>Total</span>
-                  <span className="tabular-nums">{yen(total)}</span>
+                  <span className="[text-box:trim-end_cap_alphabetic]">Total</span>
+                  <span className="tabular-nums [text-box:trim-end_cap_alphabetic]">{yen(total)}</span>
                 </li>
               </ul>
             </div>
             <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
               <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />
-              Card details go straight to the bank and are never stored by us.
+              <span className="[text-box:trim-both_cap_alphabetic]">
+                Card details go straight to the bank and are never stored by us.
+              </span>
             </p>
           </Form>
         )}
@@ -975,7 +997,7 @@ export function TicketBooking({
             </dl>
           </div>
         </TicketStub>
-        <p aria-live="polite" className="text-[13px] text-muted-foreground">
+        <p aria-live="polite" className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
           {torn ? "Stub torn. Have a good journey." : "Pull the stub to tear it off."}
         </p>
       </div>

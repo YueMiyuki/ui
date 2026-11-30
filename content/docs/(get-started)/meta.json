@@ -3,5 +3,5 @@
   "description": "Install, theme and set up the CLI.",
   "icon": "BookOpen",
   "root": true,
-  "pages": ["index", "installation", "theming", "shadcn-cli", "fonts"]
+  "pages": ["index", "installation", "theming", "shadcn-cli", "fonts", "mcp"]
 }

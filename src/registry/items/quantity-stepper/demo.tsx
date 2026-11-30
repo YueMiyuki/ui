@@ -36,16 +36,22 @@ export default function QuantityStepperDemo() {
 
   return (
     <div className="w-full max-w-[480px] rounded-xl border border-border bg-card shadow-sm">
-      <div className="flex flex-col gap-0.5 px-5 pt-4 pb-3">
-        <h3 className="text-[15px] font-semibold text-foreground">Basket</h3>
-        <p className="text-[13px] text-muted-foreground">Hakuba Happo-one, Saturday 14 February</p>
+      <div className="flex flex-col gap-0.5 p-5">
+        <h3 className="text-[15px] font-semibold text-foreground [text-box:trim-start_cap_alphabetic]">Basket</h3>
+        <p className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+          Hakuba Happo-one, Saturday 14 February
+        </p>
       </div>
       <ul className="divide-y divide-border border-y border-border">
         {lines.map((line) => (
           <li key={line.name} className="flex items-center gap-4 px-5 py-3.5">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-sm font-medium text-foreground">{line.name}</span>
-              <span className="text-[13px] text-muted-foreground">{line.detail}</span>
+              <span className="text-sm font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+                {line.name}
+              </span>
+              <span className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {line.detail}
+              </span>
             </div>
             <QuantityStepper
               aria-label={line.label}

@@ -1042,7 +1042,7 @@ function Row({ id, index, engine, divided, label, hint, dragging, children }: Ro
           <motion.div
             style={{ scale }}
             className={cn(
-              "relative flex items-start gap-2 border py-3 ps-1.5 pe-4",
+              "relative flex items-start gap-2 border pt-3 pb-4 ps-1.5 pe-4",
               divided
                 ? "border-transparent transition-[border-color,border-radius] duration-200 ease-settle group-data-[lifted]/row:rounded-lg group-data-[lifted]/row:border-border group-data-[lifted]/row:bg-card"
                 : "rounded-xl border-border bg-card shadow-xs",

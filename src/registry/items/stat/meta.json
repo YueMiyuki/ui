@@ -1,0 +1,103 @@
+{
+  "name": "Stat",
+  "category": "display",
+  "description": "One figure that matters, with what it is, which way it is going and an optional trend line.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Group"
+    },
+    {
+      "name": "single",
+      "title": "Single with trend"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 420
+  },
+  "props": [
+    {
+      "component": "Stat",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "What the figure is. Shown above it."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "description": "The figure, set in the display face at 30 pixels with tabular figures. Format numbers before passing them."
+        },
+        {
+          "name": "unit",
+          "type": "ReactNode",
+          "description": "A unit after the figure, such as cm or min."
+        },
+        {
+          "name": "delta",
+          "type": "number",
+          "description": "Change in per cent. Its sign picks the arrow and the tone; zero shows a dash."
+        },
+        {
+          "name": "deltaLabel",
+          "type": "ReactNode",
+          "description": "What the change is measured against, such as vs last week."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "description": "A short note under the change."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "A 16 pixel icon at the end of the label row."
+        },
+        {
+          "name": "trend",
+          "type": "number[]",
+          "description": "Values drawn as a small line in water blue with a wash under it. It draws itself once when it comes into view and morphs when the values change."
+        },
+        {
+          "name": "invert",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether a fall is good news, as for a queue or a price. Swaps the tones, not the arrows."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows placeholders for the figure, the change and the trend, and sets aria-busy."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes, merged with cn(). On its own a Stat is a card; inside a StatGroup it is a cell. Other props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "StatGroup",
+      "props": [
+        {
+          "name": "columns",
+          "type": "number",
+          "description": "Columns when there is room, up to 6. Defaults to the number of stats, at most 4. Narrower groups use two columns, then one."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Stat elements. Cells share hairlines."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the card around the cells, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

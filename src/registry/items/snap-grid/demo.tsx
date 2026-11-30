@@ -52,7 +52,9 @@ export default function SnapGridDemo() {
             <span className="truncate text-2xl font-semibold tracking-[-0.02em] text-foreground tabular-nums">
               {figure}
             </span>
-            <span className="truncate text-xs text-muted-foreground">{line}</span>
+            <span className="overflow-x-clip text-xs text-ellipsis whitespace-nowrap text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+              {line}
+            </span>
           </SnapGridItem>
         ))}
       </SnapGrid>

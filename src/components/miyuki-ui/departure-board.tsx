@@ -226,7 +226,9 @@ export function DepartureBoard({
       >
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="truncate text-xl leading-7 font-semibold tracking-[-0.01em] text-foreground">{station}</h3>
+            <h3 className="overflow-x-clip text-xl leading-7 font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap text-foreground [text-box:trim-start_cap_alphabetic]">
+              {station}
+            </h3>
             <p className="text-[13px] leading-5 text-pretty text-muted-foreground">{caption}</p>
           </div>
           <div className="shrink-0">

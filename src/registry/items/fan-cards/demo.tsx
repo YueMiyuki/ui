@@ -26,9 +26,13 @@ export default function FanCardsDemo() {
             draggable={false}
             className="size-full object-cover"
           />
-          <figcaption className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-[oklch(0.16_0.03_250/0.82)] to-transparent px-4 pt-14 pb-3.5 text-foreground">
-            <span className="block text-[15px] font-semibold tracking-[-0.01em]">{valley.name}</span>
-            <span className="mt-0.5 block text-xs text-foreground/75">{valley.note}</span>
+          <figcaption className="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-[oklch(0.16_0.03_250/0.82)] to-transparent px-4 pt-14 pb-4 text-foreground">
+            <span className="block text-[15px] font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
+              {valley.name}
+            </span>
+            <span className="mt-0.5 block text-xs text-foreground/75 [text-box:trim-end_cap_alphabetic]">
+              {valley.note}
+            </span>
           </figcaption>
         </figure>
       ))}

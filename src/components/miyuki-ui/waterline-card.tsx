@@ -137,7 +137,7 @@ export function WaterlineCard({
       ref={mergeRefs(own, ref)}
       tabIndex={0}
       className={cn(
-        "group/reveal relative isolate w-full touch-pan-y overflow-clip rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm outline-none select-none sm:p-8",
+        "group/reveal relative isolate w-full touch-pan-y overflow-clip rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm outline-none select-none [text-box:trim-start_cap_alphabetic] sm:p-8",
         "focus-visible:ring-[3px] focus-visible:ring-ring",
         className,
       )}

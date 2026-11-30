@@ -369,7 +369,7 @@ export function MeanderTimeline({ items, className, ...props }: MeanderTimelineP
               }}
               data-reached={i <= reached || undefined}
               className={cn(
-                "group/event relative rounded-xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow] duration-300",
+                "group/event relative rounded-xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow] duration-300 [text-box:trim-both_cap_alphabetic]",
                 "data-[reached]:border-brand/35 data-[reached]:shadow-md",
                 narrow ? "w-full" : "w-[38%]",
                 !narrow && (left ? "self-start" : "self-end"),

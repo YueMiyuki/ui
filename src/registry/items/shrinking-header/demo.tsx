@@ -65,7 +65,7 @@ export default function ShrinkingHeaderDemo() {
         />
         <div className="mt-6 grid gap-6 sm:grid-cols-3">
           {["Hakuba", "Nozawa", "Niseko"].map((name, i) => (
-            <div key={name} className="rounded-2xl bg-muted p-5">
+            <div key={name} className="rounded-2xl bg-muted p-5 [text-box:trim-start_cap_alphabetic]">
               <p className="text-sm font-medium">{name}</p>
               <p className="mt-1 text-[13px] text-muted-foreground">{[24, 31, 18][i]} cm of new snow overnight</p>
               <div className="mt-8 h-24 rounded-xl bg-background/70" />

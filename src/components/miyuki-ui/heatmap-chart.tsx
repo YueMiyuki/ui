@@ -144,8 +144,10 @@ export function HeatmapChart({
       `Busiest day overall ${rowName(topRow)}.`;
 
   const legendRow = legend ? (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-      <p className="text-[13px] leading-5 text-muted-foreground">{seriesName} per block</p>
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3.5">
+      <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+        {seriesName} per block
+      </p>
       <div aria-hidden="true" className="flex gap-0.5">
         {colors.map((color, k) => (
           <div key={k} className="flex w-8 flex-col gap-1">
@@ -157,7 +159,7 @@ export function HeatmapChart({
               )}
               style={{ background: color }}
             />
-            <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+            <span className="text-[11px] leading-none text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
               {k === 0 ? formatLegend(0) : `${formatLegend(bounds[k - 1])}${k === colors.length - 1 ? "+" : ""}`}
             </span>
           </div>

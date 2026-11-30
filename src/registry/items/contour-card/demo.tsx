@@ -18,7 +18,7 @@ export default function ContourCardDemo() {
       range={[980, 1898]}
       className="flex h-[440px] w-full max-w-[380px] flex-col"
     >
-      <p className="text-sm text-muted-foreground">Makkari trail, Hokkaidō</p>
+      <p className="text-sm text-muted-foreground [text-box:trim-start_cap_alphabetic]">Makkari trail, Hokkaidō</p>
       <h3 className="mt-1 text-lg font-semibold tracking-[-0.01em]">Mount Yōtei</h3>
       <p className="mt-2 font-display text-5xl leading-none font-semibold tracking-[-0.03em] tabular-nums">1,898 m</p>
       <div className="mt-auto">

@@ -1,0 +1,105 @@
+{
+  "name": "Photo upload",
+  "category": "inputs",
+  "description": "An upload area for one picture, where the progress is the picture arriving: coarse ink dots first, then finer ones, then colour.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Upload a picture"
+    },
+    {
+      "name": "states",
+      "title": "Part way through"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 560,
+    "thumb": false,
+    "thumbClick": "button:has-text('Use a sample picture')",
+    "settle": 3200
+  },
+  "props": [
+    {
+      "component": "PhotoUpload",
+      "props": [
+        {
+          "name": "value",
+          "type": "{ file?: File; src?: string; name: string; size: number; width?: number; height?: number } | null",
+          "default": "null",
+          "description": "The picture being sent (controlled). Give src, or file and the component makes an object URL for it. width and height are shown once it is done; they are read from the picture when left out. null shows the empty drop area."
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "default": "0",
+          "description": "How much has been sent, from 0 to 1. The picture eases toward it and never goes backwards."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"uploading\" | \"done\" | \"error\"",
+          "default": "\"idle\"",
+          "description": "Upload state. done completes the picture and shows the size and dimensions, error holds the picture where it reached and offers Try again."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "description": "Upload speed in bytes a second, shown with the time left. Worked out from progress over time when left out."
+        },
+        {
+          "name": "onSelect",
+          "type": "(file: File) => void",
+          "description": "Called with the picture that was dropped, pasted or browsed for, once it passes accept and maxSize. Start the upload here and set value."
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "description": "Called by the close button once the upload is done or has failed. Set value to null to play the picture back out."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "description": "Called by Try again after an error."
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "default": "\"image/*\"",
+          "description": "Accepted types, comma-separated: MIME types such as \"image/png\", wildcards such as \"image/*\" or extensions such as \".heic\"."
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "description": "Largest picture in bytes. Shown in the hint; a larger file is refused with a message."
+        },
+        {
+          "name": "formats",
+          "type": "string",
+          "default": "\"JPG, PNG or HEIC\"",
+          "description": "The formats named in the hint under the title."
+        },
+        {
+          "name": "passes",
+          "type": "number",
+          "default": "5",
+          "description": "How many versions the picture arrives in, from 1 to 8, the last being the picture itself. Five gives coarse dots, fine dots, four tones of ink, dithered colour and the picture."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "description": "Accessible name for the picture. Defaults to the file name."
+        },
+        {
+          "name": "labels",
+          "type": "PhotoUploadLabels",
+          "description": "Replaces any of the visible and announced text: title, dropping, or, browse, limit, progress, sent, left, uploaded, failed, retry, remove, tooLarge and notAccepted. The ones that hold a value are functions."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the card, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

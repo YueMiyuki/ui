@@ -21,13 +21,19 @@
           "name": "autoplay",
           "type": "boolean",
           "default": "true",
-          "description": "Move on by itself. It holds while hovered or focused, has a pause button, and is off under reduced motion."
+          "description": "Move on by itself. It holds while the pointer rests on it (see pauseOn) or focus is inside it, has a pause button, and is off under reduced motion."
         },
         {
           "name": "interval",
           "type": "number",
           "default": "5000",
           "description": "Milliseconds each slide stays before the next washes in. The current hairline fills over this time."
+        },
+        {
+          "name": "pauseOn",
+          "type": "\"landing\" | \"hover\" | \"none\"",
+          "default": "\"landing\"",
+          "description": "What the pointer must do to hold autoplay. \"landing\" holds it while the pointer has come to rest on the slideshow, not while a pointer passes over it on the way elsewhere. \"hover\" holds it whenever the pointer is over it. \"none\" leaves it to focus and the pause button, which hold it in every mode."
         },
         {
           "name": "direction",

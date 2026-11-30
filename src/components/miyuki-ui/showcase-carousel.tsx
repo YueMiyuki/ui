@@ -182,7 +182,7 @@ export function ShowcaseCarousel({
                 inert={!active}
                 className="dark absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-linear-to-t from-[oklch(0.16_0.03_250/0.78)] via-[oklch(0.16_0.03_250/0.35)] to-transparent p-5 pt-20 text-foreground sm:p-6 sm:pt-24"
               >
-                <h3 className="min-w-0 font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
+                <h3 className="min-w-0 font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance [text-box:trim-end_cap_alphabetic] sm:text-3xl">
                   {slide.title}
                 </h3>
                 {slide.action ? (

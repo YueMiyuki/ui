@@ -38,7 +38,9 @@ export function TiltedRows({ items, header, className, ...props }: TiltedRowsPro
       className={cn("relative overflow-clip pb-[28svh] [--miyuki-tilted-rows-card:clamp(11rem,26vw,19rem)]", className)}
     >
       {header ? (
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-[14svh] pb-[24svh] sm:px-10">{header}</div>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-[14svh] pb-[24svh] [text-box:trim-start_cap_alphabetic] sm:px-10">
+          {header}
+        </div>
       ) : null}
       <div className="[perspective:1100px]">
         <motion.div

@@ -302,7 +302,7 @@ const toneDot: Record<BadgeTone, string> = {
 };
 
 const menuItem = cn(
-  "flex h-8 w-full cursor-default items-center gap-2 rounded-md px-2.5 text-start text-sm text-foreground outline-none select-none",
+  "flex h-8 w-full cursor-default items-center gap-2 rounded-md ps-2 pe-2.5 text-start text-sm text-foreground outline-none select-none",
   "transition-colors duration-100 data-[hovered]:bg-accent data-[focus-visible]:bg-accent",
   "[&_svg]:size-4 [&_svg]:shrink-0",
 );
@@ -1106,7 +1106,7 @@ export function DataGrid<T extends DataGridRow>({
                     <AriaButton
                       className={({ isHovered, isPressed, isFocusVisible }) =>
                         cn(
-                          "flex size-full min-w-0 cursor-default items-center gap-1.5 px-2 text-[13px] font-medium outline-none select-none",
+                          "flex size-full min-w-0 cursor-default items-center gap-1.5 ps-1.5 pe-2 text-[13px] font-medium outline-none select-none",
                           "transition-colors duration-100 [&_svg]:size-3.5 [&_svg]:shrink-0",
                           inRange ? "text-brand-strong" : "text-muted-foreground",
                           (isHovered || isPressed || menu === col.id) && "bg-foreground/[0.04] text-foreground",

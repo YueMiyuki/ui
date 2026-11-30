@@ -35,7 +35,7 @@ export default function DepthGaugeDemo() {
   return (
     <>
       <DepthGauge max={180} />
-      <article className="mx-auto w-full max-w-2xl px-5 pt-14 pb-20 pr-20 sm:px-10 sm:pr-24">
+      <article className="mx-auto w-full max-w-2xl px-5 pt-14 pb-20 pr-20 [text-box:trim-both_cap_alphabetic] sm:px-10 sm:pr-24">
         <p className="text-[13px] text-muted-foreground">Field guide · Lake Tōya</p>
         <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
           Down through Lake Tōya

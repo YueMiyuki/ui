@@ -467,9 +467,9 @@ function StripMap({ index, onSelect }: { index: number; onSelect: (id: string) =
 
       <div className="@min-[46rem]:hidden">
         <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,2.25rem)] items-end pb-2 text-xs text-muted-foreground">
-          <span>Station</span>
+          <span className="[text-box:trim-start_cap_alphabetic]">Station</span>
           {KINDS.map((kind) => (
-            <span key={kind} className="text-center">
+            <span key={kind} className="text-center [text-box:trim-start_cap_alphabetic]">
               {KIND_NAME[kind]}
             </span>
           ))}
@@ -689,7 +689,13 @@ function NoticeItem({ notice, station, defaultOpen }: { notice: Notice; station:
         </p>
         <p className="mt-1 text-sm leading-5 font-medium text-pretty text-foreground">{notice.title}</p>
         {open ? (
-          <p id={bodyId} className="mt-1 text-[13px] leading-5 text-pretty text-muted-foreground">
+          <p
+            id={bodyId}
+            className={cn(
+              "mt-1 text-[13px] leading-5 text-pretty text-muted-foreground",
+              defaultOpen && "[text-box:trim-end_cap_alphabetic]",
+            )}
+          >
             {notice.body}
           </p>
         ) : null}
@@ -864,8 +870,10 @@ export function RailLine({ defaultStation = "teine", className, ...props }: Rail
                   key={g.label}
                   className="flex items-baseline justify-between gap-4 py-3 sm:flex-col sm:justify-start sm:gap-1 sm:px-4 sm:py-4 sm:first:ps-1"
                 >
-                  <dt className="shrink-0 text-[13px] leading-5 text-muted-foreground">{g.label}</dt>
-                  <dd className="min-w-0 text-end sm:text-start">
+                  <dt className="shrink-0 text-[13px] leading-5 text-muted-foreground [text-box:trim-both_cap_alphabetic] sm:[text-box:trim-start_cap_alphabetic]">
+                    {g.label}
+                  </dt>
+                  <dd className="min-w-0 text-end [text-box:trim-both_cap_alphabetic] sm:text-start sm:[text-box:trim-end_cap_alphabetic]">
                     <span className="text-base leading-6 font-semibold tracking-[-0.01em] text-foreground tabular-nums">
                       {g.value}
                     </span>
@@ -1010,7 +1018,7 @@ export function RailLine({ defaultStation = "teine", className, ...props }: Rail
                 )}
               </TableBody>
             </Table>
-            <p className="mt-3 text-[13px] leading-5 text-pretty text-muted-foreground">
+            <p className="mt-3 text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
               Children aged 6 to 11 pay half the adult fare, rounded down to the nearest ¥10. Up to two children under 6
               travel free with each adult.
             </p>
@@ -1020,8 +1028,12 @@ export function RailLine({ defaultStation = "teine", className, ...props }: Rail
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-2 px-4 py-8 text-[13px] leading-5 text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-10">
-          <p>The Shiokaze Line is run by Northline Rail.</p>
-          <p className="tabular-nums">Lost property: Otaru station, 0134-22-4810, 07:00 to 21:00 daily.</p>
+          <p className="[text-box:trim-start_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            The Shiokaze Line is run by Northline Rail.
+          </p>
+          <p className="tabular-nums [text-box:trim-end_cap_alphabetic] sm:[text-box:trim-both_cap_alphabetic]">
+            Lost property: Otaru station, 0134-22-4810, 07:00 to 21:00 daily.
+          </p>
         </div>
       </footer>
     </div>

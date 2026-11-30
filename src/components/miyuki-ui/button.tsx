@@ -26,20 +26,24 @@ const variants: Record<ButtonVariant, string> = {
   destructive: "bg-destructive text-destructive-foreground shadow-xs data-[hovered]:bg-destructive/90",
 };
 
-const sizes: Record<ButtonSize, { base: string; square: string }> = {
-  sm: { base: "h-8 px-3", square: "size-8" },
-  md: { base: "h-9 px-3.5", square: "size-9" },
-  lg: { base: "h-11 px-5", square: "size-11" },
+const sizes: Record<ButtonSize, { base: string; square: string; start: string; end: string }> = {
+  sm: { base: "h-8 px-3", square: "size-8", start: "ps-2.5", end: "pe-2.5" },
+  md: { base: "h-9 px-3.5", square: "size-9", start: "ps-3", end: "pe-3" },
+  lg: { base: "h-11 px-5", square: "size-11", start: "ps-4.5", end: "pe-4.5" },
 };
 
 export function buttonStyles({
   variant = "primary",
   size = "md",
   iconOnly = false,
+  iconStart = false,
+  iconEnd = false,
 }: {
   variant?: ButtonVariant;
   size?: ButtonSize;
   iconOnly?: boolean;
+  iconStart?: boolean;
+  iconEnd?: boolean;
 } = {}) {
   return cn(
     "relative inline-flex shrink-0 cursor-default items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium select-none outline-none",
@@ -49,6 +53,8 @@ export function buttonStyles({
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     variants[variant],
     iconOnly ? sizes[size].square : sizes[size].base,
+    !iconOnly && iconStart && !iconEnd && sizes[size].start,
+    !iconOnly && iconEnd && !iconStart && sizes[size].end,
   );
 }
 
@@ -99,7 +105,7 @@ export function Button({
       }}
       className={composeRenderProps(className, (cls) =>
         cn(
-          buttonStyles({ variant, size, iconOnly }),
+          buttonStyles({ variant, size, iconOnly, iconStart: hasStart, iconEnd: iconEnd != null }),
           !pressing && "data-[pressed]:scale-100",
           "data-[pending]:cursor-wait",
           cls,

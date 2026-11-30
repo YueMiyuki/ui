@@ -62,9 +62,13 @@ export function PlanLimitList({ limits, warnAt = 75, criticalAt = 90, className,
             key={i}
             className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-2 border-b border-border py-3 last:border-b-0 last:pb-0 @sm:grid-cols-[minmax(0,1fr)_9rem_2.75rem]"
           >
-            <div className="min-w-0">
-              <p className="truncate text-sm leading-5 text-foreground">{limit.label}</p>
-              <p className="truncate text-[13px] leading-5 text-muted-foreground">Resets {limit.resetsIn}</p>
+            <div className="min-w-0 [text-box:trim-start_cap_alphabetic] @sm:[text-box:trim-both_cap_alphabetic]">
+              <p className="overflow-x-clip text-sm leading-5 text-ellipsis whitespace-nowrap text-foreground">
+                {limit.label}
+              </p>
+              <p className="overflow-x-clip text-[13px] leading-5 text-ellipsis whitespace-nowrap text-muted-foreground">
+                Resets {limit.resetsIn}
+              </p>
             </div>
             <ProgressBar
               size="sm"
@@ -76,7 +80,7 @@ export function PlanLimitList({ limits, warnAt = 75, criticalAt = 90, className,
             />
             <p
               className={cn(
-                "text-end text-sm leading-5 tabular-nums transition-colors duration-300",
+                "text-end text-sm leading-5 tabular-nums transition-colors duration-300 [text-box:trim-start_cap_alphabetic] @sm:[text-box:trim-both_cap_alphabetic]",
                 tone === "calm" && "text-muted-foreground",
                 tone === "warn" && "font-medium text-warning-strong",
                 tone === "critical" && "font-medium text-destructive",
@@ -119,14 +123,16 @@ export function ContextMeter({
       className={cn("w-full rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm", className)}
     >
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-sm leading-5 font-medium text-foreground">Context window</h3>
+        <h3 className="text-sm leading-5 font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+          Context window
+        </h3>
         <div className="relative flex min-w-0 justify-end text-sm leading-5 tabular-nums">
           <AnimatePresence initial={false} mode="popLayout">
             {shown ? (
               <motion.p
                 key={shown.label}
                 aria-hidden="true"
-                className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground"
+                className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground *:[text-box:trim-both_cap_alphabetic]"
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
@@ -134,12 +140,14 @@ export function ContextMeter({
               >
                 <span className="size-2 rounded-[2px]" style={{ backgroundColor: shown.color }} />
                 <span className="text-foreground">{shown.label}</span>
-                {formatTokens(shown.value)} ({Math.round(shown.share)}%)
+                <span>
+                  {formatTokens(shown.value)} ({Math.round(shown.share)}%)
+                </span>
               </motion.p>
             ) : (
               <motion.p
                 key="total"
-                className="whitespace-nowrap text-muted-foreground"
+                className="whitespace-nowrap text-muted-foreground [text-box:trim-start_cap_alphabetic]"
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
@@ -195,7 +203,9 @@ export function ContextMeter({
       </ul>
       {limits.length > 0 && (
         <div className="mt-5 border-t border-border pt-4">
-          <h3 className="text-sm leading-5 font-medium text-foreground">Plan limits</h3>
+          <h3 className="text-sm leading-5 font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+            Plan limits
+          </h3>
           <PlanLimitList limits={limits} warnAt={warnAt} criticalAt={criticalAt} className="mt-1" />
         </div>
       )}

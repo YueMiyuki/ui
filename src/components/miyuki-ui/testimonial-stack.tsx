@@ -2,9 +2,19 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, type Transition, useReducedMotion } from "motion/react";
-import { type ComponentProps, type CSSProperties, type KeyboardEvent, useState } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { IconButton } from "@/components/miyuki-ui/icon-button";
 import { createRng } from "@/components/miyuki-ui/lib/prng";
+import { usePointerLanding, usePointerMotion } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export interface Testimonial {
@@ -18,6 +28,7 @@ export interface TestimonialStackProps extends Omit<ComponentProps<"section">, "
   testimonials: Testimonial[];
   autoplay?: boolean;
   interval?: number;
+  pauseOn?: "landing" | "hover" | "none";
   "aria-label"?: string;
   labels?: {
     previous?: string;
@@ -27,6 +38,32 @@ export interface TestimonialStackProps extends Omit<ComponentProps<"section">, "
 }
 
 const SETTLE: Transition = { type: "spring", stiffness: 420, damping: 34 };
+
+function useLanded(ref: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [landed, setLanded] = useState(false);
+  const over = () => !!ref.current?.matches(":hover");
+  usePointerLanding(ref, {
+    disabled: !enabled,
+    onLand: () => setLanded(true),
+    onLeave: () => {
+      if (!over()) setLanded(false);
+    },
+  });
+  usePointerMotion({
+    disabled: !enabled,
+    onRest: () => {
+      if (over()) setLanded(true);
+    },
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const leave = () => setLanded(false);
+    el.addEventListener("pointerleave", leave);
+    return () => el.removeEventListener("pointerleave", leave);
+  }, [ref, enabled]);
+  return enabled && landed;
+}
 
 function poses(count: number) {
   const rng = createRng(`testimonial-stack:${count}`);
@@ -44,14 +81,25 @@ export function TestimonialStack({
   testimonials,
   autoplay = false,
   interval = 5000,
+  pauseOn = "landing",
   labels,
   className,
   style,
   onKeyDown,
+  ref,
   "aria-label": ariaLabel = "Testimonials",
   ...props
 }: TestimonialStackProps) {
   const reduced = useReducedMotion() ?? false;
+  const root = useRef<HTMLElement | null>(null);
+  const setRoot = useCallback(
+    (el: HTMLElement | null) => {
+      root.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
   const count = testimonials.length;
   const [pile, setPile] = useState(() => Array.from({ length: count }, (_, i) => count - 1 - i));
   const [turn, setTurn] = useState(0);
@@ -60,6 +108,7 @@ export function TestimonialStack({
   const current = testimonials[active];
   const scatter = poses(count);
   const running = autoplay && !reduced && count > 1;
+  const landed = useLanded(root, running && pauseOn === "landing");
   const slideLabel = labels?.slide ?? ((name: string, i: number, n: number) => `Testimonial ${i + 1} of ${n}, ${name}`);
 
   function go(to: number, fromUser: boolean) {
@@ -87,6 +136,8 @@ export function TestimonialStack({
   return (
     <section
       {...props}
+      ref={setRoot}
+      data-landed={landed || undefined}
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
@@ -216,7 +267,9 @@ export function TestimonialStack({
                 className={cn(
                   "pointer-events-none size-px opacity-0",
                   "animate-[miyuki-testimonial-stack-timer_var(--miyuki-testimonial-stack-interval)_linear_forwards]",
-                  "group-hover/testimonials:[animation-play-state:paused] group-focus-within/testimonials:[animation-play-state:paused]",
+                  pauseOn === "hover" && "group-hover/testimonials:[animation-play-state:paused]",
+                  pauseOn === "landing" && "group-data-[landed]/testimonials:[animation-play-state:paused]",
+                  "group-focus-within/testimonials:[animation-play-state:paused]",
                 )}
                 onAnimationEnd={() => go(active + 1, false)}
               />

@@ -47,7 +47,9 @@ export default function DrawerTopDemo() {
                     {status}
                   </Badge>
                 </div>
-                <p className="text-[13px] leading-5 text-pretty text-muted-foreground">{text}</p>
+                <p className="text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                  {text}
+                </p>
               </li>
             ))}
           </ul>

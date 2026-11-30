@@ -75,10 +75,14 @@ function PlanCard({
       ) : null}
       <div className="relative">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 id={id} className="text-[15px] font-semibold tracking-[-0.01em]">
+          <h3 id={id} className="text-[15px] font-semibold tracking-[-0.01em] [text-box:trim-start_cap_alphabetic]">
             {plan.name}
           </h3>
-          {marked ? <span className="shrink-0 text-xs font-medium text-brand-strong">{tag}</span> : null}
+          {marked ? (
+            <span className="shrink-0 text-xs font-medium text-brand-strong [text-box:trim-start_cap_alphabetic]">
+              {tag}
+            </span>
+          ) : null}
         </div>
         {plan.description ? (
           <p className="mt-1.5 text-sm/6 text-pretty text-muted-foreground">{plan.description}</p>

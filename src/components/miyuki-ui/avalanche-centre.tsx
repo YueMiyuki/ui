@@ -677,11 +677,13 @@ export function AvalancheCentre({
                       <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
                         <h2
                           id={`miyuki-avalanche-centre-map-${r.id}`}
-                          className="text-sm font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground [text-box:trim-start_cap_alphabetic]"
                         >
                           Regions today
                         </h2>
-                        <p className="text-xs text-muted-foreground">Select a region to read it</p>
+                        <p className="text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">
+                          Select a region to read it
+                        </p>
                       </div>
                       <RegionMap selected={r.id} onSelect={choose} texture={map} />
                       <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 px-1" aria-label="Danger scale">
@@ -701,11 +703,13 @@ export function AvalancheCentre({
                       <div className="flex items-baseline justify-between gap-3">
                         <h2
                           id={`miyuki-avalanche-centre-week-${r.id}`}
-                          className="text-sm font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground [text-box:trim-start_cap_alphabetic]"
                         >
                           Last seven days
                         </h2>
-                        <p className="text-xs text-muted-foreground tabular-nums">7 to 13 February</p>
+                        <p className="text-xs text-muted-foreground tabular-nums [text-box:trim-start_cap_alphabetic]">
+                          7 to 13 February
+                        </p>
                       </div>
                       <ol className="mt-4 grid grid-cols-7 gap-1">
                         {WEEK.map((d, i) => {
@@ -741,7 +745,9 @@ export function AvalancheCentre({
                           );
                         })}
                       </ol>
-                      <p className="mt-4 text-[13px] leading-5 text-pretty text-muted-foreground">{r.trend}</p>
+                      <p className="mt-4 text-[13px] leading-5 text-pretty text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                        {r.trend}
+                      </p>
                     </section>
                   </aside>
                 </div>
@@ -758,7 +764,7 @@ export function AvalancheCentre({
         <div className="border-t border-border pt-10">
           <h2
             id="miyuki-avalanche-centre-archive"
-            className="mb-1 font-display text-2xl leading-8 font-semibold tracking-[-0.02em] text-foreground"
+            className="mb-1 font-display text-2xl leading-8 font-semibold tracking-[-0.02em] text-foreground [text-box:trim-start_cap_alphabetic]"
           >
             Past bulletins, {current.name}
           </h2>

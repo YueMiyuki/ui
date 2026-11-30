@@ -1,7 +1,7 @@
 {
   "name": "Pointer Intent",
   "category": "cursor",
-  "description": "Reads the pointer's speed and direction to start hover a moment early, to predict which target it is heading for, and to tell when it is settling on one. Its other hooks forgive an overshoot, tell a landing from a pass, catch a shake and stop a click nobody meant.",
+  "description": "Reads the pointer's speed and direction to start hover a moment early, to predict which target it is heading for, and to tell when it is settling on one. Its other hooks forgive an overshoot, tell a landing from a pass, tell an app what to load before the press, catch a shake and stop a click nobody meant.",
   "demos": [
     {
       "name": "default",
@@ -242,6 +242,32 @@
       ]
     },
     {
+      "component": "usePointerAim",
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefObject<Element | null>",
+          "description": "The element to watch."
+        },
+        {
+          "name": "onAim",
+          "type": "(detail: { source: \"pointer\" | \"hover\" | \"focus\" }) => void",
+          "description": "Called once for each approach, when the pointer is predicted to be heading for the element, usually 80 to 150 milliseconds before it arrives, and also when the element takes keyboard focus. Use it to start loading whatever a press will need. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "() => void",
+          "description": "Called when that approach is over without a press: the pointer turned away or left."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops watching. One watcher serves every element that uses this hook."
+        }
+      ]
+    },
+    {
       "component": "usePointerShake",
       "props": [
         {
@@ -326,7 +352,7 @@
           "name": "disabled",
           "type": "boolean",
           "default": "false",
-          "description": "Turns the guard off. The keyboard is never blocked, and the click after a swallowed one always goes through."
+          "description": "Turns the guard off. The keyboard and touch are never blocked, and the click after a swallowed one always goes through."
         }
       ]
     },

@@ -1,0 +1,166 @@
+{
+  "name": "Field",
+  "category": "inputs",
+  "description": "The label, help text and error around any control, one above the other or as a settings row, and the fieldsets they come in.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Profile form"
+    },
+    {
+      "name": "validation",
+      "title": "Validation"
+    },
+    {
+      "name": "fieldset",
+      "title": "Fieldset"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 600
+  },
+  "props": [
+    {
+      "component": "Field",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\"",
+          "default": "\"vertical\"",
+          "description": "Label above the control, or label and description on the left with the control on the right, for settings rows. A horizontal field stacks when it is narrower than 480 pixels."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows FieldError in place of FieldDescription and marks the control invalid."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Dims the label and text and disables the control. A field inside a disabled Fieldset is disabled too."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "FieldLabel",
+      "props": [
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": "false",
+          "description": "Adds an asterisk in the destructive colour and sets aria-required on the control."
+        },
+        {
+          "name": "optional",
+          "type": "boolean | ReactNode",
+          "description": "Adds a muted “Optional” after the label, or the node you pass."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other label props are passed through; htmlFor and id are set for you."
+        }
+      ]
+    },
+    {
+      "component": "FieldControl",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactElement",
+          "description": "One control. It is given an id, aria-labelledby, aria-describedby, aria-invalid and aria-required. React Aria fields, selects, sliders, switches and groups inside also take isInvalid and isDisabled from the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the wrapper around the control."
+        }
+      ]
+    },
+    {
+      "component": "FieldDescription",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Help text, linked to the control with aria-describedby and hidden while the field shows an error. Other p props are passed through. Inside a Fieldset it describes the fieldset."
+        }
+      ]
+    },
+    {
+      "component": "FieldError",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The message. Shown only while the field or fieldset is invalid, inside a polite live region so screen readers announce it when it appears."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "Fieldset",
+      "props": [
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shows the fieldset's own FieldError."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables every control inside and dims the fields."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other fieldset props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "FieldLegend",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "The fieldset's title. Extra class names are merged with cn(); other legend props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "FieldGroup",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Stacks fields with 24 pixels between them. Extra class names are merged with cn(); other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "FieldSeparator",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "A one-pixel hairline between rows. Extra class names are merged with cn(); other hr props are passed through."
+        }
+      ]
+    }
+  ]
+}

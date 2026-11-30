@@ -1,0 +1,24 @@
+{
+  "source": "fab71409",
+  "name": "描述列表",
+  "description": "以行、上下堆叠或网格排列的术语及其详情，用于摘要或记录。",
+  "demos": {
+    "default": "预订摘要",
+    "grid": "网格"
+  },
+  "props": {
+    "DescriptionList": {
+      "layout": "rows 把术语放在左侧固定宽度的列中，列表窄于 384 像素时改为堆叠在详情上方；stacked 把术语放在详情上方；grid 把堆叠的条目排成多列。",
+      "columns": "grid 布局的列数。某一列会窄于 192 像素时减少列数。",
+      "divided": "在行之间显示细线。grid 布局中每个条目上方各有一条细线。",
+      "size": "文字与间距。md 的术语为 13 像素、详情为 14 像素；sm 分别为 12 和 13 像素。",
+      "className": "dl 的额外类名，通过 cn() 合并。设置 --miyuki-description-list-term 可更改 rows 布局中术语列的宽度。其他 dl 属性会透传。"
+    },
+    "DescriptionItem": {
+      "term": "术语，渲染在 dt 中。",
+      "children": "详情，渲染在 dd 中。可以是文字、徽章或控件。",
+      "span": "grid 布局中条目跨越的列数，网格列数较少时相应减少。\"full\" 跨越整行。",
+      "className": "条目的额外类名，通过 cn() 合并。其他 div 属性会透传。"
+    }
+  }
+}

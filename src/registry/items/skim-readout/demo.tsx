@@ -36,7 +36,9 @@ export default function SkimReadoutDemo() {
                     ].map(([label, value]) => (
                       <div key={label}>
                         <dt className="text-[11px] text-primary-foreground/60">{label}</dt>
-                        <dd className="font-medium text-[13px] tabular-nums">{value}</dd>
+                        <dd className="font-medium text-[13px] tabular-nums [text-box:trim-end_cap_alphabetic]">
+                          {value}
+                        </dd>
                       </div>
                     ))}
                   </dl>

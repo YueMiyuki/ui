@@ -407,7 +407,7 @@ export function StampCard({
           </p>
         </div>
         <ul className="mt-6 grid grid-cols-4 gap-x-2 gap-y-5 sm:gap-x-4">
-          {slots.map((slot) => {
+          {slots.map((slot, i) => {
             const isDone = done.has(slot.id);
             const pose = poses[slot.id] ?? restingPose(slot.id);
             const isFalling = falling.includes(slot.id);
@@ -438,7 +438,14 @@ export function StampCard({
                   ) : null}
                   {isFalling ? <Seal onDone={() => setFalling((f) => f.filter((x) => x !== slot.id))} /> : null}
                 </button>
-                <span className="max-w-[calc(100%+0.75rem)] truncate text-[11px] tracking-[-0.01em] text-foreground/80 sm:text-xs sm:tracking-normal">
+                <span
+                  className={cn(
+                    "max-w-[calc(100%+0.75rem)] overflow-x-clip text-[11px] tracking-[-0.01em] text-ellipsis whitespace-nowrap text-foreground/80 sm:text-xs sm:tracking-normal",
+                    children == null &&
+                      i >= Math.floor((slots.length - 1) / 4) * 4 &&
+                      "[text-box:trim-end_cap_alphabetic]",
+                  )}
+                >
                   {slot.label}
                 </span>
               </li>

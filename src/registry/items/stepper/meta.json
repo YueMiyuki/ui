@@ -1,0 +1,156 @@
+{
+  "name": "Stepper",
+  "category": "navigation",
+  "description": "Numbered steps for a flow with a beginning and an end, with a panel for each step and Back and Continue buttons wired to them.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Booking a stay"
+    },
+    {
+      "name": "vertical",
+      "title": "Vertical"
+    },
+    {
+      "name": "error",
+      "title": "Error"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 440
+  },
+  "props": [
+    {
+      "component": "Stepper",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Id of the current step (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "description": "Id of the step to start on when uncontrolled; the first step if left out. Every step before it counts as reached."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "description": "Called with the id of the step that becomes current."
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "Steps in a row above the panels, or in a column beside them. Below 576 pixels of width a horizontal stepper puts each title under its number; below 672 pixels a vertical one moves the panels under the list."
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "default": "true",
+          "description": "Steps ahead of the furthest one reached cannot be chosen and are not buttons. Set false to let every step be chosen."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Step elements, then StepperPanel elements and StepperActions, all as direct children. The steps form the numbered list; the panels share one frame whose height follows the current panel."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "Step",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Identifies the step and the panel that belongs to it."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "Name of the step, beside its number."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A second line under the title."
+        },
+        {
+          "name": "optional",
+          "type": "boolean | ReactNode",
+          "description": "Marks the step as optional. true shows “Optional” on the second line, or after the title when there is a description; a node replaces the word."
+        },
+        {
+          "name": "error",
+          "type": "boolean",
+          "default": "false",
+          "description": "Rings the number in destructive and sets the title in destructive."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the list item, merged with cn(). Other li props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "StepperPanel",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Id of the step the panel belongs to. Only the current step's panel is shown; the others stay mounted and hidden, so what was typed in them is kept."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "StepperActions",
+      "props": [
+        {
+          "name": "onNext",
+          "type": "(step: string) => boolean | undefined",
+          "description": "Called with the current step's id before moving on. Return false to stay on the step."
+        },
+        {
+          "name": "onFinish",
+          "type": "() => unknown",
+          "description": "Called by the button on the last step. If it returns a promise the button shows its pending state until it settles. A result of false or a rejected promise keeps the flow open; anything else marks every step done and hides the actions."
+        },
+        {
+          "name": "backLabel",
+          "type": "ReactNode",
+          "default": "\"Back\"",
+          "description": "Label of the button that goes to the previous step. It is left out on the first step."
+        },
+        {
+          "name": "nextLabel",
+          "type": "ReactNode",
+          "default": "\"Continue\"",
+          "description": "Label of the button that goes to the next step."
+        },
+        {
+          "name": "finishLabel",
+          "type": "ReactNode",
+          "default": "\"Finish\"",
+          "description": "Label of the button on the last step."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

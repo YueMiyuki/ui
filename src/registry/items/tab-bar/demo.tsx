@@ -61,15 +61,17 @@ export default function TabBarDemo() {
           transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 420, damping: 34 }}
           className="flex flex-col px-6 pt-10"
         >
-          <h2 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.03em] text-foreground">
+          <h2 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.03em] text-foreground [text-box:trim-start_cap_alphabetic]">
             {screen.title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{screen.line}</p>
           <ul className="mt-7 flex flex-col divide-y divide-border border-y border-border">
             {screen.rows.map((row) => (
               <li key={row.name} className="flex flex-col gap-0.5 py-3.5">
-                <span className="text-sm font-medium text-foreground">{row.name}</span>
-                <span className="text-[13px] text-muted-foreground">{row.text}</span>
+                <span className="text-sm font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+                  {row.name}
+                </span>
+                <span className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">{row.text}</span>
               </li>
             ))}
           </ul>

@@ -398,11 +398,18 @@ export function MapFoldCard({
                         />
                       </svg>
                       <div>
-                        <p className="font-display text-[clamp(13px,11.5cqw,18px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
+                        <p
+                          className={cn(
+                            "font-display text-[clamp(13px,11.5cqw,18px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance",
+                            subtitle == null && "[text-box:trim-end_cap_alphabetic]",
+                          )}
+                        >
                           {title}
                         </p>
                         {subtitle != null ? (
-                          <p className="mt-1.5 text-[clamp(10px,7.5cqw,12px)] opacity-80">{subtitle}</p>
+                          <p className="mt-1.5 text-[clamp(10px,7.5cqw,12px)] opacity-80 [text-box:trim-end_cap_alphabetic]">
+                            {subtitle}
+                          </p>
                         ) : null}
                       </div>
                     </div>

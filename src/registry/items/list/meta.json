@@ -1,0 +1,164 @@
+{
+  "name": "List",
+  "category": "display",
+  "description": "Rows of things, each with a picture or icon, a name above a line about it, and details or actions at the end, with optional selection.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Inset, with actions"
+    },
+    {
+      "name": "selectable",
+      "title": "Multiple selection"
+    },
+    {
+      "name": "sections",
+      "title": "Cards in sections"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 520
+  },
+  "props": [
+    {
+      "component": "List",
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"plain\" | \"inset\" | \"cards\"",
+          "default": "\"plain\"",
+          "description": "Plain draws hairlines between rows, inset puts every row on one rounded surface, cards gives each row its own card."
+        },
+        {
+          "name": "selectionMode",
+          "type": "\"none\" | \"single\" | \"multiple\"",
+          "default": "\"none\"",
+          "description": "Lets rows be selected. Multiple selection adds a checkbox to each row. With selection or onAction the list is a grid list: arrow keys move between rows and typing jumps to a row by its title. Without either it is a plain ul."
+        },
+        {
+          "name": "selectedKeys",
+          "type": "Iterable<Key> | \"all\"",
+          "description": "The ids of the selected rows (controlled). Use defaultSelectedKeys when uncontrolled."
+        },
+        {
+          "name": "defaultSelectedKeys",
+          "type": "Iterable<Key> | \"all\"",
+          "description": "The ids of the rows selected at first (uncontrolled)."
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "(keys: Selection) => void",
+          "description": "Called when the selection changes."
+        },
+        {
+          "name": "onAction",
+          "type": "(key: Key) => void",
+          "description": "Called when a row is activated with Enter or, when nothing can be selected, a press."
+        },
+        {
+          "name": "renderEmptyState",
+          "type": "() => ReactNode",
+          "description": "Shown in a grid list that has no rows."
+        },
+        {
+          "name": "disabledKeys",
+          "type": "Iterable<Key>",
+          "description": "Ids of rows that cannot be selected or activated."
+        },
+        {
+          "name": "disallowEmptySelection",
+          "type": "boolean",
+          "default": "false",
+          "description": "Keeps at least one row selected."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "description": "Names the list for assistive technology. Use aria-labelledby to point at a visible heading instead."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the list. id, style and aria attributes go to the react-aria-components GridList, or to the ul when the list is plain."
+        }
+      ]
+    },
+    {
+      "component": "ListItem",
+      "props": [
+        {
+          "name": "id",
+          "type": "Key",
+          "description": "Identifies the row in the selection and in onAction."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "description": "A picture or icon in a 36 pixel square at the start. Icons are drawn at 20 pixels."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "The name of the thing, on one line."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A line about it, under the title, in smaller muted text."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "description": "A short detail at the end, such as a time or a size, set in tabular figures."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "description": "Buttons or a menu after the meta. They stay reachable from the keyboard: Tab in a plain list, the arrow keys in a grid list."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Makes the whole row a link."
+        },
+        {
+          "name": "textValue",
+          "type": "string",
+          "description": "Text for type to find and for screen readers when title is not a plain string."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Dims the row and stops it from being selected or activated."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the row."
+        }
+      ]
+    },
+    {
+      "component": "ListSection",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "The heading shown above the section's rows."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "ListItem elements."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the section."
+        }
+      ]
+    }
+  ]
+}

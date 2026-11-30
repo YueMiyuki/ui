@@ -59,9 +59,25 @@ export function BentoGridItem({
             {icon}
           </div>
         ) : null}
-        {title ? <h3 className="text-sm font-semibold tracking-[-0.005em]">{title}</h3> : null}
+        {title ? (
+          <h3
+            className={cn(
+              "text-sm font-semibold tracking-[-0.005em]",
+              !header && !icon && "[text-box:trim-start_cap_alphabetic]",
+              !description && !children && "[text-box:trim-end_cap_alphabetic]",
+            )}
+          >
+            {title}
+          </h3>
+        ) : null}
         {description ? (
-          <p className={cn("mt-1 text-[13px]/5", water ? "text-brand-foreground/85" : "text-muted-foreground")}>
+          <p
+            className={cn(
+              "mt-1 text-[13px]/5",
+              !children && "[text-box:trim-end_cap_alphabetic]",
+              water ? "text-brand-foreground/85" : "text-muted-foreground",
+            )}
+          >
             {description}
           </p>
         ) : null}

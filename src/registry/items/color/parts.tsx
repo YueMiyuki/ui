@@ -9,7 +9,7 @@ import { type Pair, type Resolved, resolve, type Token } from "./palette";
 
 const v = (name: string) => `var(--${name})`;
 
-export function useResolved(ref: RefObject<HTMLElement | null>) {
+export function useResolved(ref: RefObject<HTMLElement | null>, version?: unknown) {
   const [resolved, setResolved] = useState<Resolved | null>(null);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function useResolved(ref: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [ref]);
+  }, [ref, version]);
 
   return resolved;
 }
@@ -56,11 +56,11 @@ export function useCopy() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const copy = useCallback(async (text: string, key: string = text) => {
+  const copy = useCallback(async (text: string, key: string = text, label: string = text) => {
     const ok = await writeClipboard(text);
     clearTimeout(timer.current);
     setCopied(ok ? key : null);
-    setMessage((m) => ({ text: ok ? `Copied ${text}` : `Could not copy ${text}`, n: m.n + 1 }));
+    setMessage((m) => ({ text: ok ? `Copied ${label}` : `Could not copy ${label}`, n: m.n + 1 }));
     timer.current = setTimeout(() => setCopied(null), 1600);
   }, []);
 

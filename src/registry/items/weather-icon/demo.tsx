@@ -39,9 +39,9 @@ export default function WeatherIconDemo() {
         <ol className="grid grid-cols-5 divide-x divide-border rounded-xl border border-border bg-card shadow-sm">
           {FORECAST.map((d) => (
             <li key={d.day} className="flex flex-col items-center gap-2.5 px-1 py-4">
-              <span className="text-[13px] text-muted-foreground">{d.day}</span>
+              <span className="text-[13px] text-muted-foreground [text-box:trim-start_cap_alphabetic]">{d.day}</span>
               <WeatherIcon kind={d.kind} size={40} label={d.summary} className="text-foreground" />
-              <span className="flex gap-1.5 text-sm tabular-nums">
+              <span className="flex gap-1.5 text-sm tabular-nums *:[text-box:trim-end_cap_alphabetic]">
                 <span className="font-medium text-foreground">{degrees(d.high)}</span>
                 <span className="text-muted-foreground">{degrees(d.low)}</span>
               </span>

@@ -138,7 +138,7 @@ export function Chip({
 
   const bodyPadding = cn(
     "relative inline-flex h-full min-w-0 items-center gap-1.5",
-    hasAvatar ? "ps-1" : hasIcon ? "ps-2.5" : "ps-3",
+    hasAvatar ? "ps-1" : hasIcon || isOn ? "ps-2.5" : "ps-3",
     onRemove ? "pe-1" : "pe-3",
   );
 

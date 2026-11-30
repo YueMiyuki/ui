@@ -1,10 +1,13 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { animate, type MotionValue, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   type Ref,
+  type SyntheticEvent,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -17,10 +20,13 @@ import {
   Slider,
   type SliderProps,
   type SliderRenderProps,
+  SliderStateContext,
   SliderThumb,
   SliderTrack,
+  useLocale,
 } from "react-aria-components";
 import { onThemeChange, type Rgba, toRgba } from "@/components/miyuki-ui/lib/color";
+import { pointerGain } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 type SliderState = SliderRenderProps["state"];
@@ -36,11 +42,100 @@ const DROP = FLAG_H + 2;
 const EDGE = 8;
 const CELL = 3;
 const TILT = 0.15;
+const PACE = 80;
+const HUSH = 160;
+const MARKS = Array.from({ length: 15 }, (_, i) => i - 7);
+const NICE = [1, 2, 5];
+
+function pace(log: number[], t: number, d: number, dt: number) {
+  const span = Math.min(Math.max(dt, 0), 20);
+  log.push(t, d, span);
+  while (log.length > 3 && log[0] < t - PACE) log.splice(0, 3);
+  let dist = 0;
+  let time = 0;
+  for (let i = 0; i < log.length; i += 3) {
+    dist += log[i + 1];
+    time += log[i + 2];
+  }
+  const avg = time > 0 ? (dist * 1000) / time : 0;
+  return { avg, quick: Math.max(avg, (d * 1000) / Math.max(span, 8)) };
+}
+
+function advance(pos: number, d: number, gain: number, lo: number, hi: number) {
+  let p = pos;
+  let left = d;
+  if (left > 0) {
+    if (p < lo) {
+      const take = Math.min(lo - p, left);
+      p += take;
+      left -= take;
+    }
+    if (left > 0 && p < hi) {
+      const take = Math.min((hi - p) / gain, left);
+      p += take * gain;
+      left -= take;
+    }
+    return p + left;
+  }
+  if (p > hi) {
+    const take = Math.max(hi - p, left);
+    p += take;
+    left -= take;
+  }
+  if (left < 0 && p > lo) {
+    const take = Math.max((lo - p) / gain, left);
+    p += take * gain;
+    left -= take;
+  }
+  return p + left;
+}
+
+function graduation(px: number) {
+  if (!(px > 0)) return 6;
+  for (let i = 0; i < 30; i++) {
+    const g = px * NICE[i % 3] * 10 ** Math.floor(i / 3);
+    if (g >= 4) return g;
+  }
+  return px;
+}
+
+function useCue(lowest: number) {
+  const cue = useMotionValue(0);
+  const lit = useRef(false);
+  const hush = useRef(0);
+  useEffect(() => () => window.clearTimeout(hush.current), []);
+  const light = (on: boolean) => {
+    window.clearTimeout(hush.current);
+    if (lit.current === on) return;
+    lit.current = on;
+    animate(cue, on ? 1 : 0, { duration: on ? 0.18 : 0.1, ease: "easeOut" });
+  };
+  const wait = () => {
+    window.clearTimeout(hush.current);
+    if (lowest < 1) hush.current = window.setTimeout(() => light(true), HUSH);
+  };
+  const judge = (avg: number, quick: number) => {
+    if (lowest >= 1) return;
+    light(lit.current ? avg < 170 && quick < 260 : quick < 130);
+    wait();
+  };
+  return { cue, light, wait, judge };
+}
+
+function closest(state: SliderState, value: number) {
+  const split = state.values.findIndex((v) => value - v < 0);
+  if (split === 0) return 0;
+  if (split === -1) return state.values.length - 1;
+  const before = state.values[split - 1];
+  const after = state.values[split];
+  return Math.abs(before - value) < Math.abs(after - value) ? split - 1 : split;
+}
 
 export interface TideRangeProps extends Omit<SliderProps<number[]>, "children" | "orientation"> {
   label?: ReactNode;
   thumbLabels?: [string, string];
   color?: string;
+  fine?: boolean | number;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -52,6 +147,7 @@ export function TideRange({
   label,
   thumbLabels = ["Minimum", "Maximum"],
   color = "var(--brand)",
+  fine = true,
   minValue = 0,
   maxValue = 100,
   step = 1,
@@ -62,6 +158,7 @@ export function TideRange({
   ...props
 }: TideRangeProps) {
   const reduce = useReducedMotion() ?? false;
+  const lowest = fine === false ? 1 : fine === true ? 0.3 : Math.min(1, Math.max(0.05, fine));
   const span = maxValue - minValue;
   const initial =
     value === undefined
@@ -91,15 +188,129 @@ export function TideRange({
       style={composeRenderProps(style, (s) => ({ "--miyuki-tide-range-water": color, ...s }) as CSSProperties)}
     >
       {label != null && <Label className="w-fit text-sm font-medium text-foreground">{label}</Label>}
-      <SliderTrack
-        className="relative touch-none data-[disabled]:cursor-not-allowed"
-        style={{ height: AIR + WATER + SCALE, marginInline: HALF }}
-      >
-        {({ state }) => (
-          <Channel state={state} minValue={minValue} maxValue={maxValue} thumbLabels={thumbLabels} reduce={reduce} />
-        )}
-      </SliderTrack>
+      <Strait minValue={minValue} maxValue={maxValue} thumbLabels={thumbLabels} reduce={reduce} lowest={lowest} />
     </Slider>
+  );
+}
+
+interface StraitProps {
+  minValue: number;
+  maxValue: number;
+  thumbLabels: [string, string];
+  reduce: boolean;
+  lowest: number;
+}
+
+interface Grip {
+  id: number;
+  index: number;
+  last: number;
+  pos: number;
+  lo: number;
+  hi: number;
+  t: number;
+  log: number[];
+}
+
+function Strait({ minValue, maxValue, thumbLabels, reduce, lowest }: StraitProps) {
+  const state = useContext(SliderStateContext);
+  const { direction } = useLocale();
+  const flip = direction === "rtl";
+  const grip = useRef<Grip | null>(null);
+  const [active, setActive] = useState(0);
+  const { cue, light, wait, judge } = useCue(lowest);
+
+  const onDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!state || state.isDisabled || grip.current) return;
+    if (event.pointerType === "mouse" && (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey)) return;
+    const el = event.currentTarget;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    event.stopPropagation();
+    const hit = (event.target as Element).closest("[data-thumb]");
+    let index: number;
+    let pos: number;
+    if (hit && el.contains(hit)) {
+      index = Number(hit.getAttribute("data-thumb")) || 0;
+      pos = state.getThumbPercent(index);
+    } else {
+      const p = Math.min(1, Math.max(0, (event.clientX - r.left) / r.width));
+      pos = flip ? 1 - p : p;
+      index = closest(state, state.getPercentValue(pos));
+    }
+    if (!state.isThumbEditable(index)) return;
+    event.preventDefault();
+    el.setPointerCapture(event.pointerId);
+    const lo = state.getValuePercent(state.getThumbMinValue(index));
+    const hi = state.getValuePercent(state.getThumbMaxValue(index));
+    pos = Math.min(hi, Math.max(lo, pos));
+    state.setFocusedThumb(index);
+    state.setThumbDragging(index, true);
+    if (!hit) state.setThumbPercent(index, pos);
+    grip.current = { id: event.pointerId, index, last: event.clientX, pos, lo, hi, t: event.timeStamp, log: [] };
+    setActive(index);
+    wait();
+  };
+
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g || !state || g.id !== event.pointerId) return;
+    const el = event.currentTarget;
+    const length = el.getBoundingClientRect().width;
+    const moved = (event.clientX - g.last) * (flip ? -1 : 1);
+    g.last = event.clientX;
+    if (!moved || !length) return;
+    const k = length / Math.max(1, el.offsetWidth);
+    const { avg, quick } = pace(g.log, event.timeStamp, Math.abs(moved) / k, event.timeStamp - g.t);
+    g.t = event.timeStamp;
+    g.pos = advance(g.pos, moved / length, pointerGain(quick, lowest), g.lo, g.hi);
+    state.setThumbPercent(g.index, Math.min(g.hi, Math.max(g.lo, g.pos)));
+    judge(avg, quick);
+  };
+
+  const onUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g || g.id !== event.pointerId) return;
+    grip.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    state?.setThumbDragging(g.index, false);
+    light(false);
+  };
+
+  const hold = (event: SyntheticEvent) => {
+    if (grip.current) event.stopPropagation();
+  };
+
+  return (
+    <SliderTrack
+      className="relative touch-none data-[disabled]:cursor-not-allowed"
+      style={{ height: AIR + WATER + SCALE, marginInline: HALF }}
+      {...(lowest < 1
+        ? {
+            onPointerDownCapture: onDown,
+            onPointerMove: onMove,
+            onPointerUp: onUp,
+            onPointerCancel: onUp,
+            onLostPointerCapture: onUp,
+            onMouseDownCapture: hold,
+            onTouchStartCapture: hold,
+          }
+        : {})}
+    >
+      {({ state: s }) => (
+        <Channel
+          state={s}
+          minValue={minValue}
+          maxValue={maxValue}
+          thumbLabels={thumbLabels}
+          reduce={reduce}
+          active={active}
+          glow={cue}
+          unit={lowest < 1 ? s.step / (maxValue - minValue || 1) : 0}
+        />
+      )}
+    </SliderTrack>
   );
 }
 
@@ -109,6 +320,9 @@ interface ChannelProps {
   maxValue: number;
   thumbLabels: [string, string];
   reduce: boolean;
+  active: number;
+  glow: MotionValue<number>;
+  unit: number;
 }
 
 function niceStep(span: number, slots: number) {
@@ -118,7 +332,7 @@ function niceStep(span: number, slots: number) {
   return span;
 }
 
-function Channel({ state, minValue, maxValue, thumbLabels, reduce }: ChannelProps) {
+function Channel({ state, minValue, maxValue, thumbLabels, reduce, active, glow, unit }: ChannelProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const riggingRefs = useRef<(HTMLDivElement | null)[]>([null, null]);
@@ -132,6 +346,16 @@ function Channel({ state, minValue, maxValue, thumbLabels, reduce }: ChannelProp
   const count = Math.min(2, state.values.length);
   const percents = state.values.slice(0, 2).map((_, i) => state.getThumbPercent(i));
   const key = percents.join(",");
+  const reach = useMotionValue(1);
+  const spot = useMotionValue(0);
+  const at = useTransform(() => spot.get() * reach.get());
+  const needle = useTransform(at, (v) => Math.round(v - 0.5));
+  const here = percents[Math.min(active, percents.length - 1)] ?? 0;
+
+  useLayoutEffect(() => {
+    spot.set(here);
+    reach.set(Math.max(1, width));
+  }, [here, width, spot, reach]);
 
   useLayoutEffect(() => {
     live.current.percents = key.split(",").map(Number);
@@ -503,10 +727,29 @@ function Channel({ state, minValue, maxValue, thumbLabels, reduce }: ChannelProp
           </span>
         ))}
       </div>
+      {unit > 0 && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 h-[3px]"
+            style={{ top: AIR + WATER + 2 }}
+          >
+            {MARKS.map((i) => (
+              <Mark key={i} i={i} at={at} span={reach} unit={unit} glow={glow} reduce={reduce} />
+            ))}
+          </div>
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 h-2 w-px rounded-full bg-brand"
+            style={{ top: AIR + WATER, x: needle, opacity: glow }}
+          />
+        </>
+      )}
       {state.values.slice(0, 2).map((_, i) => (
         <SliderThumb
           key={i}
           index={i}
+          data-thumb={i}
           aria-label={count > 1 ? thumbLabels[i] : undefined}
           className={cn(
             "z-10 size-7 cursor-grab rounded-full outline-none",
@@ -603,4 +846,32 @@ function Buoy({ lineRef }: { lineRef: (el: SVGGElement | null) => void }) {
       </g>
     </svg>
   );
+}
+
+interface MarkProps {
+  i: number;
+  at: MotionValue<number>;
+  span: MotionValue<number>;
+  unit: number;
+  glow: MotionValue<number>;
+  reduce: boolean;
+}
+
+function Mark({ i, at, span, unit, glow, reduce }: MarkProps) {
+  const spot = useTransform(() => {
+    const g = graduation(span.get() * unit);
+    return (Math.floor(at.get() / g) + i) * g;
+  });
+  const x = useTransform(spot, (p) => Math.round(p - 0.5));
+  const opacity = useTransform(() => {
+    const p = spot.get();
+    const a = at.get();
+    const s = span.get();
+    const c = glow.get();
+    const g = graduation(s * unit);
+    const u = (p - a) / (Math.max(30, g * 1.6) * (reduce ? 1 : 0.4 + 0.6 * c));
+    if (p < -0.5 || p > s + 0.5 || Math.abs(u) >= 1) return 0;
+    return c * (1 - u * u) ** 2;
+  });
+  return <motion.span className="absolute top-0 left-0 h-full w-px rounded-full bg-brand" style={{ x, opacity }} />;
 }

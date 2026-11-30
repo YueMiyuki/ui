@@ -39,6 +39,12 @@
           "description": "Add a slider for opacity. The trigger then shows the opacity beside the hex value."
         },
         {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control while dragging in the colour area and on the hue and opacity bars: a slow drag moves the colour by a fraction of the pointer's travel and a quick one moves it one to one, with fine ticks around the thumb while it is engaged. A number sets the lowest gain; false turns it off."
+        },
+        {
           "name": "isDisabled",
           "type": "boolean",
           "default": "false",
@@ -70,6 +76,12 @@
           "description": "Swatches under the controls. Pass [] for none."
         },
         { "name": "showAlpha", "type": "boolean", "default": "false", "description": "Add a slider for opacity." },
+        {
+          "name": "fine",
+          "type": "boolean | number",
+          "default": "true",
+          "description": "Fine control while dragging in the area and on the bars, as on ColorPicker."
+        },
         { "name": "className", "type": "string", "description": "Extra classes for the root." }
       ]
     }

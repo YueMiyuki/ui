@@ -48,6 +48,13 @@ export const zh: Dictionary = {
     frameTitle: "{name}：{title}",
     previewTitle: "{name}预览",
     failed: "这个示例无法运行。",
+    pointerOnly: "在手机上不起作用",
+    pointerOnlyBody: "这项行为依赖鼠标或触控板指针的移动方式。使用触摸时，控件本身照常可用，只是没有这项行为。",
+  },
+  show: {
+    watch: "观看演示",
+    again: "再看一遍",
+    playing: "演示中",
   },
   footer: {
     tagline: "适用于 Next.js 和 Tailwind\u00a0CSS 的 React 组件，复制进你的项目，归你所有。",

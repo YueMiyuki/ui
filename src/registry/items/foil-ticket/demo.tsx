@@ -14,7 +14,7 @@ export default function FoilTicketDemo() {
           className="h-2/3 w-full object-cover"
         />
         <div className="h-7 shrink-0" />
-        <div className="flex min-h-0 flex-1 flex-col justify-between px-5 pt-2.5 pb-4">
+        <div className="flex min-h-0 flex-1 flex-col justify-between px-5 pt-2.5 pb-5">
           <div>
             <h3 className="font-display text-xl leading-tight font-semibold tracking-[-0.02em]">
               <a href="#nozawa-day-ticket" className="outline-none after:absolute after:inset-0">
@@ -23,7 +23,7 @@ export default function FoilTicketDemo() {
             </h3>
             <p className="mt-0.5 text-[13px] text-muted-foreground">Day ticket, 14 February 2027</p>
           </div>
-          <p className="font-mono text-xs text-muted-foreground">N7-2048</p>
+          <p className="font-mono text-xs text-muted-foreground [text-box:trim-end_cap_alphabetic]">N7-2048</p>
         </div>
       </div>
     </FoilTicket>

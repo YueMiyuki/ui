@@ -1,0 +1,142 @@
+{
+  "name": "Collapsible",
+  "category": "display",
+  "description": "One section that opens in place, and a block of text that shows the rest on request.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Fare details"
+    },
+    {
+      "name": "card",
+      "title": "Cards"
+    },
+    {
+      "name": "show-more",
+      "title": "Show more"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 400
+  },
+  "props": [
+    {
+      "component": "Collapsible",
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"plain\" | \"card\"",
+          "default": "\"plain\"",
+          "description": "Plain is a bare row for lists and sections. Card gives the section its own card."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the section starts open (uncontrolled)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the section is open (controlled)."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the section opens or closes."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the trigger."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra classes, merged with cn(). Also accepts every other prop of the react-aria-components Disclosure."
+        }
+      ]
+    },
+    {
+      "component": "CollapsibleTrigger",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The label of the row."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "description": "A short value at the end of the row, before the chevron, such as a price or a time."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3 | 4 | 5 | 6",
+          "description": "Wraps the trigger in a heading of this level. Leave it out when the row is not a section heading."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra classes for the button. Also accepts every other prop of the react-aria-components Button."
+        }
+      ]
+    },
+    {
+      "component": "CollapsibleContent",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The content. The panel grows to fit it on the settle curve while the content fades in and settles 4 pixels into place; closing is faster."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the padded box around the content. Also accepts every other prop of the react-aria-components DisclosurePanel."
+        }
+      ]
+    },
+    {
+      "component": "ShowMore",
+      "props": [
+        {
+          "name": "lines",
+          "type": "number",
+          "default": "3",
+          "description": "Lines shown while closed, measured in the line height of the first block inside."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "default": "\"Show more\"",
+          "description": "Label of the button while the text is cut short."
+        },
+        {
+          "name": "lessLabel",
+          "type": "string",
+          "default": "\"Show less\"",
+          "description": "Label of the button while the text is open."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Whether the text starts open."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The text. When it already fits in the given lines there is no fade and no button."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes, merged with cn(). Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

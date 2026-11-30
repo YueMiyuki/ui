@@ -286,8 +286,10 @@ export function WindRose({
   });
 
   const legendRow = legend ? (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-      <p className="text-[13px] leading-5 text-muted-foreground">Wind speed, {unit}</p>
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3.5">
+      <p className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+        Wind speed, {unit}
+      </p>
       <div aria-hidden="true" className="flex gap-0.5">
         {bands.map((b, k) => (
           <div key={k} className="flex w-10 flex-col gap-1">
@@ -295,7 +297,9 @@ export function WindRose({
               className={cn("h-2 rounded-[2px]", k === 0 && "rounded-l-full", k === nb - 1 && "rounded-r-full")}
               style={{ background: palette[k] }}
             />
-            <span className="text-[11px] leading-none text-muted-foreground tabular-nums">{b}</span>
+            <span className="text-[11px] leading-none text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
+              {b}
+            </span>
           </div>
         ))}
       </div>

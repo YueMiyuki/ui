@@ -22,8 +22,10 @@ export default function TicketStubDemo() {
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="truncate font-medium">Rapid Airport, Hakodate Line</span>
-            <span className="shrink-0 tabular-nums opacity-80">No. 20413</span>
+            <span className="min-w-0 overflow-x-clip font-medium text-ellipsis whitespace-nowrap [text-box:trim-start_cap_alphabetic]">
+              Rapid Airport, Hakodate Line
+            </span>
+            <span className="shrink-0 tabular-nums opacity-80 [text-box:trim-start_cap_alphabetic]">No. 20413</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <div>
@@ -52,7 +54,7 @@ export default function TicketStubDemo() {
             ].map(([k, v]) => (
               <div key={k}>
                 <dt className="opacity-80">{k}</dt>
-                <dd className="text-sm font-medium tabular-nums">{v}</dd>
+                <dd className="text-sm font-medium tabular-nums [text-box:trim-end_cap_alphabetic]">{v}</dd>
               </div>
             ))}
           </dl>

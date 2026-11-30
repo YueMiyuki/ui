@@ -25,10 +25,12 @@ export default function NorenDrawerDemo() {
             {teas.map((tea) => (
               <li key={tea.name} className="flex items-baseline gap-3 py-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium">{tea.name}</span>
-                  <span className="text-[13px] text-muted-foreground">{tea.note}</span>
+                  <span className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">{tea.name}</span>
+                  <span className="text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                    {tea.note}
+                  </span>
                 </div>
-                <span className="text-sm tabular-nums">{tea.price}</span>
+                <span className="text-sm tabular-nums [text-box:trim-start_cap_alphabetic]">{tea.price}</span>
               </li>
             ))}
           </ul>

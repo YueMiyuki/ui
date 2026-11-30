@@ -245,7 +245,7 @@ export function FileDropzone({
           <Text slot="label" className="mt-6 text-sm font-medium text-foreground">
             {label}
           </Text>
-          <span className="mt-1 text-[13px] text-muted-foreground">
+          <span className="mt-1 text-[13px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             {hint ?? (
               <>
                 or <span className="font-medium text-brand-strong">choose files</span>

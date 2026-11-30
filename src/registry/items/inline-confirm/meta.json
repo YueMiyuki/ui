@@ -1,0 +1,146 @@
+{
+  "name": "Inline Confirm",
+  "category": "buttons",
+  "description": "A delete button that asks in place, wants Delete held down to confirm, then offers Undo.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "rows",
+      "title": "In a list"
+    },
+    {
+      "name": "press",
+      "title": "Press to confirm"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 320
+  },
+  "props": [
+    {
+      "component": "InlineConfirm",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "default": "\"Delete project\"",
+          "description": "Text of the pill at rest."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "default": "a bin",
+          "description": "Icon before the label at rest, sized to 16 pixels. Pass null for none."
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "default": "\"Delete project?\"",
+          "description": "What the pill asks after a press. It is announced with how to confirm."
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "default": "\"Delete\"",
+          "description": "Label of the button that confirms."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "default": "\"Cancel\"",
+          "description": "Label of the button that closes the question."
+        },
+        {
+          "name": "holdHint",
+          "type": "string",
+          "default": "\"Hold to delete\"",
+          "description": "Shown in place of the question for a moment when the confirm button is let go too soon. By default it is made from confirmLabel."
+        },
+        {
+          "name": "hold",
+          "type": "number",
+          "default": "900",
+          "description": "Milliseconds the confirm button must be held down, with the pointer or with Enter or Space. The button fills from its start edge while held and drains in 200 milliseconds if let go early. 0 makes it an ordinary press. A screen reader's activation confirms at once."
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "default": "6000",
+          "description": "Milliseconds the question waits before closing by itself, shown by a line under it that shortens. The wait holds while the pointer rests on the pill, while keyboard focus is inside it and while the button is held. 0 waits until it is answered."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => unknown | Promise<unknown>",
+          "description": "Called when the hold completes. While a returned promise is pending the confirm button shows a spinner and Cancel is disabled. If it rejects, the question comes back."
+        },
+        {
+          "name": "doneLabel",
+          "type": "string",
+          "default": "\"Deleted\"",
+          "description": "Text beside the check once onConfirm has finished."
+        },
+        {
+          "name": "onUndo",
+          "type": "() => unknown | Promise<unknown>",
+          "description": "Offers an Undo button after confirming. While a returned promise is pending the pill shows a spinner and undoingLabel, then returns to rest. If it rejects, Undo is offered again."
+        },
+        {
+          "name": "undoLabel",
+          "type": "string",
+          "default": "\"Undo\"",
+          "description": "Label of the undo button."
+        },
+        {
+          "name": "undoingLabel",
+          "type": "string",
+          "default": "\"Restoring\"",
+          "description": "Text beside the spinner while onUndo runs."
+        },
+        {
+          "name": "undoWindow",
+          "type": "number",
+          "default": "6000",
+          "description": "Milliseconds the check and Undo stay, with the same shortening line and the same pauses, before onSettled runs and the pill returns to rest. With 0, onSettled runs at once, no Undo is offered and the check stays for 1.6 seconds."
+        },
+        {
+          "name": "onSettled",
+          "type": "() => void",
+          "description": "Called when the undo window closes without an undo, the moment the deletion is final."
+        },
+        {
+          "name": "tone",
+          "type": "\"destructive\" | \"default\"",
+          "default": "\"destructive\"",
+          "description": "Colour of the confirm button: a camellia tint that fills with camellia, or a soft fill that fills with ink."
+        },
+        {
+          "name": "guard",
+          "type": "boolean",
+          "default": "true",
+          "description": "Ignores a pointer press on the confirm button that lands within 400 milliseconds of it appearing or while the pointer is still moving fast. The button gives a small shrug and screen readers hear why. Keyboard presses are never blocked."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "Height 32, 36 or 44 pixels, as Button."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the pill at rest."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names for the pill, merged with cn(). Every change of state is announced politely and Escape closes the question. Under reduced motion the contents fade in 120 milliseconds, the width changes at once and the fill becomes a ring that completes. Other div props are passed through."
+        }
+      ]
+    }
+  ]
+}

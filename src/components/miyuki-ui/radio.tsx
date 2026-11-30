@@ -2,7 +2,7 @@
 
 import { CircleAlert } from "lucide-react";
 import { motion, type Transition, useReducedMotion } from "motion/react";
-import { createContext, type ReactNode, type Ref, useContext } from "react";
+import { createContext, type ReactNode, type Ref, useContext, useEffect, useRef } from "react";
 import {
   RadioGroup as AriaRadioGroup,
   type RadioGroupProps as AriaRadioGroupProps,
@@ -15,6 +15,7 @@ import {
   Text,
   type ValidationResult,
 } from "react-aria-components";
+import { useForgivingTarget } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type RadioSize = "sm" | "md";
@@ -26,6 +27,24 @@ const DROP: Transition = { type: "spring", stiffness: 500, damping: 20, mass: 0.
 const OFF: Transition = { duration: 0.1, ease: "easeOut" };
 const FADE: Transition = { duration: 0.12, ease: "easeOut" };
 
+function Reach({ className }: { className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useForgivingTarget(ref);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const relay = (event: MouseEvent) => {
+      if (event.detail !== 0 || event.target !== el) return;
+      event.preventDefault();
+      event.stopPropagation();
+      el.closest("label")?.querySelector("input")?.click();
+    };
+    el.addEventListener("click", relay);
+    return () => el.removeEventListener("click", relay);
+  }, []);
+  return <span ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute", className)} />;
+}
+
 interface IndicatorProps {
   size: RadioSize;
   isSelected: boolean;
@@ -33,6 +52,7 @@ interface IndicatorProps {
   isFocusVisible?: boolean;
   isInvalid?: boolean;
   isPressed?: boolean;
+  forgiving?: boolean;
   className?: string;
 }
 
@@ -43,6 +63,7 @@ function RadioIndicator({
   isFocusVisible,
   isInvalid,
   isPressed,
+  forgiving = false,
   className,
 }: IndicatorProps) {
   const reduce = useReducedMotion();
@@ -85,6 +106,7 @@ function RadioIndicator({
       className={cn(
         "relative inline-block shrink-0 rounded-full border bg-card shadow-xs",
         "transition-[border-color,box-shadow,scale] duration-200 ease-settle",
+        "has-[[data-near]]:outline-1 has-[[data-near]]:outline-offset-2 has-[[data-near]]:outline-brand/50",
         size === "md" ? "size-[18px]" : "size-4",
         isInvalid && !isSelected
           ? "border-destructive"
@@ -96,6 +118,7 @@ function RadioIndicator({
         className,
       )}
     >
+      {forgiving && <Reach className="inset-[5px]" />}
       <span className="absolute -inset-px overflow-hidden rounded-full">
         <motion.span className="absolute inset-0 origin-bottom bg-brand" initial={false} animate={water} />
         <span className="absolute inset-[30%]">
@@ -165,10 +188,11 @@ export interface RadioProps extends Omit<RadioFieldProps, "children"> {
   children?: ReactNode;
   description?: ReactNode;
   size?: RadioSize;
+  forgiving?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Radio({ children, description, size, className, ...props }: RadioProps) {
+export function Radio({ children, description, size, forgiving = true, className, ...props }: RadioProps) {
   const group = useContext(GroupContext);
   const s = size ?? group?.size ?? "md";
   return (
@@ -192,6 +216,7 @@ export function Radio({ children, description, size, className, ...props }: Radi
               isFocusVisible={state.isFocusVisible}
               isInvalid={state.isInvalid}
               isPressed={state.isPressed}
+              forgiving={forgiving && !state.isDisabled && !state.isReadOnly}
               className="mt-px"
             />
             {children != null && <span>{children}</span>}
@@ -201,7 +226,10 @@ export function Radio({ children, description, size, className, ...props }: Radi
       {description != null && (
         <Text
           slot="description"
-          className={cn("text-[13px] leading-5 text-muted-foreground", s === "md" ? "ps-7" : "ps-6")}
+          className={cn(
+            "text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]",
+            s === "md" ? "ps-7" : "ps-6",
+          )}
         >
           {description}
         </Text>
@@ -248,12 +276,16 @@ export function RadioCard({ children, description, trailing, size, className, ..
                 "w-fit text-sm leading-5 font-medium text-foreground outline-none select-none",
                 "before:absolute before:inset-0 before:rounded-xl before:content-['']",
                 "data-[disabled]:cursor-not-allowed",
+                description == null && "[text-box:trim-end_cap_alphabetic]",
               )}
             >
               {children}
             </RadioButton>
             {description != null && (
-              <Text slot="description" className="text-[13px] leading-5 text-muted-foreground">
+              <Text
+                slot="description"
+                className="text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]"
+              >
                 {description}
               </Text>
             )}

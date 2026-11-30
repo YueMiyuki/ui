@@ -45,6 +45,22 @@
           "description": "Accessible names for the arrows and page buttons, for translation."
         },
         {
+          "name": "forgiving",
+          "type": "boolean",
+          "default": "true",
+          "description": "A press that lands just short of a page button or an arrow after a quick approach still counts. The button the pointer comes to rest beside shows a faint water outline."
+        },
+        {
+          "name": "onAim",
+          "type": "(page: number) => void",
+          "description": "Called with the page a button leads to, the arrows included, when the pointer heads for it, usually 80 to 150 milliseconds before it arrives, and when the button takes keyboard focus, so the page can start loading before the press. Not called for the current page. A touch does not call it."
+        },
+        {
+          "name": "onAimEnd",
+          "type": "(page: number) => void",
+          "description": "Called with the same page when the pointer turns away, or focus moves on, without the button being pressed."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "default": "\"Pagination\"",

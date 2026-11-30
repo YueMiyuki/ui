@@ -1,5 +1,5 @@
 {
-  "source": "d2f845cf",
+  "source": "543d6341",
   "name": "漂流卡片",
   "description": "一行无限横向滚动的卡片，每张卡片都像浮在水面上一样轻轻起伏。",
   "demos": {
@@ -12,7 +12,8 @@
       "children": "直接传入卡片，代替 items 和 renderItem。",
       "direction": "卡片行的移动方向。",
       "duration": "列表完整滚过一轮所需的秒数。",
-      "pauseOnHover": "指针悬停在卡片行上或焦点位于其中时暂停。",
+      "pauseOn": "什么会让卡片行停下。它会在约 400 毫秒内慢慢停住，之后同样平稳地重新开始移动。\"landing\" 在指针停在卡片行上或焦点位于其中时让它停下，指针只是路过时不会。\"hover\" 在指针悬停在卡片行上或焦点位于其中时让它停下。\"none\" 从不停下。",
+      "pauseOnHover": "已弃用，请使用 pauseOn。true 等同于 pauseOn=\"hover\"，false 等同于 pauseOn=\"none\"。两者都设置时以 pauseOn 为准。",
       "gap": "卡片间距，单位为像素。",
       "className": "卡片行的额外类名。卡片行两端通过遮罩渐隐。"
     }

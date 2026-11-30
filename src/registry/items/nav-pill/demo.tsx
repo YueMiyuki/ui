@@ -31,7 +31,7 @@ export default function NavPillDemo() {
           </a>
         }
       />
-      <article className="mx-auto max-w-2xl px-6 pt-28 pb-32">
+      <article className="mx-auto max-w-2xl px-6 pt-28 pb-32 [text-box:trim-both_cap_alphabetic]">
         <p className="text-[13px] text-muted-foreground">Journal · 6 min read</p>
         <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
           Three hours on the old Kiso road

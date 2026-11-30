@@ -293,7 +293,7 @@ export function PlanOption({ value, name, price, period, description, badge, cla
         <>
           <RadioButton
             className={cn(
-              "w-fit pr-20 text-sm leading-5 font-medium text-foreground outline-none select-none",
+              "w-fit pr-20 text-sm leading-5 font-medium text-foreground outline-none select-none [text-box:trim-start_cap_alphabetic]",
               "before:absolute before:inset-0 before:rounded-xl before:content-['']",
               "data-[disabled]:cursor-not-allowed",
             )}
@@ -323,7 +323,9 @@ export function PlanOption({ value, name, price, period, description, badge, cla
               {period != null && <span className="text-[13px] whitespace-nowrap text-muted-foreground">{period}</span>}
             </span>
             {description != null && (
-              <span className="mt-3 text-[13px] leading-5 text-muted-foreground">{description}</span>
+              <span className="mt-3 text-[13px] leading-5 text-muted-foreground [text-box:trim-end_cap_alphabetic]">
+                {description}
+              </span>
             )}
           </Text>
         </>

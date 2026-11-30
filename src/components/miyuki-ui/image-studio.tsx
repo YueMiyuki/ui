@@ -251,7 +251,7 @@ function Frame({
             download={`${slug(title) || "image"}.${extension(turn.image.src)}`}
             aria-disabled={turn.generating || undefined}
             className={cn(
-              buttonStyles({ variant: "secondary", size: "sm" }),
+              buttonStyles({ variant: "secondary", size: "sm", iconStart: true }),
               "hover:bg-accent max-sm:w-8 max-sm:px-0",
               turn.generating && "pointer-events-none opacity-50",
             )}
@@ -548,7 +548,7 @@ export function ImageStudio({
         />
       </div>
       <TabPanel id="gallery" className="min-h-0 flex-1 overflow-y-auto rounded-none p-3 [scrollbar-width:thin]">
-        <p className="mb-2.5 px-1 text-xs text-muted-foreground">
+        <p className="mb-2.5 px-1 text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">
           {busy
             ? "Wait for the image to finish, then choose one to show it in the frame."
             : "Choose an image to show it in the frame."}
@@ -556,7 +556,7 @@ export function ImageStudio({
         <Gallery images={images} selected={picked} onPick={pick} />
       </TabPanel>
       <TabPanel id="styles" className="min-h-0 flex-1 overflow-y-auto rounded-none p-4 [scrollbar-width:thin]">
-        <p className="mb-3 text-xs text-muted-foreground">
+        <p className="mb-3 text-xs text-muted-foreground [text-box:trim-start_cap_alphabetic]">
           {styleName ? `${styleName} applies to your next image.` : "No style. Images follow the prompt alone."}
         </p>
         <Styles styles={styles} selected={style} onPick={chooseStyle} />

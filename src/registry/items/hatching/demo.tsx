@@ -29,15 +29,17 @@ export default function HatchingDemo() {
             alt="Snow on the hills above Otaru harbour at dawn"
             className="aspect-[8/5] w-full object-cover"
           />
-          <figcaption className="px-4 py-3">
-            <p className="text-sm font-medium">Otaru, from the breakwater</p>
-            <p className="mt-0.5 text-[13px] text-muted-foreground tabular-nums">Sea 4 °C, swell 1.2 m</p>
+          <figcaption className="p-4">
+            <p className="text-sm font-medium [text-box:trim-start_cap_alphabetic]">Otaru, from the breakwater</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
+              Sea 4 °C, swell 1.2 m
+            </p>
           </figcaption>
         </figure>
       </HatchingContainer>
       <div className="flex min-h-64 items-center justify-center px-8 py-10">
         <HatchingContainer pattern="cross" size={6} frame={20} className="w-full max-w-60">
-          <p className="px-5 py-4 text-sm leading-relaxed text-pretty">
+          <p className="p-5 text-sm leading-relaxed text-pretty [text-box:trim-both_cap_alphabetic]">
             Plate 14. The harbour at Otaru in the winter of 1911, engraved on steel from a sketch made on the
             breakwater.
           </p>

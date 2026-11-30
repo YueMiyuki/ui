@@ -800,6 +800,7 @@ function Assistant({
           valueLabel={`${packed.size} of ${PACKING.length} packed`}
           size="sm"
           tone={packed.size === PACKING.length ? "success" : "brand"}
+          className="[&>div:first-of-type>*]:[text-box:trim-start_cap_alphabetic]"
         />
         <ul
           className={cn(
@@ -924,12 +925,12 @@ export function TripPlanner({ map, party = [], className, ...props }: TripPlanne
         className,
       )}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b border-border px-4 py-3 sm:px-5">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b border-border px-4 py-4 sm:px-5 sm:py-5">
         <div className="min-w-0 flex-1 sm:flex-none">
-          <h1 className="truncate font-display text-xl leading-7 font-semibold tracking-[-0.02em] text-foreground">
+          <h1 className="overflow-x-clip font-display text-xl leading-7 font-semibold tracking-[-0.02em] text-ellipsis whitespace-nowrap text-foreground [text-box:trim-start_cap_alphabetic]">
             Kamoshika ridge traverse
           </h1>
-          <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">
+          <p className="text-[13px] leading-5 text-muted-foreground tabular-nums [text-box:trim-end_cap_alphabetic]">
             Fri 26 to Sun 28 February 2027 · {oneDp(route.total.km)} km · +{grouped(route.total.up)} m · −
             {grouped(route.total.down)} m
           </p>

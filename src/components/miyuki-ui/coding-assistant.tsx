@@ -1300,7 +1300,7 @@ function EmptyChat({ project, onPick }: { project: ProjectId; onPick: (text: str
             <button
               type="button"
               onClick={() => onPick(s)}
-              className="flex w-full cursor-default items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-start text-sm shadow-xs outline-none transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="flex w-full cursor-default items-center gap-3 rounded-xl border border-border bg-card py-2.5 ps-4 pe-3.5 text-start text-sm shadow-xs outline-none transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <span className="min-w-0 flex-1">{s}</span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" />
@@ -1781,7 +1781,7 @@ function Picker({
         size="sm"
         aria-label={`${label}: ${value}`}
         iconStart={icon}
-        className={cn(ghostPill, "min-w-0 shrink")}
+        className={cn(ghostPill, "min-w-0 shrink ps-1.5 @max-[30rem]:ps-2")}
       >
         <span className="font-mono text-xs @max-[30rem]:sr-only">{value}</span>
       </Button>
@@ -1838,7 +1838,7 @@ function ContextRing({ usage, canCompact, onCompact }: { usage: number; canCompa
         aria-label={`Context window, ${usage}% used`}
         className={({ isHovered, isFocusVisible, isPressed }) =>
           cn(
-            "flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-md px-1.5 text-xs outline-none select-none",
+            "flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-md ps-1 pe-1.5 text-xs outline-none select-none",
             "transition-[background-color,color,scale] duration-150 ease-settle",
             tone,
             (isHovered || isPressed) && "bg-accent",
@@ -1876,7 +1876,7 @@ function ContextRing({ usage, canCompact, onCompact }: { usage: number; canCompa
           limits={limits}
           className="rounded-none border-0 bg-transparent shadow-none"
         />
-        <div className="border-t border-border px-5 pt-3.5 pb-4">
+        <div className="border-t border-border px-5 pt-3.5 pb-5">
           <Button
             variant="secondary"
             size="sm"
@@ -1890,7 +1890,7 @@ function ContextRing({ usage, canCompact, onCompact }: { usage: number; canCompa
           >
             Compact conversation
           </Button>
-          <p className="mt-2 text-[13px] leading-[18px] text-muted-foreground">
+          <p className="mt-2 text-[13px] leading-[18px] text-muted-foreground [text-box:trim-end_cap_alphabetic]">
             Summarises older turns to free space. The last few messages stay as they are.
           </p>
         </div>
@@ -2198,7 +2198,7 @@ const Composer = memo(function Composer({
             size="sm"
             aria-label={`Mode: ${currentMode.name}`}
             iconStart={<SlidersHorizontal />}
-            className={ghostPill}
+            className={cn(ghostPill, "ps-1.5 @max-[30rem]:ps-2")}
           >
             <span className="@max-[30rem]:sr-only">{currentMode.name}</span>
           </Button>
@@ -2329,7 +2329,7 @@ function UndoAll({ count, branch, onConfirm }: { count: number; branch: string; 
         Undo all
       </Button>
       <Popover placement="bottom end" offset={6} aria-label="Undo all changes" className="w-72 overflow-y-auto">
-        <p className="text-sm font-medium text-foreground">Undo all changes?</p>
+        <p className="text-sm font-medium text-foreground [text-box:trim-start_cap_alphabetic]">Undo all changes?</p>
         <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">
           This puts back the last commit on <span className="font-mono text-xs text-foreground">{branch}</span> and
           discards {count} uncommitted {count === 1 ? "change" : "changes"}.
@@ -2436,7 +2436,7 @@ function ChangesView({
           <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
             Nothing to review on <span className="font-mono text-xs text-foreground">{branch}</span>.
           </p>
-          <div className="mt-6 w-full rounded-xl border border-border p-3.5 text-start">
+          <div className="mt-6 w-full rounded-xl border border-border p-3.5 text-start [text-box:trim-both_cap_alphabetic]">
             <p className="text-xs leading-4 text-muted-foreground">Last commit</p>
             <p className="mt-1.5 text-sm leading-5 font-medium text-foreground">{project.commit.message}</p>
             <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
@@ -2789,7 +2789,9 @@ function SharePopover({ chat, team }: { chat: Chat; team: string }) {
         Share
       </Button>
       <Popover placement="bottom end" offset={8} aria-label="Share this chat" className="w-80 overflow-y-auto">
-        <p className="text-sm leading-5 font-medium text-foreground">Share this chat</p>
+        <p className="text-sm leading-5 font-medium text-foreground [text-box:trim-start_cap_alphabetic]">
+          Share this chat
+        </p>
         <p className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground">
           People with the link can read the conversation and its changes. They can&apos;t send messages.
         </p>

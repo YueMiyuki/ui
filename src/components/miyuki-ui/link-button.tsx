@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, type RefObject, useCallback, useEffect, useRef } from "react";
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -8,6 +8,7 @@ import {
   type LinkProps as AriaLinkProps,
   composeRenderProps,
 } from "react-aria-components";
+import { usePointerAim } from "@/components/miyuki-ui/pointer-intent";
 import { cn } from "@/lib/utils";
 
 export type LinkButtonTone = "brand" | "ink" | "muted";
@@ -17,6 +18,8 @@ interface LinkButtonOwnProps {
   tone?: LinkButtonTone;
   size?: LinkButtonSize;
   iconEnd?: ReactNode;
+  onAim?: () => void;
+  onAimEnd?: () => void;
   children?: ReactNode;
 }
 
@@ -57,6 +60,78 @@ const base = cn(
   "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 );
 
+function useAim<T>(
+  ref: RefObject<Element | null>,
+  target: T,
+  onAim: ((target: T) => void) | undefined,
+  onAimEnd: ((target: T) => void) | undefined,
+  disabled: boolean,
+) {
+  const off = disabled || (onAim == null && onAimEnd == null);
+  const state = useRef({ engaged: false, live: false, target });
+  usePointerAim(ref, {
+    disabled: off,
+    onAim() {
+      const s = state.current;
+      s.engaged = true;
+      s.live = true;
+      s.target = target;
+      onAim?.(target);
+    },
+    onAimEnd() {
+      const s = state.current;
+      s.engaged = false;
+      if (!s.live) return;
+      s.live = false;
+      onAimEnd?.(s.target);
+    },
+  });
+  useEffect(() => {
+    const s = state.current;
+    if (Object.is(s.target, target)) return;
+    const was = s.target;
+    s.target = target;
+    if (off || !s.engaged) return;
+    if (s.live) onAimEnd?.(was);
+    s.live = true;
+    onAim?.(target);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    const s = state.current;
+    if (off || !el) {
+      s.engaged = false;
+      s.live = false;
+      return;
+    }
+    const press = () => {
+      s.live = false;
+    };
+    const key = (event: Event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) press();
+    };
+    el.addEventListener("click", press, true);
+    el.addEventListener("keydown", key, true);
+    return () => {
+      el.removeEventListener("click", press, true);
+      el.removeEventListener("keydown", key, true);
+    };
+  }, [ref, off]);
+}
+
+function useOwnRef<T extends Element>(ref: Ref<T> | undefined) {
+  const own = useRef<T | null>(null);
+  const set = useCallback(
+    (node: T | null) => {
+      own.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  return [own, set] as const;
+}
+
 function Content({ iconEnd, children }: Pick<LinkButtonOwnProps, "iconEnd" | "children">) {
   return (
     <>
@@ -70,17 +145,49 @@ function Content({ iconEnd, children }: Pick<LinkButtonOwnProps, "iconEnd" | "ch
   );
 }
 
-function AsLink({ tone = "brand", size = "md", iconEnd, children, className, ...props }: LinkButtonAsLinkProps) {
+function AsLink({
+  tone = "brand",
+  size = "md",
+  iconEnd,
+  onAim,
+  onAimEnd,
+  children,
+  className,
+  ref,
+  ...props
+}: LinkButtonAsLinkProps) {
+  const [own, setRef] = useOwnRef(ref);
+  useAim(own, undefined, onAim, onAimEnd, props.isDisabled === true);
   return (
-    <AriaLink {...props} className={composeRenderProps(className, (cls) => cn(base, tones[tone], sizes[size], cls))}>
+    <AriaLink
+      {...props}
+      ref={setRef}
+      className={composeRenderProps(className, (cls) => cn(base, tones[tone], sizes[size], cls))}
+    >
       <Content iconEnd={iconEnd}>{children}</Content>
     </AriaLink>
   );
 }
 
-function AsButton({ tone = "brand", size = "md", iconEnd, children, className, ...props }: LinkButtonAsButtonProps) {
+function AsButton({
+  tone = "brand",
+  size = "md",
+  iconEnd,
+  onAim,
+  onAimEnd,
+  children,
+  className,
+  ref,
+  ...props
+}: LinkButtonAsButtonProps) {
+  const [own, setRef] = useOwnRef(ref);
+  useAim(own, undefined, onAim, onAimEnd, props.isDisabled === true);
   return (
-    <AriaButton {...props} className={composeRenderProps(className, (cls) => cn(base, tones[tone], sizes[size], cls))}>
+    <AriaButton
+      {...props}
+      ref={setRef}
+      className={composeRenderProps(className, (cls) => cn(base, tones[tone], sizes[size], cls))}
+    >
       <Content iconEnd={iconEnd}>{children}</Content>
     </AriaButton>
   );

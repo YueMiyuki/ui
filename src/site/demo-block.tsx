@@ -1,9 +1,10 @@
 "use client";
 
-import { ExternalLink, RotateCcw } from "lucide-react";
+import { ExternalLink, RotateCcw, TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "react-aria-components";
+import { pointerOnly } from "@/registry/__generated__/shows";
 import type { RegistryItem } from "@/registry/schema";
 import { DemoSurface, previewUrl } from "@/site/demo-surface";
 import { useDictionary } from "@/site/i18n/context";
@@ -35,6 +36,7 @@ export function DemoBlock({
   const reduce = useReducedMotion();
   const t = useDictionary().demo;
   const href = previewUrl(slug, demo);
+  const pointer = pointerOnly.has(`${slug}/${demo}`);
   const height = preview.height;
 
   return (
@@ -73,6 +75,18 @@ export function DemoBlock({
           </a>
         </div>
       </div>
+
+      {pointer ? (
+        <div role="note" className="mb-3 flex gap-2.5 rounded-xl bg-warning-soft p-3.5 text-warning-strong">
+          <TriangleAlert aria-hidden="true" className="-mt-[3px] size-4 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[13px] leading-5 font-medium [text-box:trim-start_cap_alphabetic]">{t.pointerOnly}</p>
+            <p className="mt-1 text-[13px] leading-5 text-pretty [text-box:trim-end_cap_alphabetic]">
+              {t.pointerOnlyBody}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <div
         hidden={view !== "preview"}

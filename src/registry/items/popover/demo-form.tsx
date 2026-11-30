@@ -21,7 +21,10 @@ export default function PopoverFormDemo() {
               close();
             }}
           >
-            <Heading slot="title" className="text-sm leading-5 font-semibold text-foreground">
+            <Heading
+              slot="title"
+              className="text-sm leading-5 font-semibold text-foreground [text-box:trim-start_cap_alphabetic]"
+            >
               Alert me about Hakuba
             </Heading>
             <TextField

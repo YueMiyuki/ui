@@ -407,11 +407,22 @@ const navItems: FloatingSidebarItem[] = [
 
 const card = "rounded-xl border border-border bg-card text-card-foreground shadow-sm";
 
-function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+function SectionTitle({ children, aside, trim = true }: { children: ReactNode; aside?: ReactNode; trim?: boolean }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-[15px] leading-6 font-semibold text-foreground">{children}</h2>
-      {aside != null && <span className="text-[13px] text-muted-foreground">{aside}</span>}
+      <h2
+        className={cn(
+          "text-[15px] leading-6 font-semibold text-foreground",
+          trim && "[text-box:trim-start_cap_alphabetic]",
+        )}
+      >
+        {children}
+      </h2>
+      {aside != null && (
+        <span className={cn("text-[13px] text-muted-foreground", trim && "[text-box:trim-start_cap_alphabetic]")}>
+          {aside}
+        </span>
+      )}
     </div>
   );
 }
@@ -558,10 +569,19 @@ export function PatientSummary({
             </div>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 @min-[560px]/main:grid-cols-4 @min-[900px]/main:ms-auto @min-[900px]/main:border-s @min-[900px]/main:border-border @min-[900px]/main:ps-6">
-            {facts.map(([term, value]) => (
+            {facts.map(([term, value], i) => (
               <div key={term} className="min-w-0">
                 <dt className="text-xs leading-4 text-muted-foreground">{term}</dt>
-                <dd className="mt-1 text-sm leading-5 font-medium text-foreground tabular-nums">{value}</dd>
+                <dd
+                  className={cn(
+                    "mt-1 text-sm leading-5 font-medium text-foreground tabular-nums",
+                    i >= 2
+                      ? "[text-box:trim-end_cap_alphabetic]"
+                      : "@min-[560px]/main:[text-box:trim-end_cap_alphabetic]",
+                  )}
+                >
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -589,11 +609,18 @@ export function PatientSummary({
               <span id={ids.allergies}>Allergies</span>
             </SectionTitle>
             <ul className="flex flex-col divide-y divide-border">
-              {ALLERGIES.map((a) => (
+              {ALLERGIES.map((a, i) => (
                 <li key={a.name} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                   <div className="min-w-0">
                     <p className="text-sm leading-5 font-medium text-foreground">{a.name}</p>
-                    <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{a.reaction}</p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-[13px] leading-5 text-muted-foreground",
+                        i === ALLERGIES.length - 1 && "[text-box:trim-end_cap_alphabetic]",
+                      )}
+                    >
+                      {a.reaction}
+                    </p>
                   </div>
                   <Badge
                     tone={severityTone[a.severity]}
@@ -613,13 +640,20 @@ export function PatientSummary({
               <span id={ids.medications}>Medications</span>
             </SectionTitle>
             <ul className="flex flex-col divide-y divide-border">
-              {MEDICATIONS.map((m) => (
+              {MEDICATIONS.map((m, i) => (
                 <li key={m.name} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                   <div className="min-w-0">
                     <p className="text-sm leading-5 font-medium text-foreground">
                       {m.name} <span className="font-normal text-muted-foreground tabular-nums">{m.dose}</span>
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{m.schedule}</p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-[13px] leading-5 text-muted-foreground",
+                        i === MEDICATIONS.length - 1 && "[text-box:trim-end_cap_alphabetic]",
+                      )}
+                    >
+                      {m.schedule}
+                    </p>
                   </div>
                   <Badge tone={medTone[m.status]} size="sm" className="mt-0.5">
                     {m.status}
@@ -667,7 +701,12 @@ export function PatientSummary({
                       <ChartMarker color={chartColor(i)} className="mt-1.5" />
                       <span className="flex flex-col">
                         <span className="text-foreground">{r.name}</span>
-                        <span className="text-xs leading-4 text-muted-foreground tabular-nums">
+                        <span
+                          className={cn(
+                            "text-xs leading-4 text-muted-foreground tabular-nums",
+                            i === RINGS.length - 1 && "[text-box:trim-end_cap_alphabetic]",
+                          )}
+                        >
                           Goal {r.format(r.goal)}
                         </span>
                       </span>
@@ -739,7 +778,7 @@ export function PatientSummary({
             className="min-w-0 @min-[640px]/main:col-span-2 @min-[1040px]/main:col-span-3"
           >
             <div className="px-1 pt-2">
-              <SectionTitle aside={`${HISTORY.length} visits in the last year`}>
+              <SectionTitle aside={`${HISTORY.length} visits in the last year`} trim={false}>
                 <span id={ids.history}>Visit history</span>
               </SectionTitle>
             </div>

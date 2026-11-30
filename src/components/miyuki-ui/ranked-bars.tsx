@@ -151,7 +151,7 @@ function BarRows({ items, name, limit, color, format, formatShare, showAllLabel,
             aria-expanded={expanded}
             aria-controls={listId}
             onPress={() => setExpanded((value) => !value)}
-            className="h-7 px-2.5 text-[13px] text-muted-foreground data-[hovered]:text-foreground"
+            className="h-7 ps-2.5 pe-2 text-[13px] text-muted-foreground data-[hovered]:text-foreground"
             iconEnd={
               <ChevronDown
                 aria-hidden="true"

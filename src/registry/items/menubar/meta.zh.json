@@ -1,0 +1,48 @@
+{
+  "source": "316cf0c1",
+  "name": "菜单栏",
+  "description": "横跨应用顶部的一排菜单，整栏只占一个 Tab 键停靠点，打开一个菜单后，其余菜单会随指针打开。",
+  "demos": {
+    "default": "编辑器"
+  },
+  "props": {
+    "Menubar": {
+      "children": "按顺序排列的 MenubarMenu 元素。",
+      "aria-label": "菜单栏的无障碍名称。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "MenubarMenu": {
+      "label": "菜单栏中触发器的文字。",
+      "children": "MenubarItem、MenubarSection、MenubarSeparator 和 MenubarSubmenu 元素。",
+      "onAction": "选中此菜单中的某一项时调用。",
+      "isDisabled": "禁用触发器。方向键会跳过它。",
+      "offset": "触发器与菜单之间的间距，单位为像素。",
+      "popoverClassName": "浮动面板的类名，例如宽度。",
+      "className": "触发器的额外类名，通过 cn() 合并。DropdownMenu 的其他属性（如 selectionMode 和 disabledKeys）会传给菜单。"
+    },
+    "MenubarItem": {
+      "children": "标签。",
+      "id": "在 onAction 和 selectedKeys 中用于识别该项。",
+      "shortcut": "行末的按键提示，例如“⌘S”。",
+      "icon": "标签前 16 像素的图标。",
+      "isDisabled": "禁用该项。方向键会跳过它。",
+      "onAction": "选中该项时调用。也接受 DropdownItem 的其他所有属性。"
+    },
+    "MenubarSection": {
+      "title": "分组上方的小标题。",
+      "selectionMode": "multiple 为带对勾的复选项，single 为带圆点的单选组。",
+      "selectedKeys": "该分组中选中的项（受控）。非受控时使用 defaultSelectedKeys。",
+      "onSelectionChange": "该分组中的选中项改变时调用。"
+    },
+    "MenubarSeparator": {
+      "className": "分隔细线的额外类名。"
+    },
+    "MenubarSubmenu": {
+      "label": "打开子菜单的项。",
+      "children": "子菜单中的项。",
+      "icon": "标签前 16 像素的图标。",
+      "isDisabled": "禁用打开子菜单的项。",
+      "delay": "悬停多少毫秒后打开。按指向子菜单的方向键会立即打开。"
+    }
+  }
+}

@@ -40,7 +40,7 @@ export default function DepthGaugePanelDemo() {
         className="h-[440px] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background shadow-sm"
       >
         <DepthGauge container={panel} max={24} aria-label="Dive depth" className="mr-2" />
-        <article className="px-5 pt-6 pr-24 pb-10 sm:px-7 sm:pr-24">
+        <article className="px-5 pt-6 pr-24 pb-10 [text-box:trim-both_cap_alphabetic] sm:px-7 sm:pr-24">
           <p className="text-[13px] text-muted-foreground">Dive log · Otaru harbour</p>
           <h2 className="mt-1.5 font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance">
             Along the north breakwater
