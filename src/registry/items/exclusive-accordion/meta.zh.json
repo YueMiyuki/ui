@@ -1,0 +1,26 @@
+{
+  "source": "1351751a",
+  "name": "互斥折叠面板",
+  "description": "基于浏览器 details 元素的折叠面板，同名的行无需脚本即可互相关闭。",
+  "demos": {
+    "default": "平铺",
+    "separated": "分离",
+    "groups": "两个分组"
+  },
+  "props": {
+    "ExclusiveAccordion": {
+      "name": "各行所属的分组。同名的行会互相关闭，无论位于页面何处。默认每个折叠面板使用自己独有的名称。",
+      "variant": "flush 用细线分隔各行；separated 让每行各自成为一张卡片。",
+      "className": "额外的类名，通过 cn() 合并。其他 div 属性会透传。"
+    },
+    "ExclusiveAccordionItem": {
+      "title": "该行的标题，显示在 summary 中。整行都是切换按钮。",
+      "children": "该行展开时显示的内容。",
+      "defaultOpen": "初始时展开该行。若同一分组中有多行标记为展开，浏览器只保留第一行。",
+      "name": "把该行放入另一个分组，覆盖折叠面板的 name。",
+      "open": "直接设置 open 属性。配合 onToggle 跟踪变化。",
+      "onToggle": "该行展开或收起后调用，包括被同组另一行关闭时。",
+      "className": "额外的类名，通过 cn() 合并。其他 details 属性会透传。"
+    }
+  }
+}

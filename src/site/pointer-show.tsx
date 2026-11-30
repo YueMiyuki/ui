@@ -66,6 +66,19 @@ const STOP = Symbol("stop");
 const TRAIL = 10;
 const FOCUSABLE =
   'button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const HUSHED = [
+  "pointermove",
+  "pointerrawupdate",
+  "pointerover",
+  "pointerout",
+  "pointerenter",
+  "pointerleave",
+  "mousemove",
+  "mouseover",
+  "mouseout",
+  "mouseenter",
+  "mouseleave",
+];
 const PRESSABLE =
   'button, a, label, summary, [role="menuitem"], [role="tab"], [role="option"], [role="switch"], [role="button"]';
 
@@ -125,7 +138,6 @@ class Show implements Performer {
     has: Element.prototype.hasPointerCapture,
   };
   stopped = false;
-  paused = false;
 
   constructor(
     readonly stage: HTMLElement,
@@ -338,14 +350,12 @@ class Show implements Performer {
         if (this.stopped) return reject(STOP);
         const dt = Math.min(50, Math.max(0, now - prev));
         prev = now;
-        if (!this.paused) {
-          elapsed += dt;
-          const t = duration <= 0 ? 1 : Math.min(1, elapsed / duration);
-          step(t);
-          this.settle();
-          for (const draw of this.drawers) draw();
-          if (t >= 1) return resolve();
-        }
+        elapsed += dt;
+        const t = duration <= 0 ? 1 : Math.min(1, elapsed / duration);
+        step(t);
+        this.settle();
+        for (const draw of this.drawers) draw();
+        if (t >= 1) return resolve();
         this.raf = requestAnimationFrame(tick);
       };
       this.raf = requestAnimationFrame(tick);
@@ -542,10 +552,6 @@ class Show implements Performer {
     await this.frames(200, () => {});
   }
 
-  resync() {
-    this.quit();
-  }
-
   end() {
     this.stopped = true;
     this.drawers.clear();
@@ -639,40 +645,13 @@ export function PointerShow({
     if (phase !== "playing") return;
     const stage = marker.current?.parentElement;
     if (!stage) return;
-    const began = performance.now();
-    let travelled = 0;
-    let resume = 0;
-    let px = Number.NaN;
-    let py = Number.NaN;
-    const inside = (x: number, y: number, el: Element, pad = 0) => {
-      const r = el.getBoundingClientRect();
-      return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!e.isTrusted || e.pointerType === "touch") return;
-      const show = live.current;
-      if (!show) return;
-      if (!Number.isNaN(px)) travelled += Math.hypot(e.clientX - px, e.clientY - py);
-      px = e.clientX;
-      py = e.clientY;
-      if (chip.current && inside(e.clientX, e.clientY, chip.current, 24)) {
-        travelled = 0;
-        return;
-      }
-      if (inside(e.clientX, e.clientY, stage)) {
-        if (performance.now() - began > 400 && travelled > 8) stop();
-        return;
-      }
-      show.paused = true;
-      clearTimeout(resume);
-      resume = window.setTimeout(() => {
-        travelled = 0;
-        show.resync();
-        show.paused = false;
-      }, 600);
+    const hush = (e: Event) => {
+      if (e.isTrusted && (e as PointerEvent).pointerType !== "touch") e.stopImmediatePropagation();
     };
     const onDown = (e: Event) => {
-      if (e.isTrusted) stop();
+      if (!e.isTrusted) return;
+      if (e.target instanceof Node && chip.current?.contains(e.target)) return;
+      stop();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.isTrusted && e.key === "Escape") stop();
@@ -687,15 +666,14 @@ export function PointerShow({
       { threshold: [0, 0.3] },
     );
     seen.observe(stage);
-    window.addEventListener("pointermove", onMove, true);
+    for (const type of HUSHED) window.addEventListener(type, hush, true);
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("touchstart", onDown, true);
     window.addEventListener("keydown", onKey, true);
     document.addEventListener("visibilitychange", onHide);
     return () => {
-      clearTimeout(resume);
       seen.disconnect();
-      window.removeEventListener("pointermove", onMove, true);
+      for (const type of HUSHED) window.removeEventListener(type, hush, true);
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("touchstart", onDown, true);
       window.removeEventListener("keydown", onKey, true);

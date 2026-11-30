@@ -1,0 +1,107 @@
+{
+  "name": "Theme Toggle",
+  "category": "buttons",
+  "description": "A button that switches the page between light and dark, drawing night across the whole page from the button.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Default"
+    },
+    {
+      "name": "gallery",
+      "title": "Every transition"
+    }
+  ],
+  "preview": {
+    "layout": "fill",
+    "height": 480,
+    "iframe": true
+  },
+  "props": [
+    {
+      "component": "ThemeToggle",
+      "props": [
+        {
+          "name": "transition",
+          "type": "\"circle\" | \"ripple\" | \"bloom\" | \"wipe-left\" | \"wipe-right\" | \"wipe-up\" | \"wipe-down\" | \"diagonal\" | \"split\" | \"fade\" | \"zoom\" | \"flip\" | \"tide\" | \"flurry\" | \"none\"",
+          "default": "\"circle\"",
+          "description": "How night crosses the page. It is drawn with the View Transition API over the whole document, starting at the centre of the button. Night arrives over the page and leaves the way it came; flip turns the page over. Browsers without view transitions switch at once, as \"none\" always does, and under reduced motion every transition becomes a 160 millisecond fade."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "520",
+          "description": "Length of the move in milliseconds."
+        },
+        {
+          "name": "variant",
+          "type": "\"ghost\" | \"secondary\" | \"soft\"",
+          "default": "\"ghost\"",
+          "description": "Visual weight, the same recipes as Button."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "Height 32, 36 or 44 pixels. Square when there are no children."
+        },
+        {
+          "name": "labels",
+          "type": "{ light: string; dark: string }",
+          "default": "{ light: \"Switch to light theme\", dark: \"Switch to dark theme\" }",
+          "description": "Accessible names of the icon-only button: light while the page is dark, dark while it is light. With children, the visible text names the button."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Visible text after the icon."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "description": "When set, the choice is saved to localStorage under this key and applied on mount, without animation, if the page shows the other theme. To avoid a flash on load the page still has to set the class before paint, with its own script or a theme library."
+        },
+        {
+          "name": "onThemeChange",
+          "type": "(theme: \"light\" | \"dark\") => void",
+          "description": "Called with the new theme the moment the class changes, inside the transition. Pass a theme library's setter here to keep it in step."
+        },
+        {
+          "name": "onPress",
+          "type": "(event: PressEvent) => void",
+          "description": "Called after the switch starts, when the button is pressed by mouse, touch or keyboard."
+        },
+        {
+          "name": "className",
+          "type": "string | ((state) => string)",
+          "description": "Extra classes, merged with cn(). Also accepts every other prop of the react-aria-components Button."
+        }
+      ]
+    },
+    {
+      "component": "useThemeToggle",
+      "props": [
+        {
+          "name": "options",
+          "type": "ThemeToggleOptions",
+          "description": "The same transition, duration, storageKey and onThemeChange as ThemeToggle."
+        },
+        {
+          "name": "theme",
+          "type": "\"light\" | \"dark\" | undefined",
+          "description": "Returned by the hook. The current theme, read from the dark class on the root element and kept in step with anything else that changes it. Undefined until mounted, so style the first render with dark: classes."
+        },
+        {
+          "name": "toggle",
+          "type": "(from?: Element | { x: number; y: number } | null) => void",
+          "description": "Returned by the hook. Switches to the other theme. The move starts at the centre of from, an element that is also lifted above the move so its icon is seen changing, or at a point in the viewport; with neither it starts at the centre of the viewport. A press during a move ends that one at once and starts the next."
+        },
+        {
+          "name": "setTheme",
+          "type": "(theme: \"light\" | \"dark\", from?: Element | { x: number; y: number } | null) => void",
+          "description": "Returned by the hook. Switches to the given theme in the same way. Nothing moves when the page already shows it."
+        }
+      ]
+    }
+  ]
+}

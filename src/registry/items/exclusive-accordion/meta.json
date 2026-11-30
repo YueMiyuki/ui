@@ -1,0 +1,88 @@
+{
+  "name": "Exclusive Accordion",
+  "category": "display",
+  "description": "An accordion built on the browser's details element, where rows that share a name close each other without script.",
+  "demos": [
+    {
+      "name": "default",
+      "title": "Flush"
+    },
+    {
+      "name": "separated",
+      "title": "Separated"
+    },
+    {
+      "name": "groups",
+      "title": "Two groups"
+    }
+  ],
+  "preview": {
+    "layout": "center",
+    "height": 460
+  },
+  "props": [
+    {
+      "component": "ExclusiveAccordion",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "default": "useId()",
+          "description": "The group the rows belong to. Rows with the same name close each other, wherever they sit on the page. Each accordion gets its own name by default."
+        },
+        {
+          "name": "variant",
+          "type": "\"flush\" | \"separated\"",
+          "default": "\"flush\"",
+          "description": "Flush divides rows with hairlines. Separated gives each row its own card."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other div props are passed through."
+        }
+      ]
+    },
+    {
+      "component": "ExclusiveAccordionItem",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "The row's title, shown in the summary. The whole row is the toggle."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The content shown when the row is open."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Open the row at first. If several rows in a group are marked open, the browser keeps the first."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Puts this row in another group, overriding the accordion's name."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Sets the open attribute directly. Pair it with onToggle to follow changes."
+        },
+        {
+          "name": "onToggle",
+          "type": "(event: ToggleEvent) => void",
+          "description": "Called after the row opens or closes, including when another row in its group closes it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names, merged with cn(). Other details props are passed through."
+        }
+      ]
+    }
+  ]
+}

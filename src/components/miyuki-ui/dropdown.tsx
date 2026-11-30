@@ -198,6 +198,19 @@ function useMenuAim(ref: RefObject<HTMLElement | null>, enabled: boolean) {
   }, [enabled]);
 }
 
+function FocusHold({ popover }: { popover: RefObject<HTMLElement | null> }) {
+  useEffect(() => {
+    // an outside press blurs the menu, the focus trap hands focus back, and the menu then highlights its first item
+    const hold = (event: MouseEvent) => {
+      const group = popover.current?.parentElement;
+      if (group && event.target instanceof Node && !group.contains(event.target)) event.preventDefault();
+    };
+    document.addEventListener("mousedown", hold, true);
+    return () => document.removeEventListener("mousedown", hold, true);
+  }, [popover]);
+  return null;
+}
+
 export interface DropdownMenuProps<T>
   extends MenuProps<T>,
     Pick<PopoverProps, "placement" | "offset" | "crossOffset" | "shouldFlip" | "isNonModal"> {
@@ -224,6 +237,7 @@ export function DropdownMenu<T extends object>({
   const inherited = useContext(AimContext);
   const aiming = aim ?? inherited;
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const popoverRef = useRef<HTMLElement | null>(null);
   useMenuAim(menuRef, aiming);
   const setRef = (node: HTMLDivElement | null) => {
     menuRef.current = node;
@@ -236,6 +250,7 @@ export function DropdownMenu<T extends object>({
         {keyframes}
       </style>
       <Popover
+        ref={popoverRef}
         placement={placement}
         offset={offset ?? (isSubmenu ? 8 : 6)}
         crossOffset={crossOffset ?? (isSubmenu ? -5 : undefined)}
@@ -259,6 +274,7 @@ export function DropdownMenu<T extends object>({
           )
         }
       >
+        {!isSubmenu && !isNonModal && <FocusHold popover={popoverRef} />}
         <IndicatorContext value={indicator ?? null}>
           <AimContext value={aiming}>
             <Menu
