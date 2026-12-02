@@ -1,0 +1,28 @@
+{
+  "source": "ca0fe7ed",
+  "name": "密码锁验证码",
+  "description": "在滚动数字轮上设定的一次性验证码；验证通过后，数字轮旋转，挂锁打开。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "CombinationLockOTP": {
+      "length": "数字轮数量。",
+      "value": "验证码（受控）。",
+      "defaultValue": "初始验证码（非受控）。",
+      "onChange": "验证码改变时调用，参数为只含数字的验证码。",
+      "onComplete": "所有数字轮都设定好时调用。在这里校验验证码并设置 status。",
+      "groups": "各螺丝之间的数字轮数量，例如 [3, 3]。",
+      "status": "由你在校验验证码后设置。\"success\" 让数字轮旋转并打开挂锁，此后验证码不能再更改；\"error\" 让数字轮卡住，显示错误信息，并选中整个验证码，下一次按键即可替换它。",
+      "successLabel": "挂锁打开后显示在锁板下方，并由读屏软件播报。",
+      "label": "锁板上方的标签。没有标签时，请为它提供 aria-label。",
+      "description": "锁板下方的一行文字。会被错误信息或成功标签取代。",
+      "errorMessage": "status 为 \"error\" 时显示在锁板下方。",
+      "isDisabled": "禁用输入并使锁变暗。",
+      "autoFocus": "挂载时让 input 获得焦点。",
+      "name": "input 的名称，用于表单提交。",
+      "inputRef": "指向真实 input 的 ref。",
+      "className": "根元素的额外类名。也接受 div 的其他所有属性。"
+    }
+  }
+}

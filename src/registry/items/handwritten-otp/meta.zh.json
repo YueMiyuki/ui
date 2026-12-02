@@ -1,0 +1,28 @@
+{
+  "source": "dd623900",
+  "name": "手写验证码",
+  "description": "一笔一画手写填入的一次性验证码；验证通过时，它会被圈起并打上勾。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "HandwrittenOTP": {
+      "length": "格子数量。",
+      "value": "验证码（受控）。",
+      "defaultValue": "初始验证码（非受控）。",
+      "onChange": "验证码改变时调用，参数为只含数字的验证码。",
+      "onComplete": "键入或粘贴填满所有格子时调用。请在这里核对验证码并设置 status。",
+      "groups": "各分隔符之间的格子数量，例如 [3, 3]。",
+      "status": "为 \"success\" 时把验证码圈起并打勾，并设为只读；为 \"error\" 时把它划掉、显示错误信息，并选中验证码，让下一次按键直接替换它。",
+      "successLabel": "成功后显示在验证码下方，位于 polite 级别的实时播报区域中。",
+      "label": "格子上方的标签。没有标签时，请为它提供 aria-label。",
+      "description": "格子下方的一行文字。出错或成功时由错误信息或成功标签取代。",
+      "errorMessage": "status 为 \"error\" 时显示在格子下方。",
+      "isDisabled": "禁用输入并使格子变暗。",
+      "autoFocus": "挂载时让 input 获得焦点。",
+      "name": "input 的名称，用于表单提交。",
+      "inputRef": "指向真实 input 的 ref。",
+      "className": "根元素的额外类名。也接受 div 的其他所有属性。"
+    }
+  }
+}

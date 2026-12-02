@@ -1,0 +1,104 @@
+{
+  "name": "Combination Lock OTP",
+  "category": "inputs",
+  "description": "A one-time code set on rolling number wheels; when it is accepted, the wheels spin and the padlock opens.",
+  "preview": {
+    "layout": "center",
+    "height": 380,
+    "thumb": false,
+    "thumbClick": "button:has-text('Fill it in')",
+    "settle": 3500
+  },
+  "props": [
+    {
+      "component": "CombinationLockOTP",
+      "props": [
+        {
+          "name": "length",
+          "type": "number",
+          "default": "6",
+          "description": "Number of wheels."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The code (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "description": "The code at first (uncontrolled)."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the code, digits only, as it changes."
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "description": "Called once every wheel is set. Check the code here and set status."
+        },
+        {
+          "name": "groups",
+          "type": "number[]",
+          "description": "Wheel counts between screws, for example [3, 3]."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"success\" | \"error\"",
+          "default": "\"idle\"",
+          "description": "Set by you after checking the code. \"success\" spins the wheels and opens the padlock, and the code can no longer change; \"error\" jams the wheels, shows the error message and selects the code so the next key replaces it."
+        },
+        {
+          "name": "successLabel",
+          "type": "ReactNode",
+          "default": "\"Verified\"",
+          "description": "Shown under the plate once the padlock opens, and announced to screen readers."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Label above the plate. Without one, give it an aria-label."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A line under the plate. Replaced by the error or the success label."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "description": "Shown under the plate while status is \"error\"."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the input and dims the lock."
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "default": "false",
+          "description": "Focus the input on mount."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Name of the input for form submission."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "description": "Ref to the real input."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Also accepts every other prop of a div."
+        }
+      ]
+    }
+  ]
+}

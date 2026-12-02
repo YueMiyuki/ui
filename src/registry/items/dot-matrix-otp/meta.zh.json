@@ -1,0 +1,30 @@
+{
+  "source": "2c7df30e",
+  "name": "点阵验证码",
+  "description": "绘制在点阵单元格上的一次性验证码；验证通过时，点会飞到一起组成一个对勾。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "DotMatrixOTP": {
+      "length": "单元格数量。",
+      "value": "验证码（受控）。",
+      "defaultValue": "初始验证码（非受控）。",
+      "onChange": "验证码改变时调用，参数为只保留数字后的验证码。",
+      "onComplete": "所有单元格填满时调用。在这里校验验证码并设置 status。",
+      "groups": "各分隔符之间的单元格数量，例如 [3, 3]。",
+      "status": "为 \"success\" 时，点飞成对勾并停在成功标签旁，验证码被锁定；为 \"error\" 时，点变为山茶红，整行抖动，验证码被选中，下一次按键会替换它。回到 \"idle\" 时恢复为单元格。",
+      "successLabel": "成功后显示在对勾旁的文字。会以礼貌模式播报给读屏软件。",
+      "label": "单元格上方的标签。没有标签时，请为它提供 aria-label。",
+      "description": "单元格下方的一行文字。status 为 \"error\" 时由错误信息取代。",
+      "errorMessage": "status 为 \"error\" 时显示在单元格下方。",
+      "color": "亮起的点的颜色。",
+      "successColor": "点组成对勾时变成的颜色。",
+      "isDisabled": "禁用输入并使单元格变暗。",
+      "name": "input 的名称，用于表单提交。",
+      "autoFocus": "挂载时让 input 获得焦点。",
+      "inputRef": "指向真实 input 的 ref。",
+      "className": "根元素的额外类名。也接受 div 的其他所有属性。"
+    }
+  }
+}

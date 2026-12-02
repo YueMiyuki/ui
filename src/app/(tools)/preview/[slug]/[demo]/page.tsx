@@ -8,7 +8,9 @@ import { PreviewTheme } from "@/site/preview-theme";
 import { getItem, items, PLACEHOLDER_SLUG } from "@/site/registry";
 
 export function generateStaticParams() {
-  const params = items.flatMap((item) => item.demos.map((demo) => ({ slug: item.slug, demo: demo.name })));
+  const params = items
+    .filter((item) => item.preview.iframe)
+    .flatMap((item) => item.demos.map((demo) => ({ slug: item.slug, demo: demo.name })));
   return params.length > 0 ? params : [{ slug: PLACEHOLDER_SLUG, demo: "default" }];
 }
 

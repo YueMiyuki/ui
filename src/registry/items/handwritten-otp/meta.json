@@ -1,0 +1,104 @@
+{
+  "name": "Handwritten OTP",
+  "category": "inputs",
+  "description": "A one-time code written in by hand, one stroke at a time; when it is accepted, it is circled and ticked.",
+  "preview": {
+    "layout": "center",
+    "height": 380,
+    "thumb": false,
+    "thumbClick": "button:has-text('Fill it in')",
+    "settle": 3500
+  },
+  "props": [
+    {
+      "component": "HandwrittenOTP",
+      "props": [
+        {
+          "name": "length",
+          "type": "number",
+          "default": "6",
+          "description": "Number of slots."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The code (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "description": "The code at first (uncontrolled)."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the code, digits only, as it changes."
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "description": "Called when typing or pasting fills every slot. Check the code here and set status."
+        },
+        {
+          "name": "groups",
+          "type": "number[]",
+          "description": "Slot counts between separators, for example [3, 3]."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"success\" | \"error\"",
+          "default": "\"idle\"",
+          "description": "\"success\" circles and ticks the code and makes it read-only; \"error\" scribbles it out, shows the error message and selects the code so the next key replaces it."
+        },
+        {
+          "name": "successLabel",
+          "type": "ReactNode",
+          "default": "\"Verified\"",
+          "description": "Shown under the code after success, in a polite live region."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Label above the slots. Without one, give it an aria-label."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A line under the slots. Replaced by the error message or the success label."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "description": "Shown under the slots while status is \"error\"."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the input and dims the slots."
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "default": "false",
+          "description": "Focus the input on mount."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Name of the input for form submission."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "description": "Ref to the real input."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Also accepts every other prop of a div."
+        }
+      ]
+    }
+  ]
+}

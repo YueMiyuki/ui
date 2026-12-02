@@ -1,0 +1,28 @@
+{
+  "source": "62f842c2",
+  "name": "水滴验证码",
+  "description": "把一次性验证码注入一颗颗水珠；验证通过后，水珠汇聚成一颗。",
+  "demos": {
+    "default": "默认"
+  },
+  "props": {
+    "DropletOTP": {
+      "length": "水珠数量。",
+      "value": "验证码（受控）。",
+      "defaultValue": "初始验证码（非受控）。",
+      "onChange": "验证码改变时调用，参数为只含数字的验证码。",
+      "onComplete": "所有水珠都填满时调用。在这里校验验证码，然后设置 `status`。",
+      "groups": "各分隔符之间的水珠数量，例如 [3, 3]。",
+      "status": "`success` 让水珠汇聚成一个胶囊形并锁定验证码。`error` 让水珠晃动、水变成山茶红，并选中验证码，让下一次按键直接替换它。",
+      "successLabel": "成功后胶囊里显示的文字。读屏软件会播报它。",
+      "label": "水珠上方的标签。没有标签时，请为它提供 aria-label。",
+      "description": "水珠下方的一行文字。`status` 为 `error` 时由错误信息取代。",
+      "errorMessage": "`status` 为 `error` 时显示在水珠下方。",
+      "isDisabled": "禁用输入并使水珠变暗。",
+      "autoFocus": "挂载时让 input 获得焦点。",
+      "name": "input 的名称，用于表单提交。",
+      "inputRef": "指向真实 input 的 ref。",
+      "className": "根元素的额外类名。也接受 div 的其他所有属性。"
+    }
+  }
+}

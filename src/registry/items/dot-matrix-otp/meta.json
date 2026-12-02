@@ -1,0 +1,115 @@
+{
+  "name": "Dot Matrix OTP",
+  "category": "inputs",
+  "description": "A one-time code drawn on dot-matrix cells; when it is accepted, the dots fly together into a check mark.",
+  "preview": {
+    "layout": "center",
+    "height": 380,
+    "thumb": false,
+    "thumbClick": "button:has-text('Fill it in')"
+  },
+  "props": [
+    {
+      "component": "DotMatrixOTP",
+      "props": [
+        {
+          "name": "length",
+          "type": "number",
+          "default": "6",
+          "description": "Number of cells."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The code (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "description": "The code at first (uncontrolled)."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the code, cleaned of everything but digits, as it changes."
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "description": "Called once every cell is filled. Check the code here and set status."
+        },
+        {
+          "name": "groups",
+          "type": "number[]",
+          "description": "Cell counts between separators, for example [3, 3]."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"success\" | \"error\"",
+          "default": "\"idle\"",
+          "description": "\"success\" flies the dots into a check mark beside the success label and locks the code; \"error\" turns the dots camellia, shakes the row and selects the code so the next key replaces it. Back to \"idle\" returns to the cells."
+        },
+        {
+          "name": "successLabel",
+          "type": "ReactNode",
+          "default": "\"Verified\"",
+          "description": "Text beside the check mark after success. Announced politely to screen readers."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Label above the cells. Without one, give it an aria-label."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "description": "A line under the cells. Replaced by the error while status is \"error\"."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "description": "Shown under the cells while status is \"error\"."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"var(--foreground)\"",
+          "description": "Colour of the lit dots."
+        },
+        {
+          "name": "successColor",
+          "type": "string",
+          "default": "\"var(--success)\"",
+          "description": "Colour the dots turn as they form the check mark."
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Disables the input and dims the cells."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Name of the input for form submission."
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "default": "false",
+          "description": "Focus the input on mount."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "description": "Ref to the real input."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the root. Also accepts every other prop of a div."
+        }
+      ]
+    }
+  ]
+}
