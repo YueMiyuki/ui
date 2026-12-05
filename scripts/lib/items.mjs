@@ -12,6 +12,12 @@ export function readItems() {
   } catch {
     return null;
   }
+  const parsed = text.indexOf("JSON.parse(");
+  if (parsed !== -1) {
+    const start = text.indexOf('"', parsed);
+    const end = text.lastIndexOf('"', text.indexOf(") as RegistryItem[]", start));
+    return JSON.parse(JSON.parse(text.slice(start, end + 1)));
+  }
   const start = text.indexOf("= [", text.indexOf("export const items")) + 2;
   const end = text.lastIndexOf("]");
   return JSON.parse(text.slice(start, end + 1));

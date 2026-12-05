@@ -1,5 +1,7 @@
-import { defineConfig } from "fumadocs-mdx/config";
+import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 import { codeTheme } from "./src/site/code-theme";
+
+export const docs = defineDocs({ dir: "content/docs" });
 
 export default defineConfig({
   mdxOptions: {

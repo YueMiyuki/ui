@@ -4,7 +4,7 @@ import { ExternalLink, RotateCcw, TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "react-aria-components";
-import { pointerOnly } from "@/registry/__generated__/shows";
+import { pointerOnly } from "@/registry/__generated__/pointer-only";
 import type { RegistryItem } from "@/registry/schema";
 import { DemoSurface, previewUrl } from "@/site/demo-surface";
 import { useDictionary } from "@/site/i18n/context";

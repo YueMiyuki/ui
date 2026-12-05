@@ -12,7 +12,7 @@ import { PageDescription, PageTitle, pageFooterClass } from "@/site/docs/page-pa
 import type { RegistryPageData } from "@/site/docs/registry-source";
 import { Tab, Tabs } from "@/site/docs/tabs";
 import { docsHref, docsPath, GITHUB_URL, headingId } from "@/site/docs/urls";
-import { highlight, readSource } from "@/site/highlight";
+import { highlight, readRawSource, readSource } from "@/site/highlight";
 import type { Locale } from "@/site/i18n/config";
 import { type Dictionary, dictionaries } from "@/site/i18n/dictionaries";
 import { format } from "@/site/i18n/format";
@@ -169,11 +169,11 @@ export async function ComponentPage({ data, locale }: { data: RegistryPageData; 
   const item = localizeItem(source, locale);
   const t = dictionaries[locale];
 
-  const [demoSources, dataSource] = await Promise.all([
+  const [demoSources, dataCode] = await Promise.all([
     Promise.all(item.demos.map((demo) => readSource(demo.file))),
-    readSource("registry/lib/data.ts"),
+    readRawSource("registry/lib/data.ts"),
   ]);
-  const dataNeedsArt = importsArt.test(dataSource.code);
+  const dataNeedsArt = importsArt.test(dataCode);
   const several = item.demos.length > 1;
 
   return (

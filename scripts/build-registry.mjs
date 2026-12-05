@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import { builtinModules, createRequire } from "node:module";
 import path from "node:path";
@@ -137,20 +138,173 @@ function readSchemaFacts() {
 
 const toPosix = (p) => p.split(path.sep).join("/");
 const relSrc = (abs) => toPosix(path.relative(SRC, abs));
-const isFile = (abs) => {
+
+const HEALTH_CACHE_FILE = path.join(ROOT, ".next", "cache", "miyuki-registry-health.json");
+const HEALTH_CACHE_VERSION = 1;
+const STAMP_FILE = path.join(ROOT, ".next", "cache", "miyuki-registry-stamp.json");
+const STAMP_VERSION = 1;
+
+function collectTreeStats(dir, out, prefix = "") {
+  let entries;
   try {
-    return fs.statSync(abs).isFile();
+    entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
-    return false;
+    return;
   }
-};
-const isDir = (abs) => {
+  entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const entry of entries) {
+    if (entry.name.startsWith(".") || entry.name === "__generated__") continue;
+    const abs = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      collectTreeStats(abs, out, rel);
+    } else if (entry.isFile()) {
+      const stat = fs.statSync(abs);
+      out.push(`${rel}:${stat.mtimeMs}:${stat.size}`);
+    }
+  }
+}
+
+function inputFingerprint() {
+  const parts = [`url=${SITE_URL}`, `out=${PUBLIC_R}`, `strict=${STRICT ? 1 : 0}`];
+  const singles = [
+    path.join(ROOT, "package.json"),
+    path.join(SRC, "registry", "schema.ts"),
+    path.join(SRC, UTILS_REL),
+    GLOBALS_CSS,
+    path.join(ROOT, "scripts", "build-registry.mjs"),
+    path.join(ROOT, "scripts", "lib", "art.mjs"),
+    path.join(ROOT, "scripts", "lib", "i18n.mjs"),
+    path.join(ROOT, "scripts", "lib", "thumbs.mjs"),
+  ];
+  for (const abs of singles) {
+    try {
+      const stat = fs.statSync(abs);
+      parts.push(`f:${path.relative(ROOT, abs)}:${stat.mtimeMs}:${stat.size}`);
+    } catch {
+      parts.push(`f:${path.relative(ROOT, abs)}:missing`);
+    }
+  }
+  collectTreeStats(ITEMS_DIR, parts, "items");
+  collectTreeStats(path.join(SRC, COMPONENTS_REL), parts, "components");
+  collectTreeStats(path.join(ROOT, "public", "art"), parts, "art");
+  collectTreeStats(path.join(ROOT, "public", "thumbs"), parts, "thumbs");
+  return crypto.createHash("sha1").update(parts.join("\n")).digest("hex");
+}
+
+const EXPECTED_GEN_FILES = [
+  "art.ts",
+  "demos.ts",
+  "ink-thumbs.ts",
+  "items.ts",
+  "items.zh.ts",
+  "pointer-only.ts",
+  "shows.ts",
+  "thumbs.ts",
+];
+
+function tryFastPath(fingerprint) {
+  let stamp;
   try {
-    return fs.statSync(abs).isDirectory();
+    stamp = JSON.parse(fs.readFileSync(STAMP_FILE, "utf8"));
   } catch {
-    return false;
+    return null;
   }
-};
+  if (stamp?.v !== STAMP_VERSION || stamp.fingerprint !== fingerprint) return null;
+  if (!fs.existsSync(ROOT_REGISTRY) || !fs.existsSync(path.join(PUBLIC_R, "registry.json"))) return null;
+  for (const name of EXPECTED_GEN_FILES) {
+    if (!fs.existsSync(path.join(GEN_DIR, name))) return null;
+  }
+  try {
+    const jsonCount = fs.readdirSync(PUBLIC_R).filter((f) => f.endsWith(".json")).length;
+    if (jsonCount !== stamp.publicJsonCount) return null;
+  } catch {
+    return null;
+  }
+  return stamp;
+}
+
+function saveStamp(fingerprint, itemCount) {
+  try {
+    const publicJsonCount = fs.readdirSync(PUBLIC_R).filter((f) => f.endsWith(".json")).length;
+    fs.mkdirSync(path.dirname(STAMP_FILE), { recursive: true });
+    const tmp = `${STAMP_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ v: STAMP_VERSION, fingerprint, itemCount, publicJsonCount }));
+    fs.renameSync(tmp, STAMP_FILE);
+  } catch {}
+}
+
+let statCache = new Map();
+let textCache = new Map();
+let healthDiskCache = null;
+let healthDiskDirty = false;
+
+function resetRunCaches() {
+  statCache = new Map();
+  textCache = new Map();
+}
+
+function statOf(abs) {
+  let hit = statCache.get(abs);
+  if (hit !== undefined) return hit;
+  try {
+    hit = fs.statSync(abs);
+  } catch {
+    hit = null;
+  }
+  statCache.set(abs, hit);
+  return hit;
+}
+
+const isFile = (abs) => statOf(abs)?.isFile() === true;
+const isDir = (abs) => statOf(abs)?.isDirectory() === true;
+
+function readText(abs) {
+  let hit = textCache.get(abs);
+  if (hit !== undefined) return hit;
+  hit = fs.readFileSync(abs, "utf8");
+  textCache.set(abs, hit);
+  return hit;
+}
+
+function loadHealthDiskCache() {
+  if (healthDiskCache) return healthDiskCache;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(HEALTH_CACHE_FILE, "utf8"));
+    if (parsed?.v === HEALTH_CACHE_VERSION && parsed.files && typeof parsed.files === "object") {
+      healthDiskCache = new Map(Object.entries(parsed.files));
+      return healthDiskCache;
+    }
+  } catch {}
+  healthDiskCache = new Map();
+  return healthDiskCache;
+}
+
+function saveHealthDiskCache() {
+  if (!healthDiskDirty || !healthDiskCache) return;
+  healthDiskDirty = false;
+  try {
+    fs.mkdirSync(path.dirname(HEALTH_CACHE_FILE), { recursive: true });
+    const tmp = `${HEALTH_CACHE_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ v: HEALTH_CACHE_VERSION, files: Object.fromEntries(healthDiskCache) }));
+    fs.renameSync(tmp, HEALTH_CACHE_FILE);
+  } catch {}
+}
+
+function cachedSpecs(abs) {
+  const stat = statOf(abs);
+  if (!stat?.isFile()) return null;
+  const rel = relSrc(abs);
+  const map = loadHealthDiskCache();
+  const hit = map.get(rel);
+  if (hit && hit[0] === stat.mtimeMs && hit[1] === stat.size && Array.isArray(hit[3])) {
+    return hit[3];
+  }
+  const specs = importSpecifiers(readText(abs));
+  map.set(rel, [stat.mtimeMs, stat.size, null, specs]);
+  healthDiskDirty = true;
+  return specs;
+}
 const isPlainObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 const sortStrings = (arr) => [...arr].sort((a, b) => a.localeCompare(b));
@@ -286,14 +440,15 @@ function scanDependencies({ slug, entryFiles, owners, knownPackages, problems })
     if (seen.has(rel)) continue;
     seen.add(rel);
     const abs = path.join(SRC, rel);
-    let code;
+    let specs;
     try {
-      code = fs.readFileSync(abs, "utf8");
+      specs = cachedSpecs(abs);
+      if (!specs) throw new Error("missing");
     } catch {
       problems.errors.push(`cannot read ${rel}`);
       continue;
     }
-    for (const spec of importSpecifiers(code)) {
+    for (const spec of specs) {
       const isInternal = spec.startsWith("@/") || spec.startsWith(".");
       if (!isInternal) {
         if (spec.startsWith("node:")) continue;
@@ -533,7 +688,7 @@ function readItems(facts, report) {
     }
 
     if (problems.errors.length === 0 && Array.isArray(raw.props)) {
-      const sources = files.map((f) => fs.readFileSync(path.join(SRC, f), "utf8")).join("\n");
+      const sources = files.map((f) => readText(path.join(SRC, f))).join("\n");
       for (const group of raw.props) {
         const name = group.component.replace(/[^\w$]/g, "");
         const exported = new RegExp(
@@ -841,25 +996,45 @@ function builtItem(entry) {
   const item = { ...entry, $schema: ITEM_SCHEMA };
   if (entry.files) {
     item.files = entry.files.map((file) =>
-      ordered({ ...file, content: fs.readFileSync(path.join(ROOT, file.path), "utf8") }, FILE_KEYS),
+      ordered({ ...file, content: readText(path.join(ROOT, file.path)) }, FILE_KEYS),
     );
   }
   if (entry.cssVars) item.cssVars = ordered(entry.cssVars, CSS_VARS_KEYS);
   return ordered(item, ITEM_KEYS);
 }
 
-function writeShadcnRegistry(items, libs, tokens) {
+async function writeIfChangedAsync(abs, content) {
+  try {
+    if ((await fs.promises.readFile(abs, "utf8")) === content) return false;
+  } catch {}
+  await fs.promises.mkdir(path.dirname(abs), { recursive: true });
+  const tmp = `${abs}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  await fs.promises.writeFile(tmp, content);
+  await fs.promises.rename(tmp, abs);
+  return true;
+}
+
+async function writeShadcnRegistry(items, libs, tokens) {
   const installable = items.filter((item) => item.files.length > 0);
   const entries = [baseEntry(tokens), themeEntry(tokens), ...installable.map(componentEntry), ...libs.map(libEntry)];
   const registry = `${JSON.stringify({ $schema: INDEX_SCHEMA, name: REGISTRY_NAME, homepage: SITE_URL, items: entries }, null, 2)}\n`;
 
   let written = 0;
-  if (writeIfChanged(ROOT_REGISTRY, registry)) written++;
   const outputs = new Map([["registry.json", registry]]);
   for (const entry of entries) outputs.set(`${entry.name}.json`, JSON.stringify(builtItem(entry), null, 2));
-  for (const [file, content] of outputs) {
-    if (writeIfChanged(path.join(PUBLIC_R, file), content)) written++;
+
+  const tasks = [
+    [ROOT_REGISTRY, registry],
+    ...[...outputs.entries()].map(([file, content]) => [path.join(PUBLIC_R, file), content]),
+  ];
+  const BATCH = 64;
+  for (let i = 0; i < tasks.length; i += BATCH) {
+    const results = await Promise.all(
+      tasks.slice(i, i + BATCH).map(([abs, content]) => writeIfChangedAsync(abs, content)),
+    );
+    for (const changed of results) if (changed) written++;
   }
+
   if (isDir(PUBLIC_R)) {
     for (const file of fs.readdirSync(PUBLIC_R)) {
       if (file.endsWith(".json") && !outputs.has(file)) {
@@ -871,94 +1046,162 @@ function writeShadcnRegistry(items, libs, tokens) {
   return written;
 }
 
-let ts;
-function typescript() {
-  if (ts === undefined) {
-    try {
-      ts = createRequire(path.join(ROOT, "package.json"))("typescript");
-    } catch {
-      ts = null;
-    }
+let swcPromise;
+function getSwc() {
+  if (swcPromise === undefined) {
+    swcPromise = (async () => {
+      try {
+        const mod = createRequire(path.join(ROOT, "package.json"))("next/dist/build/swc");
+        await mod.loadBindings();
+        return mod;
+      } catch {
+        return null;
+      }
+    })();
   }
-  return ts;
+  return swcPromise;
 }
 
-const fileHealthCache = new Map();
+const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
 
-function fileHealth(abs) {
-  let mtimeMs;
-  try {
-    mtimeMs = fs.statSync(abs).mtimeMs;
-  } catch {
-    return { problems: [`${relSrc(abs)} does not exist`], internal: [] };
+function formatSwcError(rel, error) {
+  const raw = String(error?.message ?? error)
+    .replace(ANSI_RE, "")
+    .trim();
+  const lines = raw.split(/\r?\n/).map((l) => l.trim());
+  const headline = (lines.find((l) => /^[×x]\s+/.test(l)) ?? lines[0] ?? "syntax error")
+    .replace(/^[×x]\s+/, "")
+    .replace(/\.$/, "");
+  const loc = raw.match(/\[[^\]]*:(\d+):(\d+)\]/);
+  const where = loc ? `:${loc[1]}:${loc[2]}` : "";
+  return `syntax error in src/${rel}${where}: ${headline}`;
+}
+
+async function checkSyntaxBatch(absList) {
+  if (absList.length === 0) return;
+  const swc = await getSwc();
+  const map = loadHealthDiskCache();
+  await Promise.all(
+    absList.map(async (abs) => {
+      const stat = statOf(abs);
+      if (!stat?.isFile()) return;
+      const rel = relSrc(abs);
+      const existing = map.get(rel);
+      const specs =
+        existing && existing[0] === stat.mtimeMs && existing[1] === stat.size && Array.isArray(existing[3])
+          ? existing[3]
+          : importSpecifiers(readText(abs));
+      const syntaxProblems = [];
+      if (swc) {
+        const isTs = /\.(ts|tsx|mts|cts)$/.test(abs);
+        const isJsx = /\.(tsx|jsx)$/.test(abs);
+        try {
+          await swc.transform(readText(abs), {
+            filename: abs,
+            jsc: {
+              parser: isTs ? { syntax: "typescript", tsx: isJsx } : { syntax: "ecmascript", jsx: isJsx },
+              target: "es2022",
+            },
+            sourceMaps: false,
+          });
+        } catch (error) {
+          syntaxProblems.push(formatSwcError(rel, error));
+        }
+      }
+      map.set(rel, [stat.mtimeMs, stat.size, syntaxProblems, specs]);
+      healthDiskDirty = true;
+    }),
+  );
+}
+
+function resolveFileImports(abs, installedPkgs) {
+  const stat = statOf(abs);
+  if (!stat?.isFile()) {
+    return { importProblems: [`${relSrc(abs)} does not exist`], internal: [], needsSyntax: false };
   }
-  const hit = fileHealthCache.get(abs);
-  if (hit && hit.mtimeMs === mtimeMs) return hit;
-
   const rel = relSrc(abs);
-  const code = fs.readFileSync(abs, "utf8");
-  const problems = [];
-  const t = typescript();
-  if (t) {
-    const out = t.transpileModule(code, {
-      fileName: abs,
-      reportDiagnostics: true,
-      compilerOptions: { jsx: t.JsxEmit.Preserve, target: t.ScriptTarget.ESNext, module: t.ModuleKind.ESNext },
-    });
-    for (const d of (out.diagnostics ?? []).slice(0, 3)) {
-      const pos = d.file && d.start != null ? d.file.getLineAndCharacterOfPosition(d.start) : null;
-      const where = pos ? `:${pos.line + 1}:${pos.character + 1}` : "";
-      problems.push(
-        `syntax error in src/${rel}${where}: ${t.flattenDiagnosticMessageText(d.messageText, " ").replace(/\.$/, "")}`,
-      );
-    }
+  const map = loadHealthDiskCache();
+  const hit = map.get(rel);
+  const cacheHit = hit && hit[0] === stat.mtimeMs && hit[1] === stat.size;
+  const specs = cacheHit && Array.isArray(hit[3]) ? hit[3] : importSpecifiers(readText(abs));
+  if (!cacheHit) {
+    map.set(rel, [stat.mtimeMs, stat.size, null, specs]);
+    healthDiskDirty = true;
   }
+  const needsSyntax = !(cacheHit && Array.isArray(hit[2]));
+  const importProblems = [];
   const internal = [];
-  for (const spec of importSpecifiers(code)) {
+  for (const spec of specs) {
     if (spec.startsWith("@/") || spec.startsWith(".")) {
       const target = resolveInternal(spec, abs);
-      if (!target) problems.push(`src/${rel} imports "${spec}", which does not exist`);
+      if (!target) importProblems.push(`src/${rel} imports "${spec}", which does not exist`);
       else internal.push(target);
       continue;
     }
     const name = packageName(spec.replace(/^node:/, ""));
     if (spec.startsWith("node:") || BUILTINS.has(name)) {
-      problems.push(`src/${rel} imports the Node built-in "${spec}", which does not run in the browser`);
-    } else if (!isFile(path.join(ROOT, "node_modules", name, "package.json"))) {
-      problems.push(`src/${rel} imports "${spec}", which is not installed`);
+      importProblems.push(`src/${rel} imports the Node built-in "${spec}", which does not run in the browser`);
+    } else {
+      let installed = installedPkgs.get(name);
+      if (installed === undefined) {
+        installed = isFile(path.join(ROOT, "node_modules", name, "package.json"));
+        installedPkgs.set(name, installed);
+      }
+      if (!installed) importProblems.push(`src/${rel} imports "${spec}", which is not installed`);
     }
   }
-  const result = { mtimeMs, problems, internal };
-  fileHealthCache.set(abs, result);
-  return result;
+  return { importProblems, internal, needsSyntax };
 }
 
-function demoProblems(demoRel) {
-  const problems = [];
-  const seen = new Set();
-  const queue = [path.join(SRC, demoRel)];
-  while (queue.length) {
-    const abs = queue.shift();
-    if (seen.has(abs)) continue;
-    seen.add(abs);
-    const health = fileHealth(abs);
-    problems.push(...health.problems);
-    for (const next of health.internal) if (next.startsWith(SRC)) queue.push(next);
+async function checkDemos(items, report) {
+  const installedPkgs = new Map();
+  const fileInfo = new Map();
+  const uncachedSyntax = [];
+  const demoGraphs = new Map();
+
+  for (const item of items) {
+    for (const demo of item.demos) {
+      const seen = new Set();
+      const queue = [path.join(SRC, demo.file)];
+      const visited = [];
+      while (queue.length) {
+        const abs = queue.shift();
+        if (seen.has(abs)) continue;
+        seen.add(abs);
+        visited.push(abs);
+        let info = fileInfo.get(abs);
+        if (!info) {
+          info = resolveFileImports(abs, installedPkgs);
+          fileInfo.set(abs, info);
+          if (info.needsSyntax) uncachedSyntax.push(abs);
+        }
+        for (const next of info.internal) if (next.startsWith(SRC)) queue.push(next);
+      }
+      demoGraphs.set(`${item.slug}/${demo.name}`, visited);
+    }
   }
-  return [...new Set(problems)];
-}
 
-function checkDemos(items, report) {
+  await checkSyntaxBatch(uncachedSyntax);
+  const map = loadHealthDiskCache();
+
   let broken = 0;
   for (const item of items) {
     for (const demo of item.demos) {
-      const problems = demoProblems(demo.file);
-      if (problems.length === 0) continue;
+      const visited = demoGraphs.get(`${item.slug}/${demo.name}`) ?? [];
+      const problems = [];
+      for (const abs of visited) {
+        const hit = map.get(relSrc(abs));
+        if (hit && Array.isArray(hit[2])) problems.push(...hit[2]);
+        const info = fileInfo.get(abs);
+        if (info) problems.push(...info.importProblems);
+      }
+      const unique = [...new Set(problems)];
+      if (unique.length === 0) continue;
       broken++;
-      demo.broken = problems[0];
+      demo.broken = unique[0];
       const label = item.demos.length > 1 ? ` (demo "${demo.name}")` : "";
       const target = STRICT ? report.forItem(item.slug).errors : report.forItem(item.slug).warnings;
-      for (const problem of problems.slice(0, 3))
+      for (const problem of unique.slice(0, 3))
         target.push(`${problem}${label}. The demo is switched off until this is fixed.`);
     }
   }
@@ -966,10 +1209,11 @@ function checkDemos(items, report) {
 }
 
 function itemsModule(items) {
+  const payload = JSON.stringify(items, (key, value) => (key === "broken" ? undefined : value));
   return `// Generated by scripts/build-registry.mjs. Do not edit.
 import type { RegistryItem } from "@/registry/schema";
 
-export const items: RegistryItem[] = ${JSON.stringify(items, (key, value) => (key === "broken" ? undefined : value), 2)};
+export const items: RegistryItem[] = JSON.parse(${JSON.stringify(payload)}) as RegistryItem[];
 `;
 }
 
@@ -995,7 +1239,7 @@ function translationsModule(items) {
   const code = `// Generated by scripts/build-registry.mjs. Do not edit.
 import type { ItemTranslation } from "@/registry/schema";
 
-export const translations: Record<string, ItemTranslation> = ${JSON.stringify(translations, null, 2)};
+export const translations: Record<string, ItemTranslation> = JSON.parse(${JSON.stringify(JSON.stringify(translations))}) as Record<string, ItemTranslation>;
 `;
   return { code, notes };
 }
@@ -1024,29 +1268,32 @@ ${lines.join("\n")}${lines.length ? "\n" : ""}};
 `;
 }
 
-function showsModule(items) {
+function showsModules(items) {
   const lines = [];
   const mouse = [];
   for (const item of items) {
     for (const demo of item.demos) {
       const base = `registry/items/${item.slug}/${demo.name === "default" ? "show" : `show-${demo.name}`}`;
-      if (!isFile(path.join(SRC, `${base}.ts`))) continue;
-      if (!/export const touch\s*=\s*true/.test(fs.readFileSync(path.join(SRC, `${base}.ts`), "utf8")))
+      const abs = path.join(SRC, `${base}.ts`);
+      if (!isFile(abs)) continue;
+      if (!/export const touch\s*=\s*true/.test(readText(abs)))
         mouse.push(`  ${JSON.stringify(`${item.slug}/${demo.name}`)},`);
       lines.push(`  ${JSON.stringify(`${item.slug}/${demo.name}`)}: () => import(${JSON.stringify(`@/${base}`)}),`);
     }
   }
-  return `"use client";
+  const shows = `"use client";
 
 // Generated by scripts/build-registry.mjs from each item's show.ts and show-<demo>.ts. Do not edit.
 import type { PointerShowModule } from "@/site/pointer-show";
 
 export const showLoaders: Record<string, () => Promise<PointerShowModule>> = {
 ${lines.join("\n")}${lines.length ? "\n" : ""}};
-
+`;
+  const pointerOnly = `// Generated by scripts/build-registry.mjs from each item's show.ts and show-<demo>.ts. Do not edit.
 export const pointerOnly: ReadonlySet<string> = new Set<string>([
 ${mouse.join("\n")}${mouse.length ? "\n" : ""}]);
 `;
+  return { shows, pointerOnly };
 }
 
 function createReport() {
@@ -1060,14 +1307,25 @@ function createReport() {
   };
 }
 
-function build() {
+async function build() {
   const started = performance.now();
+  const fingerprint = !WATCH ? inputFingerprint() : null;
+  if (fingerprint) {
+    const hit = tryFastPath(fingerprint);
+    if (hit) {
+      const ms = Math.round(performance.now() - started);
+      console.log(`registry: ${hit.itemCount} item${hit.itemCount === 1 ? "" : "s"}, no changes (${ms}ms)`);
+      return { ok: true, written: 0 };
+    }
+  }
+  resetRunCaches();
   let written = writeArtModule().written ? 1 : 0;
   const facts = readSchemaFacts();
   const report = createReport();
   const { items, owners } = readItems(facts, report);
-  const broken = checkDemos(items, report);
+  const broken = await checkDemos(items, report);
   const libs = readLibs(packageDependencies(), owners, report);
+  saveHealthDiskCache();
 
   let invalid = 0;
   let warnings = 0;
@@ -1085,7 +1343,9 @@ function build() {
 
   if (writeIfChanged(path.join(GEN_DIR, "items.ts"), itemsModule(items))) written++;
   if (writeIfChanged(path.join(GEN_DIR, "demos.ts"), demosModule(items))) written++;
-  if (writeIfChanged(path.join(GEN_DIR, "shows.ts"), showsModule(items))) written++;
+  const { shows, pointerOnly } = showsModules(items);
+  if (writeIfChanged(path.join(GEN_DIR, "shows.ts"), shows)) written++;
+  if (writeIfChanged(path.join(GEN_DIR, "pointer-only.ts"), pointerOnly)) written++;
   const zh = translationsModule(items);
   for (const [slug, message] of zh.notes) console.warn(`  ! ${slug}: ${message}`);
   if (writeIfChanged(path.join(GEN_DIR, "items.zh.ts"), zh.code)) written++;
@@ -1093,10 +1353,15 @@ function build() {
 
   let registryOk = true;
   try {
-    written += writeShadcnRegistry(items, libs, readTokens());
+    written += await writeShadcnRegistry(items, libs, readTokens());
   } catch (error) {
     registryOk = false;
     console.error(`  ✗ shadcn registry not written: ${error?.message ?? error}`);
+  }
+
+  const ok = invalid === 0 && registryOk;
+  if (fingerprint && ok && warnings === 0 && zh.notes.length === 0) {
+    saveStamp(fingerprint, items.length);
   }
 
   const ms = Math.round(performance.now() - started);
@@ -1108,12 +1373,12 @@ function build() {
     parts.push(`${zh.notes.length} Chinese translation${zh.notes.length === 1 ? "" : "s"} to update`);
   parts.push(written ? `${written} file${written === 1 ? "" : "s"} written` : "no changes");
   console.log(`registry: ${parts.join(", ")} (${ms}ms)`);
-  return { ok: invalid === 0 && registryOk, written };
+  return { ok, written };
 }
 
-function safeBuild() {
+async function safeBuild() {
   try {
-    return build();
+    return await build();
   } catch (error) {
     console.error(`registry: build failed: ${error?.stack ?? error}`);
     return { ok: false };
@@ -1121,15 +1386,32 @@ function safeBuild() {
 }
 
 if (!WATCH) {
-  const result = safeBuild();
+  const result = await safeBuild();
   process.exit(STRICT && !result.ok ? 1 : 0);
 } else {
-  if (!SKIP_INITIAL) safeBuild();
+  let running = false;
+  let queued = false;
+  const run = async () => {
+    if (running) {
+      queued = true;
+      return;
+    }
+    running = true;
+    try {
+      do {
+        queued = false;
+        await safeBuild();
+      } while (queued);
+    } finally {
+      running = false;
+    }
+  };
+  if (!SKIP_INITIAL) await run();
   const WATCHED = ["registry/items/", "components/", "lib/", "registry/schema.ts", "app/globals.css"];
   let timer = null;
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(safeBuild, 200);
+    timer = setTimeout(run, 200);
   };
   const watcher = fs.watch(SRC, { recursive: true }, (_event, filename) => {
     if (!filename) return schedule();

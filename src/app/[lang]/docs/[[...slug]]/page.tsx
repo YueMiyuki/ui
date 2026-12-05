@@ -13,14 +13,33 @@ import { docsHref } from "@/site/docs/urls";
 import { fill } from "@/site/i18n/format";
 import { localeAlternates, stripLocale } from "@/site/i18n/href";
 import { getI18n, getLocale } from "@/site/i18n/server";
-import { getItem } from "@/site/registry";
+import { getItem, SITE_URL } from "@/site/registry";
 import { DocsFooter } from "@/site/site-footer";
 
 // An unknown slug then waits for the whole render, so notFound() can still send a 404 status.
 export const ensureStatic = "navigation";
 
 export function generateStaticParams({ params }: { params: { lang: string } }) {
-  return source.generateParams("slug", "lang").filter((entry) => entry.lang === params.lang);
+  const all = source.generateParams("slug", "lang").filter((entry) => entry.lang === params.lang);
+  if (process.env.MIYUKI_PRERENDER_ALL === "1") return all;
+
+  // Prerender all MDX guides, gallery overviews, and one sample component page so
+  // ensureStatic validates every page shape at build time; remaining component pages render
+  // statically on first visit via ISR + Cache Components.
+  let sampledComponent = false;
+  return all.filter((entry) => {
+    const page = source.getPage(entry.slug, params.lang);
+    if (page?.type !== "registry" || !page.data.slug) return true;
+    if (page.data.slug === "button") {
+      sampledComponent = true;
+      return true;
+    }
+    if (!sampledComponent && !all.some((e) => e.slug?.at(-1) === "button")) {
+      sampledComponent = true;
+      return true;
+    }
+    return false;
+  });
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/docs/[[...slug]]">): Promise<Metadata> {
@@ -30,6 +49,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/docs/[[...
   if (!page) return { title: t.meta.notFound };
 
   const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: page.data.title,
     description: page.data.description,
     alternates: localeAlternates(locale, stripLocale(page.url)),

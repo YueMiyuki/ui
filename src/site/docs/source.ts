@@ -1,14 +1,12 @@
+import { docs } from "fumadocs-mdx:collections/server";
 import { defineI18n } from "fumadocs-core/i18n";
 import { loader } from "fumadocs-core/source";
-import { defineDocs } from "fumadocs-mdx/macro";
 import { BookOpen, PanelsTopLeft, Shapes } from "lucide-react";
 import { createElement } from "react";
 import { registrySource } from "@/site/docs/registry-source";
 import { DOCS_HOME } from "@/site/docs/urls";
 import { DEFAULT_LOCALE, isLocale, LOCALES } from "@/site/i18n/config";
 import { dictionaries } from "@/site/i18n/dictionaries";
-
-const docs = defineDocs({ dir: "content/docs" });
 
 const icons = { BookOpen, PanelsTopLeft, Shapes };
 

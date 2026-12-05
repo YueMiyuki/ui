@@ -11,7 +11,8 @@ export function generateStaticParams() {
   const params = items
     .filter((item) => item.preview.iframe)
     .flatMap((item) => item.demos.map((demo) => ({ slug: item.slug, demo: demo.name })));
-  return params.length > 0 ? params : [{ slug: PLACEHOLDER_SLUG, demo: "default" }];
+  if (params.length === 0) return [{ slug: PLACEHOLDER_SLUG, demo: "default" }];
+  return process.env.MIYUKI_PRERENDER_ALL === "1" ? params : params.slice(0, 1);
 }
 
 export async function generateMetadata({ params }: PageProps<"/preview/[slug]/[demo]">): Promise<Metadata> {

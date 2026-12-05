@@ -13,34 +13,76 @@ export const INK_THEME = "ink";
 
 export const thumbPath = (slug, theme) => path.join(THUMBS_DIR, `${slug}.${theme}.webp`);
 
-const hashes = new Map();
+const CACHE_FILE = path.join(ROOT, ".next", "cache", "miyuki-thumbs.json");
+const CACHE_VERSION = 1;
 
-function fileHash(abs) {
+let cache = null;
+let cacheDirty = false;
+
+function loadCache() {
+  if (cache) return cache;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
+    if (parsed?.v === CACHE_VERSION && parsed.files && typeof parsed.files === "object") {
+      cache = new Map(Object.entries(parsed.files));
+      return cache;
+    }
+  } catch {}
+  cache = new Map();
+  return cache;
+}
+
+function saveCache() {
+  if (!cacheDirty || !cache) return;
+  cacheDirty = false;
+  try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+    const tmp = `${CACHE_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ v: CACHE_VERSION, files: Object.fromEntries(cache) }));
+    fs.renameSync(tmp, CACHE_FILE);
+  } catch {}
+}
+
+function fileHash(name, existing) {
+  if (existing && !existing.has(name)) return null;
+  const abs = path.join(THUMBS_DIR, name);
   let stat;
   try {
     stat = fs.statSync(abs);
   } catch {
     return null;
   }
-  const key = `${abs}:${stat.mtimeMs}:${stat.size}`;
-  if (!hashes.has(key)) hashes.set(key, crypto.createHash("sha1").update(fs.readFileSync(abs)).digest("hex"));
-  return hashes.get(key);
+  const map = loadCache();
+  const hit = map.get(name);
+  if (hit && hit[0] === stat.mtimeMs && hit[1] === stat.size) return hit[2];
+  const hash = crypto.createHash("sha1").update(fs.readFileSync(abs)).digest("hex");
+  map.set(name, [stat.mtimeMs, stat.size, hash]);
+  cacheDirty = true;
+  return hash;
 }
 
-function thumbVersions(slugs) {
+function listThumbFiles() {
+  try {
+    return new Set(fs.readdirSync(THUMBS_DIR));
+  } catch {
+    return new Set();
+  }
+}
+
+function thumbVersions(slugs, existing) {
   const versions = {};
-  for (const slug of [...new Set(slugs)].sort()) {
-    const parts = THUMB_THEMES.map((theme) => fileHash(thumbPath(slug, theme)));
+  for (const slug of slugs) {
+    const parts = THUMB_THEMES.map((theme) => fileHash(`${slug}.${theme}.webp`, existing));
     if (parts.some((part) => part === null)) continue;
     versions[slug] = crypto.createHash("sha1").update(parts.join(":")).digest("hex").slice(0, 10);
   }
   return versions;
 }
 
-function inkVersions(slugs) {
+function inkVersions(slugs, existing) {
   const versions = {};
-  for (const slug of [...new Set(slugs)].sort()) {
-    const hash = fileHash(thumbPath(slug, INK_THEME));
+  for (const slug of slugs) {
+    const hash = fileHash(`${slug}.${INK_THEME}.webp`, existing);
     if (hash) versions[slug] = hash.slice(0, 10);
   }
   return versions;
@@ -70,8 +112,11 @@ function writeModule(file, content) {
 }
 
 export function writeThumbsModule(slugs) {
-  const versions = thumbVersions(slugs);
-  const ink = inkVersions(slugs);
+  const sorted = [...new Set(slugs)].sort();
+  const existing = listThumbFiles();
+  const versions = thumbVersions(sorted, existing);
+  const ink = inkVersions(sorted, existing);
+  saveCache();
   const wroteThumbs = writeModule(THUMBS_MODULE, thumbsModule(versions));
   const wroteInk = writeModule(INK_THUMBS_MODULE, inkThumbsModule(ink));
   return { versions, ink, written: wroteThumbs || wroteInk };

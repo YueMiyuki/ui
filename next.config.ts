@@ -1,13 +1,31 @@
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  enablePrerenderSourceMaps: false,
   pageExtensions: ["tsx", "ts", "jsx", "js"],
+  experimental: {
+    turbopackSourceMaps: !isProd,
+    staticGenerationMinPagesPerWorker: 4,
+  },
   turbopack: {
+    resolveAlias: {
+      "@/registry/__generated__/demos": {
+        browser: "./src/registry/__generated__/demos.ts",
+        default: "./src/registry/empty-loaders.ts",
+      },
+      "@/registry/__generated__/shows": {
+        browser: "./src/registry/__generated__/shows.ts",
+        default: "./src/registry/empty-loaders.ts",
+      },
+    },
     rules: {
       "*.css": {
+        condition: { not: "foreign" },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
@@ -31,6 +49,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX();
+const withMDX = createMDX({ macro: false });
 
 export default withMDX(nextConfig);

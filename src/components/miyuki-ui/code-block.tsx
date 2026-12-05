@@ -4,7 +4,7 @@ import { FileCode2 } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { type Key, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
-import type { HighlighterCore, ThemedToken } from "shiki/core";
+import type { HighlighterCore, LanguageRegistration, ThemedToken } from "shiki/core";
 import { IconButton } from "@/components/miyuki-ui/icon-button";
 import { MorphIcon, morphIcons } from "@/components/miyuki-ui/path-morph";
 import { cn } from "@/lib/utils";
@@ -59,26 +59,70 @@ function loadHighlighter() {
   return highlighter;
 }
 
+const LANG_LOADERS: Record<string, () => Promise<{ default: LanguageRegistration[] }>> = {
+  typescript: () => import("shiki/langs/typescript.mjs"),
+  tsx: () => import("shiki/langs/tsx.mjs"),
+  javascript: () => import("shiki/langs/javascript.mjs"),
+  jsx: () => import("shiki/langs/jsx.mjs"),
+  json: () => import("shiki/langs/json.mjs"),
+  css: () => import("shiki/langs/css.mjs"),
+  html: () => import("shiki/langs/html.mjs"),
+  bash: () => import("shiki/langs/bash.mjs"),
+  yaml: () => import("shiki/langs/yaml.mjs"),
+  markdown: () => import("shiki/langs/markdown.mjs"),
+  mdx: () => import("shiki/langs/mdx.mjs"),
+  python: () => import("shiki/langs/python.mjs"),
+  rust: () => import("shiki/langs/rust.mjs"),
+  go: () => import("shiki/langs/go.mjs"),
+  sql: () => import("shiki/langs/sql.mjs"),
+  diff: () => import("shiki/langs/diff.mjs"),
+  toml: () => import("shiki/langs/toml.mjs"),
+  xml: () => import("shiki/langs/xml.mjs"),
+  graphql: () => import("shiki/langs/graphql.mjs"),
+  docker: () => import("shiki/langs/docker.mjs"),
+};
+
+const LANG_ALIASES: Record<string, string> = {
+  ts: "typescript",
+  mts: "typescript",
+  cts: "typescript",
+  js: "javascript",
+  mjs: "javascript",
+  cjs: "javascript",
+  jsonc: "json",
+  sh: "bash",
+  shell: "bash",
+  zsh: "bash",
+  yml: "yaml",
+  md: "markdown",
+  py: "python",
+  rs: "rust",
+  gql: "graphql",
+  dockerfile: "docker",
+};
+
 function loadGrammar(shiki: HighlighterCore, language: string) {
-  let pending = grammars.get(language);
+  const canonical = LANG_ALIASES[language] ?? language;
+  const loader = LANG_LOADERS[canonical];
+  if (!loader) return Promise.resolve(false);
+  let pending = grammars.get(canonical);
   if (!pending) {
-    pending = import("shiki/langs")
-      .then(async ({ bundledLanguages }) => {
-        const grammar = bundledLanguages[language as keyof typeof bundledLanguages];
-        if (!grammar) return false;
-        await shiki.loadLanguage(grammar);
+    pending = loader()
+      .then(async (mod) => {
+        await shiki.loadLanguage(mod.default);
         return true;
       })
       .catch(() => false);
-    grammars.set(language, pending);
+    grammars.set(canonical, pending);
   }
   return pending;
 }
 
 async function tokenize(key: string, code: string, language: string) {
   const shiki = await loadHighlighter();
-  if (!(await loadGrammar(shiki, language))) return null;
-  const lines = shiki.codeToTokensBase(code, { lang: language, theme: THEME });
+  const canonical = LANG_ALIASES[language] ?? language;
+  if (!(await loadGrammar(shiki, canonical))) return null;
+  const lines = shiki.codeToTokensBase(code, { lang: canonical, theme: THEME });
   if (highlighted.size > 64) highlighted.delete(highlighted.keys().next().value!);
   highlighted.set(key, lines);
   return lines;

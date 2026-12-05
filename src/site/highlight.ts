@@ -2,17 +2,23 @@ import fs from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
-import { createHighlighter, createJavaScriptRegexEngine, type Highlighter } from "shiki";
+import { createHighlighterCore, type HighlighterCore } from "shiki/core";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import bash from "shiki/langs/bash.mjs";
+import css from "shiki/langs/css.mjs";
+import json from "shiki/langs/json.mjs";
+import tsx from "shiki/langs/tsx.mjs";
+import typescript from "shiki/langs/typescript.mjs";
 import { codeTheme } from "@/site/code-theme";
 
 export type CodeLang = "tsx" | "ts" | "css" | "json" | "bash";
 
-let highlighter: Promise<Highlighter> | null = null;
+let highlighter: Promise<HighlighterCore> | null = null;
 
 function getHighlighter() {
-  highlighter ??= createHighlighter({
+  highlighter ??= createHighlighterCore({
     themes: [codeTheme],
-    langs: ["tsx", "ts", "css", "json", "bash"],
+    langs: [tsx, typescript, css, json, bash],
     engine: createJavaScriptRegexEngine(),
   });
   return highlighter;
@@ -52,6 +58,17 @@ async function readSourceCached(relPath: string, mtime: number): Promise<SourceF
   void mtime;
   const code = await readFile(path.join(process.cwd(), "src", relPath), "utf8");
   return { path: relPath, code, html: await highlight(code, langFor(relPath)) };
+}
+
+async function readRawSourceCached(relPath: string, mtime: number): Promise<string> {
+  "use cache";
+  cacheLife("max");
+  void mtime;
+  return readFile(path.join(process.cwd(), "src", relPath), "utf8");
+}
+
+export function readRawSource(relPath: string): Promise<string> {
+  return readRawSourceCached(relPath, version(relPath));
 }
 
 export function readSource(relPath: string): Promise<SourceFile> {
